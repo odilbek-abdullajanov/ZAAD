@@ -1,0 +1,347 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent-emerald: #10b981;
+  --accent-emerald-glow: rgba(16, 185, 129, 0.5);
+  --accent-emerald-dark: #059669;
+  color-scheme: only light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@property --gradient-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* Custom Keyframes */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes border-spin {
+  from {
+    --gradient-angle: 0deg;
+  }
+  to {
+    --gradient-angle: 360deg;
+  }
+}
+
+@keyframes animStar {
+  from {
+    transform: translateY(0px);
+  }
+  to {
+    transform: translateY(-2000px);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-in-up 0.8s ease-out forwards;
+}
+
+/* Shiny CTA Button with Emerald Conic Gradient */
+.shiny-cta {
+  --gradient-angle: 0deg;
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  padding: 1rem 2.5rem;
+  background: linear-gradient(#000000, #000000) padding-box,
+    conic-gradient(
+      from var(--gradient-angle),
+      transparent 0%,
+      #10b981 5%,
+      #34d399 15%,
+      #10b981 30%,
+      transparent 40%,
+      transparent 100%
+    )
+    border-box;
+  border: 2px solid transparent;
+  cursor: pointer;
+  isolation: isolate;
+  animation: border-spin 2.5s linear infinite;
+  box-shadow: 0 0 25px rgba(16, 185, 129, 0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.shiny-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 35px rgba(16, 185, 129, 0.4);
+}
+
+.shiny-cta:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+.shiny-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, white 0.5px, transparent 0);
+  background-size: 4px 4px;
+  opacity: 0.1;
+  z-index: 0;
+}
+
+/* Parallax Dense Stars System (Multi-tier Cosmos) */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.animate-twinkle {
+  animation: twinkle 3.5s ease-in-out infinite;
+}
+
+/* Default / Light Mode Stars: Rich Emerald & Mint */
+.stars-1 {
+  width: 1.5px;
+  height: 1.5px;
+  background: transparent;
+  box-shadow: 
+    45px 82px #10b981, 120px 340px rgba(5,150,105,0.9), 190px 720px #10b981, 240px 180px rgba(16,185,129,0.85),
+    310px 920px #059669, 380px 410px #10b981, 450px 1250px rgba(16,185,129,0.7), 520px 60px #047857,
+    590px 680px rgba(16,185,129,0.9), 670px 1450px #10b981, 730px 290px #059669, 810px 880px rgba(5,150,105,0.8),
+    890px 1650px #10b981, 940px 510px #047857, 1020px 1120px rgba(16,185,129,0.75), 1080px 220px #10b981,
+    1150px 1380px #059669, 1220px 790px rgba(16,185,129,0.9), 1290px 1850px #10b981, 1360px 430px #047857,
+    1430px 980px #10b981, 1510px 150px rgba(16,185,129,0.8), 1580px 1560px #059669, 1640px 620px #10b981,
+    1720px 1190px rgba(16,185,129,0.7), 1790px 310px #047857, 1860px 1720px #10b981, 1930px 840px rgba(16,185,129,0.9),
+    2010px 130px #059669, 2080px 1410px #10b981, 2150px 560px #047857, 2230px 1890px rgba(5,150,105,0.8),
+    2310px 970px #10b981, 2380px 250px #059669, 2460px 1620px rgba(16,185,129,0.75), 2530px 740px #10b981,
+    85px 1150px #047857, 160px 1580px rgba(16,185,129,0.85), 275px 490px #10b981, 355px 1760px #059669,
+    490px 890px rgba(16,185,129,0.8), 615px 330px #10b981, 755px 1820px #047857, 845px 1210px rgba(5,150,105,0.9),
+    985px 640px #10b981, 1115px 1950px #059669, 1265px 1080px rgba(16,185,129,0.9), 1395px 160px #10b981,
+    1485px 1690px #047857, 1615px 870px rgba(16,185,129,0.8), 1755px 1430px #10b981, 1895px 480px #059669,
+    2035px 1810px rgba(16,185,129,0.7), 2175px 920px #10b981, 2295px 1340px #047857, 2435px 420px rgba(5,150,105,0.9),
+    70px 1920px #10b981, 210px 1310px #059669, 410px 210px rgba(16,185,129,0.8), 580px 1670px #10b981,
+    790px 730px #047857, 930px 1490px rgba(16,185,129,0.85), 1180px 380px #10b981, 1340px 1270px #059669,
+    1550px 1910px rgba(16,185,129,0.9), 1710px 760px #10b981, 1970px 1530px #047857, 2120px 270px rgba(5,150,105,0.8),
+    2260px 1740px #10b981, 2490px 1110px #059669, 150px 960px rgba(16,185,129,0.7), 330px 1440px #10b981,
+    560px 520px #047857, 710px 1100px rgba(16,185,129,0.9), 870px 1790px #10b981, 1050px 390px #059669,
+    1240px 1510px rgba(16,185,129,0.8), 1460px 670px #10b981, 1680px 1350px #047857, 1840px 190px rgba(5,150,105,0.85),
+    2060px 1160px #10b981, 2210px 680px #059669, 2370px 1590px rgba(16,185,129,0.8), 2510px 1940px #10b981;
+}
+.stars-1::after {
+  content: " ";
+  position: absolute;
+  top: 2000px;
+  width: 1.5px;
+  height: 1.5px;
+  background: transparent;
+  box-shadow: inherit;
+}
+
+.stars-2 {
+  width: 2.5px;
+  height: 2.5px;
+  background: transparent;
+  box-shadow: 
+    95px 230px #10b981, 180px 840px rgba(16,185,129,0.9), 290px 1410px #059669, 370px 620px rgba(16,185,129,0.9),
+    480px 1780px #10b981, 560px 290px rgba(16,185,129,0.8), 690px 1140px #047857, 780px 530px #10b981,
+    870px 1920px rgba(5,150,105,0.85), 960px 810px #059669, 1090px 1460px rgba(16,185,129,0.9), 1180px 240px #10b981,
+    1270px 990px #047857, 1380px 1710px rgba(16,185,129,0.9), 1470px 480px #10b981, 1590px 1290px rgba(16,185,129,0.8),
+    1680px 710px #059669, 1770px 1860px #10b981, 1880px 390px rgba(5,150,105,0.85), 1990px 1180px #047857,
+    2090px 630px rgba(16,185,129,0.9), 2190px 1640px #10b981, 2280px 190px #059669, 2390px 1050px rgba(16,185,129,0.9),
+    2490px 1580px #10b981, 140px 1220px rgba(16,185,129,0.8), 250px 370px #047857, 420px 1560px #10b981,
+    630px 790px rgba(5,150,105,0.85), 740px 1670px #059669, 880px 360px rgba(16,185,129,0.9), 1030px 1280px #10b981,
+    1210px 610px #047857, 1350px 1880px rgba(16,185,129,0.9), 1530px 940px #10b981, 1690px 160px rgba(16,185,129,0.8),
+    1830px 1470px #059669, 1950px 830px #10b981, 2140px 1770px rgba(5,150,105,0.85), 2330px 520px #047857,
+    2470px 1390px rgba(16,185,129,0.9), 60px 660px #10b981, 320px 1890px #059669, 510px 1020px rgba(16,185,129,0.8),
+    820px 150px #10b981, 1140px 890px rgba(16,185,129,0.85), 1420px 1490px #047857, 1660px 440px #10b981,
+    1910px 1980px rgba(5,150,105,0.9), 2220px 1130px #059669, 2410px 770px rgba(16,185,129,0.8);
+}
+.stars-2::after {
+  content: " ";
+  position: absolute;
+  top: 2000px;
+  width: 2.5px;
+  height: 2.5px;
+  background: transparent;
+  box-shadow: inherit;
+}
+
+.stars-3 {
+  width: 3.5px;
+  height: 3.5px;
+  background: transparent;
+  box-shadow: 
+    160px 420px #10b981, 430px 1190px #059669, 710px 240px #10b981, 990px 1680px #047857,
+    1240px 530px #10b981, 1560px 1380px #059669, 1820px 290px #10b981, 2110px 1540px #047857,
+    2380px 670px #10b981, 280px 860px #059669, 590px 1740px #10b981, 890px 920px #047857,
+    1170px 1830px #10b981, 1480px 370px #059669, 1740px 1120px #10b981, 2040px 790px #047857,
+    2290px 1610px #10b981, 360px 1490px #059669, 680px 610px #10b981, 950px 1330px #047857,
+    1320px 210px #10b981, 1630px 1790px #059669, 1940px 950px #10b981, 2220px 340px #047857,
+    2480px 1250px #10b981, 110px 1780px #059669, 520px 450px #10b981, 810px 1470px #047857,
+    1110px 720px #10b981, 1410px 1960px #059669, 1710px 590px #10b981, 2010px 1360px #047857;
+}
+.stars-3::after {
+  content: " ";
+  position: absolute;
+  top: 2000px;
+  width: 3.5px;
+  height: 3.5px;
+  background: transparent;
+  box-shadow: inherit;
+}
+
+/* Dark Mode Overrides: White + Emerald Cosmic Stars */
+.dark .stars-1 {
+  width: 1px;
+  height: 1px;
+  box-shadow: 
+    45px 82px #fff, 120px 340px rgba(255,255,255,0.9), 190px 720px #fff, 240px 180px rgba(16,185,129,0.8),
+    310px 920px #fff, 380px 410px #fff, 450px 1250px rgba(255,255,255,0.7), 520px 60px #fff,
+    590px 680px rgba(16,185,129,0.9), 670px 1450px #fff, 730px 290px #fff, 810px 880px rgba(255,255,255,0.8),
+    890px 1650px #fff, 940px 510px #fff, 1020px 1120px rgba(16,185,129,0.7), 1080px 220px #fff,
+    1150px 1380px #fff, 1220px 790px rgba(255,255,255,0.9), 1290px 1850px #fff, 1360px 430px #fff,
+    1430px 980px #fff, 1510px 150px rgba(16,185,129,0.8), 1580px 1560px #fff, 1640px 620px #fff,
+    1720px 1190px rgba(255,255,255,0.7), 1790px 310px #fff, 1860px 1720px #fff, 1930px 840px rgba(16,185,129,0.9),
+    2010px 130px #fff, 2080px 1410px #fff, 2150px 560px #fff, 2230px 1890px rgba(255,255,255,0.8),
+    2310px 970px #fff, 2380px 250px #fff, 2460px 1620px rgba(16,185,129,0.7), 2530px 740px #fff,
+    85px 1150px #fff, 160px 1580px rgba(255,255,255,0.8), 275px 490px #fff, 355px 1760px #fff,
+    490px 890px rgba(16,185,129,0.8), 615px 330px #fff, 755px 1820px #fff, 845px 1210px rgba(255,255,255,0.9),
+    985px 640px #fff, 1115px 1950px #fff, 1265px 1080px rgba(16,185,129,0.9), 1395px 160px #fff,
+    1485px 1690px #fff, 1615px 870px rgba(255,255,255,0.8), 1755px 1430px #fff, 1895px 480px #fff,
+    2035px 1810px rgba(16,185,129,0.7), 2175px 920px #fff, 2295px 1340px #fff, 2435px 420px rgba(255,255,255,0.9),
+    70px 1920px #fff, 210px 1310px #fff, 410px 210px rgba(16,185,129,0.8), 580px 1670px #fff,
+    790px 730px #fff, 930px 1490px rgba(255,255,255,0.85), 1180px 380px #fff, 1340px 1270px #fff,
+    1550px 1910px rgba(16,185,129,0.9), 1710px 760px #fff, 1970px 1530px #fff, 2120px 270px rgba(255,255,255,0.8),
+    2260px 1740px #fff, 2490px 1110px #fff, 150px 960px rgba(16,185,129,0.7), 330px 1440px #fff,
+    560px 520px #fff, 710px 1100px rgba(255,255,255,0.9), 870px 1790px #fff, 1050px 390px #fff,
+    1240px 1510px rgba(16,185,129,0.8), 1460px 670px #fff, 1680px 1350px #fff, 1840px 190px rgba(255,255,255,0.85),
+    2060px 1160px #fff, 2210px 680px #fff, 2370px 1590px rgba(16,185,129,0.8), 2510px 1940px #fff;
+}
+.dark .stars-1::after {
+  width: 1px;
+  height: 1px;
+}
+
+.dark .stars-2 {
+  width: 2px;
+  height: 2px;
+  box-shadow: 
+    95px 230px #fff, 180px 840px rgba(16,185,129,0.9), 290px 1410px #fff, 370px 620px rgba(255,255,255,0.9),
+    480px 1780px #fff, 560px 290px rgba(16,185,129,0.8), 690px 1140px #fff, 780px 530px #fff,
+    870px 1920px rgba(255,255,255,0.85), 960px 810px #fff, 1090px 1460px rgba(16,185,129,0.9), 1180px 240px #fff,
+    1270px 990px #fff, 1380px 1710px rgba(255,255,255,0.9), 1470px 480px #fff, 1590px 1290px rgba(16,185,129,0.8),
+    1680px 710px #fff, 1770px 1860px #fff, 1880px 390px rgba(255,255,255,0.85), 1990px 1180px #fff,
+    2090px 630px rgba(16,185,129,0.9), 2190px 1640px #fff, 2280px 190px #fff, 2390px 1050px rgba(255,255,255,0.9),
+    2490px 1580px #fff, 140px 1220px rgba(16,185,129,0.8), 250px 370px #fff, 420px 1560px #fff,
+    630px 790px rgba(255,255,255,0.85), 740px 1670px #fff, 880px 360px rgba(16,185,129,0.9), 1030px 1280px #fff,
+    1210px 610px #fff, 1350px 1880px rgba(255,255,255,0.9), 1530px 940px #fff, 1690px 160px rgba(16,185,129,0.8),
+    1830px 1470px #fff, 1950px 830px #fff, 2140px 1770px rgba(255,255,255,0.85), 2330px 520px #fff,
+    2470px 1390px rgba(16,185,129,0.9), 60px 660px #fff, 320px 1890px #fff, 510px 1020px rgba(255,255,255,0.8),
+    820px 150px #fff, 1140px 890px rgba(16,185,129,0.85), 1420px 1490px #fff, 1660px 440px #fff,
+    1910px 1980px rgba(255,255,255,0.9), 2220px 1130px #fff, 2410px 770px rgba(16,185,129,0.8);
+}
+.dark .stars-2::after {
+  width: 2px;
+  height: 2px;
+}
+
+.dark .stars-3 {
+  width: 2.5px;
+  height: 2.5px;
+  box-shadow: 
+    160px 420px #34d399, 430px 1190px #fff, 710px 240px #10b981, 990px 1680px #fff,
+    1240px 530px #34d399, 1560px 1380px #fff, 1820px 290px #10b981, 2110px 1540px #fff,
+    2380px 670px #34d399, 280px 860px #fff, 590px 1740px #10b981, 890px 920px #fff,
+    1170px 1830px #34d399, 1480px 370px #fff, 1740px 1120px #10b981, 2040px 790px #fff,
+    2290px 1610px #34d399, 360px 1490px #fff, 680px 610px #10b981, 950px 1330px #fff,
+    1320px 210px #34d399, 1630px 1790px #fff, 1940px 950px #10b981, 2220px 340px #fff,
+    2480px 1250px #34d399, 110px 1780px #fff, 520px 450px #10b981, 810px 1470px #fff,
+    1110px 720px #34d399, 1410px 1960px #fff, 1710px 590px #10b981, 2010px 1360px #fff;
+}
+.dark .stars-3::after {
+  width: 2.5px;
+  height: 2.5px;
+}
+
+/* Top Gradient Blur */
+.gradient-blur {
+  position: fixed;
+  z-index: 40;
+  inset: 0 0 auto 0;
+  height: 120px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent);
+  backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+.selection-emerald::selection {
+  background: #10b981;
+  color: #000000;
+}
+
+/* Massive Outline Watermark Text */
+.text-stroke {
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.12);
+  color: transparent;
+}
+
+.text-stroke-emerald {
+  -webkit-text-stroke: 1.5px rgba(16, 185, 129, 0.25);
+  color: transparent;
+}
+
+/* Glass & Noir panels */
+.noir-panel {
+  background: rgba(10, 10, 10, 0.7);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.7);
+}
+
+.noir-panel-hover:hover {
+  border-color: rgba(16, 185, 129, 0.35);
+  box-shadow: 0 25px 60px -10px rgba(16, 185, 129, 0.15);
+}
+
+.noir-card {
+  background: rgba(12, 12, 12, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+}
+
+.noir-pill {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+}

@@ -1,0 +1,44 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from backend.deps import get_current_admin, get_db
+from backend.services.auth_service import (
+    create_access_token,
+    verify_password,
+)
+from shared.config import settings
+from shared.models import AdminUser
+from shared.schemas import AdminMe, LoginRequest, TokenResponse
+
+router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+
+@router.post("/login", response_model=TokenResponse)
+async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)) -> TokenResponse:
+    admin = await db.scalar(
+        select(AdminUser).where(AdminUser.username == body.username)
+    )
+    if not admin or not verify_password(body.password, admin.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Login yoki parol noto'g'ri",
+        )
+    if not admin.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Foydalanuvchi faol emas",
+        )
+
+    token = create_access_token(
+        admin_id=admin.id,
+        username=admin.username,
+        role=admin.role.value,
+        restaurant_id=admin.restaurant_id,
+    )
+    return TokenResponse(access_token=token, expires_in_hours=settings.jwt_expire_hours)
+
+
+@router.get("/me", response_model=AdminMe)
+async def me(admin: AdminUser = Depends(get_current_admin)) -> AdminUser:
+    return admin

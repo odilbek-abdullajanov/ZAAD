@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker compose *)",
+      "Bash(curl -s http://localhost:8000/health)",
+      "Bash(curl -s http://localhost:8000/openapi.json)",
+      "Bash(python -c ' *)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(netstat -ano -p tcp)",
+      "Bash(curl *)",
+      "Bash(python -c \"import sys, json; d=json.load\\(sys.stdin\\); print\\('Customer API OK:', d['name']\\)\")",
+      "Bash(python -c \"import sys, json; d=json.load\\(sys.stdin\\); print\\(' ', d['result']['username'], '- OK' if d['ok'] else 'FAIL'\\)\")",
+      "Bash(grep -n \"Card key={\\\\|reservations\\\\.map\\\\|import.*Card\\\\|import {.*api\\\\|cn,\\\\|cn\\(\" frontend/admin/src/pages/Reservations.tsx)",
+      "Bash(python -c \"import sys, json; d=json.load\\(sys.stdin\\); [print\\(' ', p\\) for p in sorted\\(d['paths'].keys\\(\\)\\) if 'expense' in p or 'analytics' in p]\")",
+      "Bash(MSYS_NO_PATHCONV=1 docker compose exec backend ls //app/backend/alembic/versions/)",
+      "Bash(MSYS_NO_PATHCONV=1 docker compose exec backend grep -c \"DO \\\\$\\\\$\" //app/backend/alembic/versions/d1e6f7g8h304_leads_table.py)",
+      "Bash(python -c \"import sys, json; d=json.load\\(sys.stdin\\); [print\\(' ', p\\) for p in sorted\\(d['paths'].keys\\(\\)\\) if 'landing' in p or 'leads' in p]\")",
+      "Bash(python -c \"import sys, json; d=json.load\\(sys.stdin\\); print\\('Restoranlar:', len\\(d\\)\\); [print\\(f'  - {r[\\\\\"name\\\\\"]} \\(rating={r[\\\\\"rating_avg\\\\\"]}, count={r[\\\\\"rating_count\\\\\"]}\\)'\\) for r in d]\")",
+      "Bash(python -c \"import sys, json; d=json.load\\(sys.stdin\\); print\\('Yaratildi:', d.get\\('id', d\\)\\)\")",
+      "Bash(echo \"5173=$\\(curl -s -o /dev/null -w '%{http_code}' http://localhost:5173/\\)\")",
+      "Bash(echo \"5174=$\\(curl -s -o /dev/null -w '%{http_code}' http://localhost:5174/\\)\")",
+      "Bash(echo \"5175=$\\(curl -s -o /dev/null -w '%{http_code}' http://localhost:5175/\\)\")",
+      "Bash(echo \"5180=$\\(curl -s -o /dev/null -w '%{http_code}' http://localhost:5180/\\)\")",
+      "Bash(echo \"8000=$\\(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/health\\)\")",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('backend/routers/ws.py', encoding='utf-8'\\).read\\(\\)\\); print\\('OK'\\)\")",
+      "Bash(python -c \"import sys, json; d=json.load\\(sys.stdin\\); [print\\(' ', p\\) for p in sorted\\(d['paths'].keys\\(\\)\\) if '/super/' in p or '/ws/super' in p]\")",
+      "Bash(npx tsc *)",
+      "Bash(echo \"EXIT=$?\")",
+      "Bash(python3 -c \"import sys, json; data = json.load\\(sys.stdin\\); paths = [p for p in data['paths'] if 'landing' in p]; print\\('\\\\n'.join\\(sorted\\(paths\\)\\)\\)\")",
+      "Bash(python -c \"import sys, json; d=json.load\\(sys.stdin\\); print\\('social_links:', json.dumps\\(d.get\\('social_links'\\), indent=2, ensure_ascii=False\\)\\); print\\('tariffs count:', len\\(d.get\\('tariffs',[]\\)\\)\\)\")",
+      "Bash(python -c \"import sys, json; d=json.load\\(sys.stdin\\); t=d.get\\('tariffs',[]\\); print\\('tariffs:',len\\(t\\)\\); print\\('first tariff features:', len\\(t[0].get\\('features_uz',[]\\)\\) if t else 0\\); print\\('footer_company in texts:', 'footer_company' in d.get\\('texts',{}\\)\\)\")",
+      "Bash(python -c \"import sys, json; d=json.load\\(sys.stdin\\); print\\('restos_subtitle:', d['texts'].get\\('restos_subtitle'\\)\\); print\\('footer_rights:', d['texts'].get\\('footer_rights'\\)\\)\")",
+      "Bash(\"/c/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe\" --headless=new --disable-gpu --no-sandbox --hide-scrollbars --print-to-pdf=\"qr-menyu-landing.pdf\" --print-to-pdf-no-header --virtual-time-budget=10000 --window-size=1920,5500 \"http://localhost:5175\")",
+      "Read(//c/tmp/**)",
+      "Bash(\"/c/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe\" --headless=new --disable-gpu --no-sandbox --hide-scrollbars --print-to-pdf=\"/c/Users/Odilkhan Abdullajano/Desktop/qr-menyu-landing.pdf\" --print-to-pdf-no-header --virtual-time-budget=10000 --window-size=1920,5500 \"http://localhost:5175\")",
+      "Bash(\"/c/Program Files \\(x86\\)/Microsoft/Edge/Application/msedge.exe\" --headless=new --disable-gpu --no-sandbox --hide-scrollbars --screenshot=\"/c/Users/Odilkhan Abdullajano/Desktop/qr-menyu-landing.png\" --window-size=1920,5500 --virtual-time-budget=15000 --force-prefers-color-scheme=light \"http://localhost:5175\")",
+      "Bash(python *)",
+      "Skill(update-config)"
+    ]
+  }
+}

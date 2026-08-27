@@ -1,0 +1,85 @@
+import mimetypes
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
+# Linux/Alpine konteynerda rasm MIME type'lar ro'yxatga olinmagan.
+# Bu bo'lmasa StaticFiles `.webp`/`.jpg` uchun `text/plain` qaytaradi va
+# brauzer rasmni ko'rsata olmaydi. Mount'dan oldin ro'yxatga qo'shamiz.
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("image/jpeg", ".jpg")
+mimetypes.add_type("image/jpeg", ".jpeg")
+mimetypes.add_type("image/png", ".png")
+mimetypes.add_type("image/gif", ".gif")
+mimetypes.add_type("image/svg+xml", ".svg")
+
+from backend.routers import (
+    auth,
+    customer,
+    landing,
+    restaurant_admin,
+    super_admin,
+    ws,
+)
+from backend.services.scheduler import start_scheduler, stop_scheduler
+from backend.services.upload_service import UPLOAD_DIR, ensure_upload_dir
+from shared.config import settings
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    ensure_upload_dir()
+    await ws.start_ws_subscriber()
+    start_scheduler()
+    try:
+        yield
+    finally:
+        await stop_scheduler()
+        await ws.stop_ws_subscriber()
+
+
+app = FastAPI(
+    title="ZAAD API",
+    description="ZAAD Multi-tenant Restaurant Management Platform",
+    version="0.1.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"] if settings.environment == "development" else [],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth.router)
+app.include_router(super_admin.router)
+app.include_router(restaurant_admin.router)
+app.include_router(customer.router)
+app.include_router(landing.router)
+app.include_router(ws.router)
+
+# Yuklangan rasmlar uchun static fayllar
+ensure_upload_dir()
+app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
+
+
+@app.get("/health")
+async def health():
+    return {
+        "status": "ok",
+        "environment": settings.environment,
+        "service": "backend",
+    }
+
+
+@app.get("/")
+async def root():
+    return {
+        "name": "ZAAD API",
+        "version": "0.1.0",
+        "docs": "/docs",
+    }

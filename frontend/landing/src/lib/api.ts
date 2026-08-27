@@ -1,0 +1,70 @@
+import axios from 'axios'
+import type {
+  LeadCreatePayload,
+  LeadOut,
+  RestaurantCard,
+  SocialLink,
+  Tariff,
+} from './types'
+
+export const api = axios.create({ baseURL: '/api' })
+
+export interface RegisterRestaurantPayload {
+  restaurant_name: string
+  owner_name: string
+  phone: string
+  username: string
+  password: string
+  address?: string
+  description?: string
+}
+
+export interface RegisterRestaurantResult {
+  success: boolean
+  restaurant_id: string
+  restaurant_name: string
+  username: string
+  access_token: string
+  message: string
+}
+
+export async function registerRestaurant(
+  payload: RegisterRestaurantPayload
+): Promise<RegisterRestaurantResult> {
+  const { data } = await api.post<RegisterRestaurantResult>(
+    '/landing/register-restaurant',
+    payload
+  )
+  return data
+}
+
+export async function submitLead(
+  payload: LeadCreatePayload
+): Promise<LeadOut> {
+  const { data } = await api.post<LeadOut>('/landing/leads', payload)
+  return data
+}
+
+export const submitContactForm = submitLead
+
+
+export async function fetchPublicRestaurants(): Promise<RestaurantCard[]> {
+  const { data } = await api.get<RestaurantCard[]>('/landing/restaurants')
+  return data
+}
+
+export interface LandingTextEntry {
+  uz: string
+  ru: string
+}
+
+export interface LandingContent {
+  texts: Record<string, LandingTextEntry>
+  social_links: SocialLink[]
+  tariffs: Tariff[]
+}
+
+export async function fetchLandingContent(): Promise<LandingContent> {
+  const { data } = await api.get<LandingContent>('/landing/content')
+  return data
+}

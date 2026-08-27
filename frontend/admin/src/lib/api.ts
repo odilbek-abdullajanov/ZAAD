@@ -1,0 +1,322 @@
+import axios, { AxiosError } from 'axios'
+
+const TOKEN_KEY = 'dasturxon_admin_token'
+
+export const api = axios.create({
+  baseURL: '/api',
+})
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem(TOKEN_KEY)
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
+api.interceptors.response.use(
+  (r) => r,
+  (error: AxiosError) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem(TOKEN_KEY)
+      if (!window.location.pathname.endsWith('/login')) {
+        window.location.href = '/login'
+      }
+    }
+    return Promise.reject(error)
+  }
+)
+
+export function setToken(token: string) {
+  localStorage.setItem(TOKEN_KEY, token)
+}
+
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY)
+}
+
+export function getToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY)
+}
+
+// ===== Types =====
+
+export interface AdminMe {
+  id: string
+  username: string
+  full_name: string | null
+  role: 'super_admin' | 'restaurant_admin' | 'chef' | 'cashier'
+  restaurant_id: string | null
+}
+
+export interface DashboardStats {
+  today_orders: number
+  today_revenue: string
+  pending_orders: number
+  cooking_orders: number
+  ready_orders: number
+  completed_orders_today: number
+  total_menu_items: number
+  available_tables: number
+  occupied_tables: number
+}
+
+export type OrderStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'cooking'
+  | 'ready'
+  | 'completed'
+  | 'cancelled'
+  | 'scheduled'
+
+export type ServiceType = 'waiter' | 'self_pickup' | 'reservation'
+
+export interface OrderItem {
+  menu_item_id: string
+  name_uz: string
+  name_ru: string
+  price: string
+  qty: number
+}
+
+export interface Order {
+  id: string
+  order_number: number
+  restaurant_id: string
+  table_id: string | null
+  table_number: number | null
+  room_id: string | null
+  room_name: string | null
+  customer_telegram_id: number | null
+  customer_name: string | null
+  customer_phone: string | null
+  service_type: ServiceType
+  status: OrderStatus
+  payment_method: string | null
+  items: OrderItem[]
+  total_amount: string
+  prep_minutes: number | null
+  note: string | null
+  confirmed_at: string | null
+  ready_at: string | null
+  completed_at: string | null
+  cancelled_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface MenuCategory {
+  id: string
+  name_uz: string
+  name_ru: string
+  sort_order: number
+  is_active: boolean
+}
+
+export interface MenuItem {
+  id: string
+  category_id: string
+  name_uz: string
+  name_ru: string
+  description_uz: string | null
+  description_ru: string | null
+  price: string
+  image_url: string | null
+  is_available: boolean
+  is_daily_special: boolean
+  sort_order: number
+  prep_minutes: number | null
+  rating_avg: string
+  rating_count: number
+}
+
+export interface Table {
+  id: string
+  number: number
+  capacity: number
+  status: 'available' | 'occupied' | 'reserved' | 'pending_order' | 'dirty'
+  waiter_id?: string | null
+}
+
+export interface Restaurant {
+  id: string
+  name: string
+  description: string | null
+  bot_token?: string | null
+  bot_username: string | null
+  phone: string | null
+  address: string | null
+  logo_url: string | null
+  default_language: 'uz' | 'ru'
+  status: 'active' | 'inactive' | 'suspended'
+  working_hours_open?: string | null
+  working_hours_close?: string | null
+  reservation_advance_min_hours?: number | null
+  waiter_bot_token?: string | null
+  waiter_bot_username?: string | null
+}
+
+
+export type ReservationStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed'
+
+export interface Reservation {
+  id: string
+  restaurant_id: string
+  table_id: string | null
+  table_number: number | null
+  room_id: string | null
+  room_name: string | null
+  bot_user_id: string | null
+  customer_telegram_id: number
+  customer_name: string
+  customer_phone: string
+  people_count: number
+  reserved_for: string
+  duration_minutes: number
+  note: string | null
+  pre_order_items?: Array<{ name_uz?: string; name_ru?: string; qty: number; price?: string }> | null
+  pre_order_total?: string
+  status: ReservationStatus
+  confirmed_at: string | null
+  cancelled_at: string | null
+  completed_at: string | null
+  rejection_reason: string | null
+  language: 'uz' | 'ru'
+  created_at: string
+  updated_at: string
+}
+
+export interface ReservationApprove {
+  table_id?: string | null
+  room_id?: string | null
+  custom_pin?: string | null
+}
+
+export interface ReservationApproveResponse {
+  reservation: Reservation
+  pin: string
+  table_session_id: string
+}
+
+export interface ReservationReject {
+  reason: string
+}
+
+export type NotificationType =
+  | 'call_waiter'
+  | 'request_bill'
+  | 'reservation_request'
+  | 'new_order'
+  | 'order_status_change'
+
+export interface Notification {
+  id: string
+  type: NotificationType
+  title: string
+  body: string | null
+  related_table_id: string | null
+  related_order_id: string | null
+  related_reservation_id: string | null
+  is_read: boolean
+  read_at: string | null
+  created_at: string
+}
+
+export interface NotificationCounts {
+  unread: number
+  total: number
+}
+
+export interface TableSession {
+  id: string
+  restaurant_id: string
+  table_id: string | null
+  table_number: number | null
+  room_id: string | null
+  reservation_id: string | null
+  started_at: string
+  expires_at: string
+  ended_at: string | null
+  members: Array<Record<string, unknown>>
+  is_active: boolean
+  created_at: string
+}
+
+export interface Room {
+  id: string
+  restaurant_id: string
+  name: string
+  description: string | null
+  capacity: number
+  image_url: string | null
+  is_active: boolean
+  status: 'available' | 'occupied' | 'reserved' | 'pending_order' | 'dirty'
+  waiter_id?: string | null
+}
+
+// ===== Expenses & Analytics =====
+
+export type ExpenseCategory =
+  | 'ingredients'
+  | 'salary'
+  | 'rent'
+  | 'utilities'
+  | 'equipment'
+  | 'marketing'
+  | 'other'
+
+export interface Expense {
+  id: string
+  category: ExpenseCategory
+  title: string
+  description: string | null
+  amount: string
+  expense_date: string
+  created_at: string
+}
+
+export interface DailyStat {
+  day: string
+  revenue: string
+  orders_count: number
+}
+
+export interface TopMenuItem {
+  menu_item_id: string
+  name_uz: string
+  name_ru: string
+  qty_sold: number
+  revenue: string
+}
+
+export interface HourlyStat {
+  hour: number
+  orders_count: number
+}
+
+export interface WeekdayStat {
+  weekday: number
+  orders_count: number
+}
+
+export interface ExpenseByCategory {
+  category: ExpenseCategory
+  total: string
+}
+
+export interface AnalyticsReport {
+  period_from: string
+  period_to: string
+  revenue_total: string
+  orders_total: number
+  avg_order_value: string
+  expenses_total: string
+  profit: string
+  profit_margin_pct: number
+  daily: DailyStat[]
+  top_items: TopMenuItem[]
+  hourly: HourlyStat[]
+  weekday: WeekdayStat[]
+  expenses_by_category: ExpenseByCategory[]
+}

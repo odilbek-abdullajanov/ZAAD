@@ -1,0 +1,263 @@
+from uuid import UUID, uuid4
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from backend.deps import get_db
+from backend.routers.ws import publish_super_event
+from backend.services.auth_service import create_access_token, hash_password
+from shared.config import settings
+from shared.enums import AdminRole, RestaurantStatus
+from shared.models import AdminUser, Lead, Restaurant, Room, Table
+from shared.models.lead import LeadSource
+from shared.schemas.lead import LeadCreate, LeadOut, RestaurantPublicCardOut
+from shared.schemas.platform import (
+    LandingContentPublic,
+    LandingSocialLink,
+    LandingTariff,
+    LandingTextEntry,
+)
+from shared.services.landing_content_service import (
+    get_merged_content,
+    get_social_links,
+    get_tariffs,
+)
+from shared.services.lead_notify import notify_super_admin_lead
+from shared.services.review_service import restaurant_rating_summary
+
+router = APIRouter(prefix="/api/landing", tags=["landing"])
+
+
+class RegisterRestaurantRequest(BaseModel):
+    restaurant_name: str = Field(..., min_length=2, max_length=200)
+    owner_name: str = Field(..., min_length=2, max_length=200)
+    phone: str = Field(..., min_length=7, max_length=30)
+    username: str = Field(..., min_length=3, max_length=100)
+    password: str = Field(..., min_length=4, max_length=100)
+    address: str | None = None
+    description: str | None = None
+
+
+class RegisterRestaurantResponse(BaseModel):
+    success: bool
+    restaurant_id: UUID
+    restaurant_name: str
+    username: str
+    access_token: str
+    message: str
+
+
+@router.post(
+    "/register-restaurant",
+    response_model=RegisterRestaurantResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def register_restaurant(
+    body: RegisterRestaurantRequest, db: AsyncSession = Depends(get_db)
+) -> RegisterRestaurantResponse:
+    """Landing sahifasidan yangi restoran va uning adminini to'g'ridan-to'g'ri ro'yxatdan o'tkazish."""
+    # 1. Login band emasligini tekshirish
+    existing_user = await db.scalar(
+        select(AdminUser).where(AdminUser.username == body.username.strip())
+    )
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Ushbu login allaqachon band qilingan. Boshqa login tanlang.",
+        )
+
+    # 2. Restoran yaratish
+    temp_bot_token = f"pending_bot_{uuid4().hex[:12]}"
+    resto = Restaurant(
+        name=body.restaurant_name.strip(),
+        description=body.description.strip() if body.description else None,
+        phone=body.phone.strip(),
+        address=body.address.strip() if body.address else None,
+        bot_token=temp_bot_token,
+        status=RestaurantStatus.ACTIVE,
+    )
+    db.add(resto)
+    await db.flush()
+
+    # 3. Admin foydalanuvchisini yaratish
+    admin = AdminUser(
+        restaurant_id=resto.id,
+        username=body.username.strip(),
+        password_hash=hash_password(body.password),
+        full_name=body.owner_name.strip(),
+        role=AdminRole.RESTAURANT_ADMIN,
+        is_active=True,
+    )
+    db.add(admin)
+
+    # 4. Boshlang'ich 1-stol yaratish
+    default_table = Table(
+        restaurant_id=resto.id,
+        number=1,
+        name="Stol №1",
+        capacity=4,
+    )
+    db.add(default_table)
+
+    # 5. Lead sifatida ham saqlash
+    lead = Lead(
+        name=body.owner_name.strip(),
+        phone=body.phone.strip(),
+        restaurant_name=body.restaurant_name.strip(),
+        message=f"Landing o'zidan ro'yxatdan o'tdi (Login: {body.username})",
+        source=LeadSource.LANDING_FORM.value,
+    )
+    db.add(lead)
+
+    await db.commit()
+    await db.refresh(resto)
+    await db.refresh(admin)
+
+    # Super admin'ga xabar
+    await publish_super_event(
+        "restaurant_registered",
+        {
+            "restaurant_id": str(resto.id),
+            "restaurant_name": resto.name,
+            "owner_name": admin.full_name,
+            "username": admin.username,
+            "phone": resto.phone,
+            "created_at": resto.created_at.isoformat(),
+        },
+    )
+    await notify_super_admin_lead(db, lead)
+
+    # JWT token yaratish (avtomatik login qilish uchun)
+    token = create_access_token(
+        admin_id=admin.id,
+        username=admin.username,
+        role=admin.role.value,
+        restaurant_id=admin.restaurant_id,
+    )
+
+    return RegisterRestaurantResponse(
+        success=True,
+        restaurant_id=resto.id,
+        restaurant_name=resto.name,
+        username=admin.username,
+        access_token=token,
+        message="Restoran muvaffaqiyatli ro'yxatdan o'tdi!",
+    )
+
+
+
+@router.post(
+    "/leads", response_model=LeadOut, status_code=status.HTTP_201_CREATED
+)
+async def submit_lead(
+    body: LeadCreate, db: AsyncSession = Depends(get_db)
+) -> Lead:
+    """Sayt formasidan kelgan murojaat."""
+    lead = Lead(
+        name=body.name.strip(),
+        phone=body.phone.strip(),
+        restaurant_name=(body.restaurant_name or "").strip() or None,
+        message=(body.message or "").strip() or None,
+        source=LeadSource.LANDING_FORM.value,
+    )
+    db.add(lead)
+    await db.commit()
+    await db.refresh(lead)
+
+    # Super admin'ga real-time WS + Telegram xabar
+    await publish_super_event(
+        "lead_created",
+        {
+            "lead_id": str(lead.id),
+            "name": lead.name,
+            "phone": lead.phone,
+            "restaurant_name": lead.restaurant_name,
+            "source": lead.source,
+            "created_at": lead.created_at.isoformat(),
+        },
+    )
+    await notify_super_admin_lead(db, lead)
+
+    return lead
+
+
+@router.get(
+    "/restaurants", response_model=list[RestaurantPublicCardOut]
+)
+async def list_public_restaurants(
+    db: AsyncSession = Depends(get_db),
+) -> list[RestaurantPublicCardOut]:
+    """Sayt'da ko'rinadigan ACTIVE restoranlar ro'yxati."""
+    result = await db.scalars(
+        select(Restaurant)
+        .where(Restaurant.status == RestaurantStatus.ACTIVE)
+        .order_by(Restaurant.name)
+    )
+    restaurants = list(result.all())
+
+    cards: list[RestaurantPublicCardOut] = []
+    for resto in restaurants:
+        avg, count = await restaurant_rating_summary(db, restaurant_id=resto.id)
+
+        # Mijoz kirish URL'i: ustuvor — eng kichik xona, keyin eng kichik stol
+        first_url: str | None = None
+        room = await db.scalar(
+            select(Room)
+            .where(Room.restaurant_id == resto.id, Room.is_active.is_(True))
+            .order_by(Room.name)
+            .limit(1)
+        )
+        if room is not None:
+            first_url = f"/r/{resto.id}/room/{room.id}"
+        else:
+            table = await db.scalar(
+                select(Table)
+                .where(Table.restaurant_id == resto.id)
+                .order_by(Table.number)
+                .limit(1)
+            )
+            if table is not None:
+                first_url = f"/r/{resto.id}/t/{table.id}"
+
+        if first_url is None:
+            # Stol ham xona ham yo'q — yashiramiz
+            continue
+
+        cards.append(
+            RestaurantPublicCardOut(
+                id=resto.id,
+                name=resto.name,
+                description=resto.description,
+                logo_url=resto.logo_url,
+                address=resto.address,
+                phone=resto.phone,
+                rating_avg=round(avg, 2),
+                rating_count=count,
+                first_url=first_url,
+            )
+        )
+    return cards
+
+
+@router.get("/content", response_model=LandingContentPublic)
+async def get_landing_content(
+    db: AsyncSession = Depends(get_db),
+) -> LandingContentPublic:
+    """Landing app — defaults + super admin override'lari birga qaytariladi.
+
+    Aloqa havolalari va tariflar ham (faqat is_active=true) qaytariladi.
+    DB'da bo'sh bo'lsa default'lardan keladi (regression-safe)."""
+    merged = await get_merged_content(db)
+    social = await get_social_links(db)
+    tariffs = await get_tariffs(db)
+    return LandingContentPublic(
+        texts={k: LandingTextEntry(**v) for k, v in merged.items()},
+        social_links=[
+            LandingSocialLink(**x) for x in social if x.get("is_active", True)
+        ],
+        tariffs=[
+            LandingTariff(**x) for x in tariffs if x.get("is_active", True)
+        ],
+    )

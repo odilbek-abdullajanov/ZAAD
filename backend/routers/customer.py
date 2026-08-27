@@ -1,0 +1,945 @@
+"""Public customer (web) endpoints — auth talab qilinmaydi.
+
+Mijoz QR skan qilib bu endpoint'lardan foydalanadi:
+  /api/customer/r/{restaurant_id}/info
+  /api/customer/r/{restaurant_id}/menu
+  /api/customer/r/{restaurant_id}/t/{table_id}/context
+  /api/customer/r/{restaurant_id}/room/{room_id}/context
+  POST /api/customer/r/{restaurant_id}/orders
+  GET  /api/customer/r/{restaurant_id}/orders/{order_id}
+  POST /api/customer/r/{restaurant_id}/call-waiter
+  POST /api/customer/r/{restaurant_id}/request-bill
+"""
+from datetime import datetime, timezone
+from decimal import Decimal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from backend.deps import get_db
+from shared.enums import (
+    NotificationType,
+    OrderStatus,
+    RestaurantStatus,
+    ServiceType,
+    TableStatus,
+)
+from shared.models import (
+    MenuCategory,
+    MenuItem,
+    Order,
+    Promo,
+    Reservation,
+    Restaurant,
+    RestaurantImage,
+    Review,
+    Room,
+    Table,
+    TableSession,
+)
+from shared.schemas.customer import (
+    CallWaiterIn,
+    MenuCategoryPublic,
+    MenuItemPublic,
+    MenuPublicOut,
+    OrderCreateCustomer,
+    OrderPublicOut,
+    PlaceContextOut,
+    RequestBillIn,
+    RestaurantPublicOut,
+)
+from shared.schemas.promo import (
+    LoyaltyBalance,
+    PromoValidateIn,
+    PromoValidateOut,
+)
+from shared.schemas.restaurant_image import RestaurantImageOut
+from shared.schemas.review import (
+    RatingSummary,
+    ReviewCreateCustomer,
+    ReviewPublicOut,
+)
+from shared.services.loyalty_service import (
+    POINT_VALUE_SOM,
+    find_bot_user,
+    redeem_points,
+)
+from shared.services.notification_service import create_notification, publish_ws_event
+from shared.services.review_service import (
+    recalculate_menu_item_rating,
+    restaurant_rating_summary,
+)
+
+router = APIRouter(prefix="/api/customer", tags=["customer"])
+
+
+# ===== Helpers =====
+
+
+@router.get("/default-restaurant")
+async def default_restaurant(db: AsyncSession = Depends(get_db)) -> dict:
+    resto = await db.scalar(
+        select(Restaurant).where(Restaurant.status == RestaurantStatus.ACTIVE).order_by(Restaurant.created_at)
+    )
+    if not resto:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Hech qanday restoran topilmadi")
+    return {
+        "id": str(resto.id),
+        "name": resto.name,
+        "bot_username": resto.bot_username,
+    }
+
+
+async def _get_active_restaurant(db: AsyncSession, restaurant_id: str | UUID) -> Restaurant:
+    resto = None
+    if isinstance(restaurant_id, UUID):
+        resto = await db.scalar(select(Restaurant).where(Restaurant.id == restaurant_id))
+    else:
+        try:
+            r_uuid = UUID(str(restaurant_id))
+            resto = await db.scalar(select(Restaurant).where(Restaurant.id == r_uuid))
+        except (ValueError, TypeError, AttributeError):
+            pass
+
+        if resto is None:
+            # Search by name (case-insensitive) or bot_username
+            normalized = str(restaurant_id).lower().replace("_", " ").replace("-", " ").strip()
+            resto = await db.scalar(
+                select(Restaurant).where(
+                    func.lower(Restaurant.name) == normalized
+                )
+            )
+            if not resto:
+                clean_bot = str(restaurant_id).lower().lstrip("@").strip()
+                resto = await db.scalar(
+                    select(Restaurant).where(
+                        func.lower(Restaurant.bot_username) == clean_bot
+                    )
+                )
+            if not resto and "demo" in str(restaurant_id).lower():
+                resto = await db.scalar(select(Restaurant).where(Restaurant.name.ilike("%demo%")))
+
+    if resto is None or resto.status != RestaurantStatus.ACTIVE:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Restoran topilmadi")
+    return resto
+
+
+async def _get_table(db: AsyncSession, restaurant_id: UUID, table_id: str | UUID) -> Table:
+    table = None
+    if isinstance(table_id, UUID):
+        table = await db.scalar(
+            select(Table).where(Table.id == table_id, Table.restaurant_id == restaurant_id)
+        )
+    else:
+        try:
+            t_uuid = UUID(str(table_id))
+            table = await db.scalar(
+                select(Table).where(Table.id == t_uuid, Table.restaurant_id == restaurant_id)
+            )
+        except (ValueError, TypeError, AttributeError):
+            pass
+
+        if table is None:
+            try:
+                t_num = int(str(table_id))
+                table = await db.scalar(
+                    select(Table).where(Table.number == t_num, Table.restaurant_id == restaurant_id)
+                )
+            except (ValueError, TypeError):
+                pass
+
+    if table is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Stol topilmadi")
+    return table
+
+
+async def _get_room(db: AsyncSession, restaurant_id: UUID, room_id: str | UUID) -> Room:
+    room = None
+    if isinstance(room_id, UUID):
+        room = await db.scalar(
+            select(Room).where(Room.id == room_id, Room.restaurant_id == restaurant_id)
+        )
+    else:
+        try:
+            r_uuid = UUID(str(room_id))
+            room = await db.scalar(
+                select(Room).where(Room.id == r_uuid, Room.restaurant_id == restaurant_id)
+            )
+        except (ValueError, TypeError, AttributeError):
+            pass
+
+        if room is None:
+            room = await db.scalar(
+                select(Room).where(
+                    func.lower(Room.name) == str(room_id).lower().strip(),
+                    Room.restaurant_id == restaurant_id,
+                )
+            )
+
+    if room is None or not room.is_active:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Xona topilmadi")
+    return room
+
+
+async def _find_active_session(
+    db: AsyncSession,
+    *,
+    restaurant_id: UUID,
+    table_id: UUID | None = None,
+    room_id: UUID | None = None,
+) -> TableSession | None:
+    now = datetime.now(timezone.utc)
+    q = select(TableSession).where(
+        TableSession.restaurant_id == restaurant_id,
+        TableSession.is_active.is_(True),
+        TableSession.expires_at > now,
+    )
+    if table_id is not None:
+        q = q.where(TableSession.table_id == table_id)
+    if room_id is not None:
+        q = q.where(TableSession.room_id == room_id)
+    return await db.scalar(q.order_by(TableSession.started_at.desc()))
+
+
+# ===== Restaurant info =====
+
+
+@router.get("/r/{restaurant_id}/info", response_model=RestaurantPublicOut)
+async def restaurant_info(
+    restaurant_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> Restaurant:
+    return await _get_active_restaurant(db, restaurant_id)
+
+
+@router.get("/r/{restaurant_id}/theme")
+async def restaurant_theme(
+    restaurant_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Restoran customer sahifa ko'rinish sozlamasi (public). Null fieldlar default."""
+    resto = await _get_active_restaurant(db, restaurant_id)
+    return resto.theme_json or {}
+
+
+@router.get("/r/{restaurant_id}/gallery", response_model=list[RestaurantImageOut])
+async def restaurant_gallery(
+    restaurant_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> list[RestaurantImage]:
+    resto = await _get_active_restaurant(db, restaurant_id)
+    result = await db.scalars(
+        select(RestaurantImage)
+        .where(RestaurantImage.restaurant_id == resto.id)
+        .order_by(RestaurantImage.sort_order, RestaurantImage.created_at)
+    )
+    return list(result.all())
+
+
+# ===== Menu =====
+
+
+@router.get("/r/{restaurant_id}/menu", response_model=MenuPublicOut)
+async def restaurant_menu(
+    restaurant_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> MenuPublicOut:
+    resto = await _get_active_restaurant(db, restaurant_id)
+
+    cats = list(
+        (
+            await db.scalars(
+                select(MenuCategory)
+                .where(
+                    MenuCategory.restaurant_id == resto.id,
+                    MenuCategory.is_active.is_(True),
+                )
+                .order_by(MenuCategory.sort_order, MenuCategory.name_uz)
+            )
+        ).all()
+    )
+    items = list(
+        (
+            await db.scalars(
+                select(MenuItem)
+                .where(
+                    MenuItem.restaurant_id == resto.id,
+                    MenuItem.is_available.is_(True),
+                )
+                .order_by(MenuItem.sort_order, MenuItem.name_uz)
+            )
+        ).all()
+    )
+
+    items_by_cat: dict[UUID, list[MenuItemPublic]] = {}
+    for it in items:
+        items_by_cat.setdefault(it.category_id, []).append(
+            MenuItemPublic.model_validate(it)
+        )
+
+    return MenuPublicOut(
+        categories=[
+            MenuCategoryPublic(
+                id=c.id,
+                name_uz=c.name_uz,
+                name_ru=c.name_ru,
+                sort_order=c.sort_order,
+                items=items_by_cat.get(c.id, []),
+            )
+            for c in cats
+        ]
+    )
+
+
+# ===== Context =====
+
+
+@router.get("/r/{restaurant_id}/t/{table_id}/context", response_model=PlaceContextOut)
+async def table_context(
+    restaurant_id: str,
+    table_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> PlaceContextOut:
+    resto = await _get_active_restaurant(db, restaurant_id)
+    table = await _get_table(db, resto.id, table_id)
+    session = await _find_active_session(db, restaurant_id=resto.id, table_id=table.id)
+    reservation: Reservation | None = None
+    if session is not None and session.reservation_id is not None:
+        reservation = await db.scalar(
+            select(Reservation).where(Reservation.id == session.reservation_id)
+        )
+
+    return PlaceContextOut(
+        place_type="table",
+        place_id=table.id,
+        place_label=f"#{table.number}",
+        status=table.status,
+        has_active_session=session is not None,
+        session_id=session.id if session else None,
+        reservation_id=reservation.id if reservation else None,
+        reserved_customer_name=reservation.customer_name if reservation else None,
+        reserved_customer_phone=reservation.customer_phone if reservation else None,
+    )
+
+
+@router.get("/r/{restaurant_id}/room/{room_id}/context", response_model=PlaceContextOut)
+async def room_context(
+    restaurant_id: str,
+    room_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> PlaceContextOut:
+    resto = await _get_active_restaurant(db, restaurant_id)
+    room = await _get_room(db, resto.id, room_id)
+    session = await _find_active_session(db, restaurant_id=resto.id, room_id=room.id)
+    reservation: Reservation | None = None
+    if session is not None and session.reservation_id is not None:
+        reservation = await db.scalar(
+            select(Reservation).where(Reservation.id == session.reservation_id)
+        )
+
+    return PlaceContextOut(
+        place_type="room",
+        place_id=room.id,
+        place_label=room.name,
+        status=room.status,
+        has_active_session=session is not None,
+        session_id=session.id if session else None,
+        reservation_id=reservation.id if reservation else None,
+        reserved_customer_name=reservation.customer_name if reservation else None,
+        reserved_customer_phone=reservation.customer_phone if reservation else None,
+    )
+
+
+# ===== Orders =====
+
+
+def _order_to_public(order: Order) -> OrderPublicOut:
+    return OrderPublicOut(
+        id=order.id,
+        order_number=order.order_number,
+        status=order.status,
+        items=order.items,
+        total_amount=order.total_amount,
+        prep_minutes=order.prep_minutes,
+        note=order.note,
+        customer_name=order.customer_name,
+        customer_phone=order.customer_phone,
+        table_id=order.table_id,
+        room_id=order.room_id,
+        confirmed_at=order.confirmed_at,
+        ready_at=order.ready_at,
+        completed_at=order.completed_at,
+        cancelled_at=order.cancelled_at,
+        created_at=order.created_at,
+    )
+
+
+@router.post(
+    "/r/{restaurant_id}/orders",
+    response_model=OrderPublicOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_order(
+    restaurant_id: str,
+    body: OrderCreateCustomer,
+    db: AsyncSession = Depends(get_db),
+) -> OrderPublicOut:
+    resto = await _get_active_restaurant(db, restaurant_id)
+
+    table: Table | None = None
+    room: Room | None = None
+    if body.table_id is not None:
+        table = await _get_table(db, resto.id, body.table_id)
+    if body.room_id is not None:
+        room = await _get_room(db, resto.id, body.room_id)
+
+    # Menyu itemlarni DB'dan olib narxni ishonchli aniqlaymiz (mijoz client side narx yubormaydi)
+    item_ids = [it.menu_item_id for it in body.items]
+    db_items = list(
+        (
+            await db.scalars(
+                select(MenuItem).where(
+                    MenuItem.id.in_(item_ids),
+                    MenuItem.restaurant_id == resto.id,
+                    MenuItem.is_available.is_(True),
+                )
+            )
+        ).all()
+    )
+    item_map: dict[UUID, MenuItem] = {it.id: it for it in db_items}
+
+    missing = [i for i in item_ids if i not in item_map]
+    if missing:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            f"Bu taom(lar) mavjud emas yoki o'chirilgan: {missing}",
+        )
+
+    items_payload: list[dict] = []
+    total = Decimal("0")
+    max_prep = 0
+    for it in body.items:
+        m = item_map[it.menu_item_id]
+        price = m.price
+        total += price * it.qty
+        items_payload.append(
+            {
+                "menu_item_id": str(m.id),
+                "name_uz": m.name_uz,
+                "name_ru": m.name_ru,
+                "price": str(price),
+                "qty": it.qty,
+            }
+        )
+        if m.prep_minutes:
+            max_prep = max(max_prep, m.prep_minutes)
+
+    # Aktiv session topish (agar bron bo'lsa avtomatik bog'lanadi)
+    session = await _find_active_session(
+        db,
+        restaurant_id=resto.id,
+        table_id=body.table_id,
+        room_id=body.room_id,
+    )
+
+    today_count = await db.scalar(
+        select(func.count(Order.id)).where(Order.restaurant_id == resto.id)
+    )
+    order_number = (today_count or 0) + 1
+
+    # Promo kod (ixtiyoriy)
+    discount = Decimal("0")
+    promo_applied: Promo | None = None
+    if body.promo_code:
+        promo_applied = await _validate_promo(
+            db,
+            restaurant_id=resto.id,
+            code=body.promo_code,
+            subtotal=total,
+        )
+        discount = _calculate_discount(promo_applied, total)
+
+    order = Order(
+        restaurant_id=resto.id,
+        table_id=table.id if table else body.table_id,
+        room_id=room.id if room else body.room_id,
+        order_number=order_number,
+        customer_telegram_id=None,
+        customer_name=body.customer_name,
+        customer_phone=body.customer_phone,
+        service_type=ServiceType.WAITER,
+        status=OrderStatus.PENDING,
+        items=items_payload,
+        total_amount=total,
+        discount_amount=discount,
+        promo_code=promo_applied.code if promo_applied else None,
+        prep_minutes=max_prep or None,
+        note=body.note,
+        table_session_id=session.id if session else None,
+        reservation_id=session.reservation_id if session else None,
+    )
+    db.add(order)
+    if promo_applied is not None:
+        promo_applied.current_uses += 1
+
+    # Stol/xona statusini yangilash (agar AVAILABLE bo'lsa, OCCUPIED qilamiz)
+    if table is not None and table.status == TableStatus.AVAILABLE:
+        table.status = TableStatus.OCCUPIED
+    if room is not None and room.status == TableStatus.AVAILABLE:
+        room.status = TableStatus.OCCUPIED
+
+    await db.flush()
+    await db.refresh(order)
+
+    # Loyalty ballarni ishlatish (ixtiyoriy) — order yaratilgandan keyin (order.id kerak)
+    if body.redeem_points and body.redeem_points > 0:
+        bu = await find_bot_user(
+            db,
+            restaurant_id=resto.id,
+            telegram_id=None,
+            phone=body.customer_phone,
+        )
+        if bu is not None and bu.loyalty_points > 0:
+            extra_discount = await redeem_points(
+                db, bot_user=bu, points=body.redeem_points, order=order
+            )
+            order.discount_amount = (order.discount_amount or Decimal("0")) + extra_discount
+
+    # Admin'ga notification + WS event
+    place_label = (
+        f"#{table.number}" if table is not None else (room.name if room else "—")
+    )
+    await create_notification(
+        db,
+        restaurant_id=resto.id,
+        type_=NotificationType.NEW_ORDER,
+        title=f"Yangi buyurtma #{order.order_number}",
+        body=f"{place_label} · {body.customer_name} · {total:.0f} so'm",
+        related_table_id=order.table_id,
+        related_order_id=order.id,
+    )
+    await publish_ws_event(
+        restaurant_id=resto.id,
+        event_type="order_created",
+        payload={
+            "order_id": str(order.id),
+            "order_number": order.order_number,
+            "table_id": str(order.table_id) if order.table_id else None,
+            "room_id": str(order.room_id) if order.room_id else None,
+        },
+    )
+    if table is not None and table.status == TableStatus.OCCUPIED:
+        await publish_ws_event(
+            restaurant_id=resto.id,
+            event_type="table_status_changed",
+            payload={"table_id": str(table.id), "status": table.status.value},
+        )
+    if room is not None and room.status == TableStatus.OCCUPIED:
+        await publish_ws_event(
+            restaurant_id=resto.id,
+            event_type="room_status_changed",
+            payload={"room_id": str(room.id), "status": room.status.value},
+        )
+
+    await db.commit()
+    await db.refresh(order)
+    return _order_to_public(order)
+
+
+@router.get(
+    "/r/{restaurant_id}/orders/{order_id}", response_model=OrderPublicOut
+)
+async def get_order(
+    restaurant_id: str,
+    order_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> OrderPublicOut:
+    resto = await _get_active_restaurant(db, restaurant_id)
+    try:
+        o_uuid = UUID(order_id)
+        order = await db.scalar(
+            select(Order).where(
+                Order.id == o_uuid, Order.restaurant_id == resto.id
+            )
+        )
+    except (ValueError, TypeError):
+        order = None
+
+    if order is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Buyurtma topilmadi")
+    return _order_to_public(order)
+
+
+# ===== Service requests =====
+
+
+@router.post(
+    "/r/{restaurant_id}/call-waiter", status_code=status.HTTP_204_NO_CONTENT
+)
+async def call_waiter(
+    restaurant_id: str,
+    body: CallWaiterIn,
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    resto = await _get_active_restaurant(db, restaurant_id)
+
+    if body.table_id is None and body.room_id is None:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "table_id yoki room_id majburiy"
+        )
+
+    place_label = "—"
+    waiter_id = None
+    if body.table_id is not None:
+        table = await _get_table(db, resto.id, body.table_id)
+        place_label = f"#{table.number}"
+        waiter_id = table.waiter_id
+    elif body.room_id is not None:
+        room = await _get_room(db, resto.id, body.room_id)
+        place_label = room.name
+        waiter_id = room.waiter_id
+
+    await create_notification(
+        db,
+        restaurant_id=resto.id,
+        type_=NotificationType.CALL_WAITER,
+        title=f"Ofitsiant chaqirilmoqda: {place_label}",
+        body=body.note,
+        related_table_id=body.table_id,
+        waiter_id=waiter_id,
+    )
+    await db.commit()
+
+
+@router.post(
+    "/r/{restaurant_id}/orders/{order_id}/bring", response_model=OrderPublicOut
+)
+async def request_bring_order(
+    restaurant_id: str,
+    order_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> OrderPublicOut:
+    from sqlalchemy.orm.attributes import flag_modified
+    from shared.services.notification_service import create_notification
+
+    resto = await _get_active_restaurant(db, restaurant_id)
+    try:
+        o_uuid = UUID(order_id)
+        order = await db.scalar(
+            select(Order).where(
+                Order.id == o_uuid, Order.restaurant_id == resto.id
+            )
+        )
+    except (ValueError, TypeError):
+        order = None
+
+    if order is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Buyurtma topilmadi")
+
+    # 3. Read waiter bring out fee from theme_json
+    theme_json = resto.theme_json or {}
+    fee = theme_json.get("waiter_bring_out_fee")
+
+    # 4. Check and apply fee if > 0 and not already applied
+    if fee is not None and int(fee) > 0:
+        fee_val = int(fee)
+        already_applied = any(item.get("is_bring_out_fee") for item in order.items)
+        if not already_applied:
+            fee_item = {
+                "menu_item_id": "waiter_bring_out_fee",
+                "name_uz": "Ofitsiant yetkazib berishi",
+                "name_ru": "Доставка официантом",
+                "price": str(fee_val),
+                "qty": 1,
+                "is_bring_out_fee": True,
+            }
+            order.items = list(order.items) + [fee_item]
+            order.total_amount += Decimal(str(fee_val))
+            flag_modified(order, "items")
+            await db.flush()
+
+    # 5. Broadcast waiter notification
+    place_label = "—"
+    waiter_id = None
+    if order.table_id:
+        table = await db.scalar(select(Table).where(Table.id == order.table_id))
+        if table:
+            place_label = f"#{table.number}"
+            waiter_id = table.waiter_id
+    elif order.room_id:
+        room = await db.scalar(select(Room).where(Room.id == order.room_id))
+        if room:
+            place_label = room.name
+            waiter_id = room.waiter_id
+
+    fee_text = f" (Xizmat haqi: {fee} so'm)" if fee and int(fee) > 0 else ""
+    await create_notification(
+        db,
+        restaurant_id=resto.id,
+        type_=NotificationType.CALL_WAITER,
+        title=f"Ofitsiant olib kelsin: {place_label}{fee_text}",
+        body=f"Buyurtma #{order.order_number} tayyor, stolga yetkazilishi so'ralmoqda.",
+        related_table_id=order.table_id,
+        related_order_id=order.id,
+        waiter_id=waiter_id,
+    )
+    await db.commit()
+    await db.refresh(order)
+
+    return _order_to_public(order)
+
+
+# ===== Reviews =====
+
+
+@router.get("/r/{restaurant_id}/rating", response_model=RatingSummary)
+async def get_restaurant_rating(
+    restaurant_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> RatingSummary:
+    resto = await _get_active_restaurant(db, restaurant_id)
+    avg, count = await restaurant_rating_summary(db, restaurant_id=resto.id)
+    return RatingSummary(avg=round(avg, 2), count=count)
+
+
+@router.get("/r/{restaurant_id}/reviews", response_model=list[ReviewPublicOut])
+async def list_public_reviews(
+    restaurant_id: str,
+    menu_item_id: str | None = None,
+    limit: int = 20,
+    db: AsyncSession = Depends(get_db),
+) -> list[Review]:
+    resto = await _get_active_restaurant(db, restaurant_id)
+    q = (
+        select(Review)
+        .where(
+            Review.restaurant_id == resto.id,
+            Review.is_hidden.is_(False),
+        )
+        .order_by(Review.created_at.desc())
+        .limit(min(limit, 50))
+    )
+    if menu_item_id is not None:
+        try:
+            m_uuid = UUID(menu_item_id)
+            q = q.where(Review.menu_item_id == m_uuid)
+        except (ValueError, TypeError):
+            pass
+    return list((await db.scalars(q)).all())
+
+
+@router.post(
+    "/r/{restaurant_id}/reviews",
+    response_model=ReviewPublicOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_review(
+    restaurant_id: str,
+    body: ReviewCreateCustomer,
+    db: AsyncSession = Depends(get_db),
+) -> Review:
+    resto = await _get_active_restaurant(db, restaurant_id)
+
+    # Buyurtma shu restoraniki ekanini va completed bo'lganini tekshirish
+    order = await db.scalar(
+        select(Order).where(
+            Order.id == body.order_id,
+            Order.restaurant_id == resto.id,
+        )
+    )
+    if order is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Buyurtma topilmadi")
+    if order.status != OrderStatus.COMPLETED:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Otziv faqat yakunlangan buyurtma uchun yozish mumkin",
+        )
+
+    # Bu buyurtmaga shu turdagi otziv allaqachon mavjudmi?
+    existing_q = select(Review).where(
+        Review.order_id == body.order_id,
+        Review.restaurant_id == resto.id,
+    )
+    if body.menu_item_id is None:
+        existing_q = existing_q.where(Review.menu_item_id.is_(None))
+    else:
+        existing_q = existing_q.where(Review.menu_item_id == body.menu_item_id)
+    existing = await db.scalar(existing_q)
+    if existing is not None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Bu buyurtma uchun allaqachon otziv qoldirilgan"
+        )
+
+    # menu_item shu restoraniki ekanini tekshirish
+    if body.menu_item_id is not None:
+        mi = await db.scalar(
+            select(MenuItem).where(
+                MenuItem.id == body.menu_item_id,
+                MenuItem.restaurant_id == resto.id,
+            )
+        )
+        if mi is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Taom topilmadi")
+
+    review = Review(
+        restaurant_id=resto.id,
+        order_id=body.order_id,
+        menu_item_id=body.menu_item_id,
+        customer_telegram_id=None,
+        customer_name=body.customer_name or order.customer_name,
+        rating=body.rating,
+        comment=body.comment,
+    )
+    db.add(review)
+    await db.flush()
+
+    if body.menu_item_id is not None:
+        await recalculate_menu_item_rating(db, menu_item_id=body.menu_item_id)
+
+    await db.commit()
+    await db.refresh(review)
+
+    await publish_ws_event(
+        restaurant_id=resto.id,
+        event_type="review_created",
+        payload={
+            "review_id": str(review.id),
+            "rating": review.rating,
+            "menu_item_id": str(review.menu_item_id) if review.menu_item_id else None,
+        },
+    )
+
+    return review
+
+
+@router.post(
+    "/r/{restaurant_id}/request-bill", status_code=status.HTTP_204_NO_CONTENT
+)
+async def request_bill(
+    restaurant_id: str,
+    body: RequestBillIn,
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    resto = await _get_active_restaurant(db, restaurant_id)
+
+    if body.table_id is None and body.room_id is None:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "table_id yoki room_id majburiy"
+        )
+
+    place_label = "—"
+    waiter_id = None
+    if body.table_id is not None:
+        table = await _get_table(db, resto.id, body.table_id)
+        place_label = f"#{table.number}"
+        waiter_id = table.waiter_id
+    elif body.room_id is not None:
+        room = await _get_room(db, resto.id, body.room_id)
+        place_label = room.name
+        waiter_id = room.waiter_id
+
+    await create_notification(
+        db,
+        restaurant_id=resto.id,
+        type_=NotificationType.REQUEST_BILL,
+        title=f"Hisob so'ralmoqda: {place_label}",
+        related_table_id=body.table_id,
+        waiter_id=waiter_id,
+    )
+    await db.commit()
+
+
+# ============================================================
+# Promo + Loyalty (Bosqich 10)
+# ============================================================
+
+
+def _calculate_discount(promo: "Promo", subtotal: Decimal) -> Decimal:
+    from shared.enums import PromoDiscountType
+
+    if promo.discount_type == PromoDiscountType.PERCENT:
+        pct = Decimal(promo.discount_value) / Decimal("100")
+        discount = (subtotal * pct).quantize(Decimal("0.01"))
+    else:
+        discount = Decimal(promo.discount_value)
+    if discount > subtotal:
+        discount = subtotal
+    return discount
+
+
+async def _validate_promo(
+    db: AsyncSession,
+    *,
+    restaurant_id: UUID,
+    code: str,
+    subtotal: Decimal,
+) -> Promo:
+    code_norm = code.strip().upper()
+    promo = await db.scalar(
+        select(Promo).where(
+            Promo.restaurant_id == restaurant_id,
+            func.upper(Promo.code) == code_norm,
+        )
+    )
+    if promo is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Promo kod topilmadi")
+    if not promo.is_active:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Promo kod faol emas")
+    now = datetime.now(timezone.utc)
+    if promo.valid_from and now < promo.valid_from:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Promo kod hali boshlanmagan")
+    if promo.valid_until and now > promo.valid_until:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Promo kod muddati o'tgan")
+    if promo.max_uses is not None and promo.current_uses >= promo.max_uses:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Promo kod limiti tugagan")
+    if subtotal < Decimal(promo.min_order_amount or 0):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            f"Eng kam buyurtma summasi: {promo.min_order_amount}",
+        )
+    return promo
+
+
+@router.post(
+    "/r/{restaurant_id}/promo/validate", response_model=PromoValidateOut
+)
+async def validate_promo_code(
+    restaurant_id: UUID,
+    body: PromoValidateIn,
+    db: AsyncSession = Depends(get_db),
+) -> PromoValidateOut:
+    await _get_active_restaurant(db, restaurant_id)
+    try:
+        promo = await _validate_promo(
+            db, restaurant_id=restaurant_id, code=body.code, subtotal=body.subtotal
+        )
+    except HTTPException as e:
+        return PromoValidateOut(valid=False, reason=str(e.detail))
+
+    discount = _calculate_discount(promo, body.subtotal)
+    return PromoValidateOut(
+        valid=True, discount_amount=discount, code=promo.code
+    )
+
+
+@router.get(
+    "/r/{restaurant_id}/loyalty/balance", response_model=LoyaltyBalance
+)
+async def loyalty_balance(
+    restaurant_id: UUID,
+    phone: str,
+    db: AsyncSession = Depends(get_db),
+) -> LoyaltyBalance:
+    await _get_active_restaurant(db, restaurant_id)
+    bu = await find_bot_user(
+        db, restaurant_id=restaurant_id, telegram_id=None, phone=phone
+    )
+    if bu is None:
+        return LoyaltyBalance(points=0, point_value_som=POINT_VALUE_SOM)
+    return LoyaltyBalance(
+        bot_user_id=bu.id,
+        points=bu.loyalty_points,
+        point_value_som=POINT_VALUE_SOM,
+    )

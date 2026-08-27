@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================
+   Noir Black / White & Emerald Tokens (Super Admin)
+   ============================================ */
+
+@layer base {
+  :root {
+    --bg: 0 0% 98%;
+    --bg-secondary: 220 14% 96%;
+    --surface: 0 0% 100%;
+    --surface-elevated: 0 0% 100%;
+
+    --glass-bg: 0 0% 100% / 0.85;
+    --glass-bg-strong: 0 0% 100% / 0.95;
+    --glass-bg-subtle: 0 0% 100% / 0.5;
+    --glass-border: 220 13% 90% / 0.9;
+
+    --accent: 160 84% 39%; /* Emerald #10b981 */
+    --accent-foreground: 0 0% 100%;
+    --accent-2: 38 92% 50%;
+    --accent-3: 262 83% 58%;
+    --success: 160 84% 39%;
+    --warning: 38 92% 50%;
+    --danger: 343 89% 59%;
+    --pink: 348 100% 59%;
+
+    --text: 240 20% 7%;
+    --text-secondary: 240 10% 30%;
+    --text-muted: 240 10% 48%;
+
+    --border: 220 13% 90%;
+    --border-strong: 220 13% 82%;
+
+    --radius-card: 1.25rem;
+    --radius-button: 0.75rem;
+    --radius-pill: 9999px;
+    color-scheme: only light;
+  }
+
+  :root.dark,
+  .dark {
+    color-scheme: dark;
+    --bg: 0 0% 0%; /* Noir Pitch Black */
+    --bg-secondary: 240 10% 6%;
+    --surface: 240 10% 5%;
+    --surface-elevated: 240 10% 9%;
+
+    --glass-bg: 240 10% 5% / 0.85;
+    --glass-bg-strong: 240 10% 4% / 0.95;
+    --glass-bg-subtle: 0 0% 100% / 0.04;
+    --glass-border: 0 0% 100% / 0.09;
+
+    --accent: 160 84% 45%; /* Vibrant Emerald */
+    --accent-foreground: 0 0% 0%;
+    --accent-2: 38 92% 55%;
+    --accent-3: 262 83% 64%;
+    --success: 160 84% 45%;
+    --warning: 38 92% 55%;
+    --danger: 343 89% 62%;
+    --pink: 348 100% 60%;
+
+    --text: 0 0% 100%;
+    --text-secondary: 240 5% 75%;
+    --text-muted: 240 5% 55%;
+
+    --border: 240 6% 15%;
+    --border-strong: 240 6% 22%;
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: hsl(var(--bg));
+    color: hsl(var(--text));
+    -webkit-font-smoothing: antialiased;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+}
+
+@layer components {
+  .glass {
+    background: hsl(var(--glass-bg));
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid hsl(var(--glass-border));
+  }
+
+  .glass-panel {
+    background: hsl(var(--glass-bg));
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid hsl(var(--glass-border));
+  }
+
+  .glass-elevated {
+    background: hsl(var(--glass-bg-strong));
+    -webkit-backdrop-filter: blur(30px) saturate(190%);
+    backdrop-filter: blur(30px) saturate(190%);
+    border: 1px solid hsl(var(--glass-border));
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.25);
+  }
+
+  .ambient-mesh {
+    background: 
+      radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%),
+      radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
+  }
+
+  .dark .ambient-mesh {
+    background: 
+      radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.12) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+      radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(150, 150, 150, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.5);
+}

@@ -1,0 +1,98 @@
+services:
+  # 1. Reverse Proxy & Web Server
+  nginx:
+    image: nginx:alpine
+    container_name: zaad_nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./frontend/landing/dist:/var/www/landing:ro
+      - ./frontend/admin/dist:/var/www/admin:ro
+      - ./frontend/super_admin/dist:/var/www/super_admin:ro
+      - ./frontend/customer/dist:/var/www/customer:ro
+      - ./uploads:/var/www/uploads:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - backend
+
+  # 2. Asynchronous PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: zaad_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-zaad_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-zaad_secret_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-zaad_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-zaad_user} -d ${POSTGRES_DB:-zaad_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # 3. High-Speed Redis Cache & IPC
+  redis:
+    image: redis:7-alpine
+    container_name: zaad_redis
+    restart: always
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # 4. FastAPI Backend Server
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: zaad_backend
+    restart: always
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-zaad_user}:${POSTGRES_PASSWORD:-zaad_secret_2026}@postgres:5432/${POSTGRES_DB:-zaad_db}
+      REDIS_URL: redis://redis:6379/0
+      ENVIRONMENT: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./uploads:/app/uploads
+
+  # 5. Multi-Tenant Telegram Bot Engine
+  bot_runner:
+    build:
+      context: .
+      dockerfile: bot_runner/Dockerfile
+    container_name: zaad_bot_runner
+    restart: always
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-zaad_user}:${POSTGRES_PASSWORD:-zaad_secret_2026}@postgres:5432/${POSTGRES_DB:-zaad_db}
+      REDIS_URL: redis://redis:6379/0
+      ENVIRONMENT: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_started
+
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,1612 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { HexColorPicker } from 'react-colorful'
+import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  Eye,
+  FileText,
+  Grid3x3,
+  Layout,
+  Palette,
+  RefreshCw,
+  RotateCcw,
+  RotateCw,
+  Save,
+  Type,
+} from 'lucide-react'
+
+import { useAuth } from '@/lib/auth'
+import { ImageUpload } from '@/components/ImageUpload'
+import {
+  DEFAULT_THEME,
+  fetchTemplates,
+  fetchTheme,
+  resetTheme,
+  saveTheme,
+  type CardShadow,
+  type RestaurantTheme,
+  type ThemeTemplate,
+} from '@/lib/theme'
+import { useThemeHistory } from '@/lib/useThemeHistory'
+
+/* ─── Constants ─── */
+
+const CUSTOMER_BASE_URL =
+  (import.meta.env.VITE_CUSTOMER_BASE_URL as string | undefined) ||
+  'http://localhost:5174'
+
+const TABS = [
+  { id: 'templates', label: 'Templatelar', icon: Grid3x3 },
+  { id: 'colors', label: 'Ranglar', icon: Palette },
+  { id: 'layout', label: 'Layout', icon: Layout },
+  { id: 'text', label: 'Matn & Rasm', icon: FileText },
+] as const
+
+type TabId = (typeof TABS)[number]['id']
+
+const LAYOUT_LABELS: Record<string, { uz: string; ru: string }> = {
+  classic: { uz: 'Klassik', ru: 'Классический' },
+  compact: { uz: 'Kichik', ru: 'Компактный' },
+  glass: { uz: 'Suyuq Shisha (Liquid Glass)', ru: 'Жидкое стекло' },
+  liquid_glass: { uz: 'Suyuq Shisha (Liquid Glass)', ru: 'Жидкое стекло' },
+  minimal: { uz: 'Minimal', ru: 'Минимальный' },
+  branded: { uz: 'Brandli', ru: 'Брендовый' },
+  full: { uz: "To'liq", ru: 'Полный' },
+  minimal_h: { uz: 'Minimal', ru: 'Минимальный' },
+  split: { uz: 'Ikkiga', ru: 'Разделенный' },
+  overlay: { uz: 'Ustma-ust', ru: 'Наложение' },
+  tab: { uz: 'Yorliq (Tab)', ru: 'Вкладки' },
+  pill: { uz: 'Suyuq Pilla (Liquid Pill)', ru: 'Пилюли' },
+  accordion: { uz: 'Akkordeon', ru: 'Аккордеон' },
+  scroll: { uz: 'Aylantirish', ru: 'Прокрутка' },
+  dropdown: { uz: "Ro'yxat", ru: 'Список' },
+  expanded: { uz: 'Kengaytma', ru: 'Расширенный' },
+  rounded: { uz: 'Dumaloq', ru: 'Скругленный' },
+  horizontal: { uz: 'Gorizontal', ru: 'Горизонтальный' },
+  bottom_bar: { uz: 'Suyuq Shisha Panel (Liquid Glass)', ru: 'Парящая панель' },
+  fab: { uz: 'Suzuvchi tugma (FAB)', ru: 'Кнопка' },
+  slide_panel: { uz: 'Yon panel', ru: 'Боковая панель' },
+}
+
+const FONT_LABELS: Record<string, string> = {
+  Inter: 'Inter (sans)',
+  'Playfair Display': 'Playfair (serif)',
+  Cinzel: 'Cinzel (decor)',
+  'DM Sans': 'DM Sans (sans)',
+  'Cormorant Garamond': 'Cormorant (serif)',
+  Montserrat: 'Montserrat (sans)',
+  Lora: 'Lora (serif)',
+  Poppins: 'Poppins (sans)',
+}
+
+const FONT_LINKS: Record<string, string> = {
+  Inter: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
+  'Playfair Display':
+    'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap',
+  Cinzel:
+    'https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&display=swap',
+  'DM Sans':
+    'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap',
+  'Cormorant Garamond':
+    'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap',
+  Montserrat:
+    'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap',
+  Lora: 'https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap',
+  Poppins:
+    'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap',
+}
+
+function withDefaults(t: RestaurantTheme): RestaurantTheme {
+  return { ...DEFAULT_THEME, ...t }
+}
+
+/* ─── Reusable Components ─── */
+
+function ColorField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: string | null | undefined
+  onChange: (color: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onClick = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', onClick)
+    return () => document.removeEventListener('mousedown', onClick)
+  }, [open])
+
+  return (
+    <div className="relative" ref={ref}>
+      <label className="block text-xs font-medium text-gray-500 dark:text-text-muted mb-1.5">
+        {label}
+      </label>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="flex items-center gap-2.5 bg-white dark:bg-surface border border-gray-200 dark:border-border rounded-xl px-3 py-2 w-full hover:border-accent hover:shadow-sm transition-all duration-200"
+      >
+        <span
+          className="w-7 h-7 rounded-lg border border-gray-200 dark:border-border flex-shrink-0 shadow-inner"
+          style={{ background: value ?? '#ffffff' }}
+        />
+        <span className="text-sm font-mono text-gray-700 dark:text-text truncate">
+          {value ?? '#ffffff'}
+        </span>
+      </button>
+      {open && (
+        <div className="absolute z-20 mt-2 p-3 bg-white dark:bg-surface-elevated border border-gray-200 dark:border-border rounded-2xl shadow-2xl">
+          <HexColorPicker
+            color={value ?? '#ffffff'}
+            onChange={(c: string) => onChange(c)}
+          />
+        </div>
+      )}
+    </div>
+  )
+}
+
+interface LayoutDetail {
+  title: { uz: string; ru: string }
+  desc: { uz: string; ru: string }
+  tag?: string
+  icon: string
+}
+
+const LAYOUT_DETAILS: Record<string, Record<string, LayoutDetail>> = {
+  header_style: {
+    classic: {
+      title: { uz: 'Klassik Sarlavha', ru: 'Классический' },
+      desc: { uz: 'Logo chapda, restoran nomi markazda va qidiruv o‘ngda', ru: 'Логотип слева, название по центру, поиск справа' },
+      tag: 'Standart',
+      icon: '🏛️',
+    },
+    compact: {
+      title: { uz: 'Ixcham (Kichik)', ru: 'Компактный' },
+      desc: { uz: 'Kichik balandlikdagi qulay va sodda sarlavha qatori', ru: 'Тонкая аккуратная строка меню' },
+      tag: 'Tejamkor',
+      icon: '📏',
+    },
+    glass: {
+      title: { uz: 'Suyuq Shisha (Liquid Glass)', ru: 'Жидкое стекло' },
+      desc: { uz: 'Shaffof muzli oyna va orqa fon xiralashish effekti', ru: 'Полупрозрачный стеклянный эффект' },
+      tag: 'Premium ✨',
+      icon: '💎',
+    },
+    minimal: {
+      title: { uz: 'Oddiy Minimal', ru: 'Минимальный' },
+      desc: { uz: 'Ortiqcha bezak va ramkalarsiz toza sarlavha', ru: 'Без рамок и фонов' },
+      tag: 'Toza',
+      icon: '◻️',
+    },
+    branded: {
+      title: { uz: 'Brandli Rangdor', ru: 'Брендовый' },
+      desc: { uz: 'Restoraningiz asosiy brend rangidagi yorqin fon', ru: 'Фирменный фон ресторана' },
+      tag: 'Yorqin',
+      icon: '🎨',
+    },
+  },
+  hero_style: {
+    full: {
+      title: { uz: 'Katta Banner (To‘liq)', ru: 'Полный баннер' },
+      desc: { uz: 'Ekranning yuqorisini to‘liq qoplovchi ishtaha ochar rasm', ru: 'Большой баннер во всю ширину' },
+      tag: 'Katta rasm',
+      icon: '🖼️',
+    },
+    compact: {
+      title: { uz: 'Ixcham Banner', ru: 'Компактный баннер' },
+      desc: { uz: 'Yarim balandlikdagi qulay banner rasm', ru: 'Компактный баннер' },
+      tag: 'Ixcham',
+      icon: '📐',
+    },
+    minimal: {
+      title: { uz: 'Bannersiz Tezkor', ru: 'Без баннера' },
+      desc: { uz: 'Katta rasmsiz, to‘g‘ridan-to‘g‘ri taomlar ro‘yxatini ko‘rsatadi', ru: 'Сразу список блюд' },
+      tag: 'Tezkor',
+      icon: '⚡',
+    },
+    split: {
+      title: { uz: 'Ikkiga Bo‘lingan (Split)', ru: 'Разделенный' },
+      desc: { uz: 'Chap tomonda sarlavha, o‘ng tomonda taom rasmi', ru: 'Слева текст, справа фото' },
+      tag: '50 / 50',
+      icon: '🌓',
+    },
+    overlay: {
+      title: { uz: 'Ustma-ust Qoraytirilgan', ru: 'Текст поверх фото' },
+      desc: { uz: 'Rasm ustida qora gradient va ustiga yozilgan sarlavha', ru: 'С градиентом' },
+      tag: 'Gradient',
+      icon: '🌌',
+    },
+  },
+  category_style: {
+    pill: {
+      title: { uz: 'Suyuq Pilla (Liquid Pill)', ru: 'Капсулы' },
+      desc: { uz: 'Yon tomonga silliq suriluvchi yumaloq kapsula tugmalar', ru: 'Овальные капсулы с горизонтальной прокруткой' },
+      tag: 'Ommabop 🔥',
+      icon: '💊',
+    },
+    tab: {
+      title: { uz: 'Klassik Yorliqlar (Tab)', ru: 'Вкладки' },
+      desc: { uz: 'Ostiga chiziq tortiluvchi an‘anaviy toifalar paneli', ru: 'Вкладки с подчеркиванием' },
+      tag: 'Klassik',
+      icon: '📑',
+    },
+    accordion: {
+      title: { uz: 'Ochilib-Yopiluvchi (Akkordeon)', ru: 'Аккордеон' },
+      desc: { uz: 'Bosilganda pastga ochiluvchi qulay toifalar ro‘yxati', ru: 'Раскрывающийся список' },
+      tag: 'Kompakt',
+      icon: '🪗',
+    },
+    scroll: {
+      title: { uz: 'Yopishqoq Lentali (Scroll)', ru: 'Прилипающая' },
+      desc: { uz: 'Sahifa surilganda tepada qotib turuvchi toifalar', ru: 'Прилипает к верху' },
+      tag: 'Qulay',
+      icon: '📜',
+    },
+    dropdown: {
+      title: { uz: 'Ochiluvchi Tanlov (Ro‘yxat)', ru: 'Выпадающий' },
+      desc: { uz: 'Joy tejovchi bitta ochiluvchi toifalar menyusi', ru: 'Выпадающее меню' },
+      tag: 'Ixcham',
+      icon: '🔽',
+    },
+  },
+  card_style: {
+    glass: {
+      title: { uz: 'Suyuq Shisha (Liquid Glass)', ru: 'Жидкое стекло' },
+      desc: { uz: 'Shaffof shisha kartochka va neon nurli hoshiyalar', ru: 'Премиум стекло с неоном' },
+      tag: 'VisionOS ✨',
+      icon: '💎',
+    },
+    expanded: {
+      title: { uz: 'Katta Rasm (Kengaytma)', ru: 'Крупная карточка' },
+      desc: { uz: 'Yuqorida to‘liq sifatli rasm, pastda narx va tavsif', ru: 'Большое сочное фото сверху' },
+      tag: 'Tavsiya 🔥',
+      icon: '🍱',
+    },
+    horizontal: {
+      title: { uz: 'Gorizontal Qator (Ixcham)', ru: 'Горизонтальная' },
+      desc: { uz: 'Chapda rasm, o‘ngda matn — katta menyular uchun qulay', ru: 'Слева фото, справа описание' },
+      tag: 'Katta Menyu 📋',
+      icon: '📋',
+    },
+    rounded: {
+      title: { uz: 'Doirasimon Rasm (Dumaloq)', ru: 'Круглое фото' },
+      desc: { uz: 'Dumaloq rasm va yumaloq zamonaviy shakl', ru: 'Круглая аватарка' },
+      tag: 'Qahvaxona ☕',
+      icon: '🟣',
+    },
+    minimal: {
+      title: { uz: 'Oddiy Minimal', ru: 'Минимальный' },
+      desc: { uz: 'Faqat taom nomi va narxi, ortiqcha bezaksiz', ru: 'Только текст' },
+      tag: 'Minimal',
+      icon: '◻️',
+    },
+  },
+  cart_style: {
+    liquid_glass: {
+      title: { uz: 'Suzuvchi Kapsula (Liquid Glass)', ru: 'Парящая капсула' },
+      desc: { uz: 'Ekranning pastida suzib turuvchi shaffof kapsula panel', ru: 'Парящая стеклянная капсула корзины' },
+      tag: 'Hit ⭐',
+      icon: '💎',
+    },
+    bottom_bar: {
+      title: { uz: 'Pastki Qattiq Panel (Bottom Bar)', ru: 'Нижняя панель' },
+      desc: { uz: 'Ekran pastki qismini to‘liq egallovchi barqaror panel', ru: 'Широкая панель во весь низ' },
+      tag: 'Klassik',
+      icon: '▬',
+    },
+    fab: {
+      title: { uz: 'Suzuvchi Doira Tugma (FAB)', ru: 'Круглая кнопка' },
+      desc: { uz: 'O‘ng pastki burchakdagi dumaloq savat tugmasi', ru: 'Круглая кнопка в углу' },
+      tag: 'Kichik',
+      icon: '🔘',
+    },
+    slide_panel: {
+      title: { uz: 'Yon Shisha Panel (Drawer)', ru: 'Боковая панель' },
+      desc: { uz: 'O‘ng tomondan silliq sirg‘alib chiquvchi to‘liq savat', ru: 'Шторка сбоку' },
+      tag: 'To‘liq',
+      icon: '📲',
+    },
+  },
+}
+
+function VisualOptionSelector<T extends string>({
+  options,
+  value,
+  onChange,
+  fieldKey,
+  lang = 'uz',
+}: {
+  options: readonly T[]
+  value: T | null | undefined
+  onChange: (v: T) => void
+  fieldKey?: string
+  lang?: 'uz' | 'ru'
+}) {
+  return (
+    <div className="space-y-2">
+      {options.map((opt) => {
+        const details = (fieldKey ? LAYOUT_DETAILS[fieldKey]?.[opt] : null) || {
+          title: { uz: opt, ru: opt },
+          desc: { uz: '', ru: '' },
+          icon: '✨',
+        }
+        const isSelected = value === opt
+        const title = details.title[lang] || LAYOUT_LABELS[opt]?.[lang] || opt
+        const desc = details.desc[lang] || ''
+        const tag = details.tag || ''
+        const icon = details.icon || '✨'
+
+        return (
+          <button
+            key={opt}
+            type="button"
+            onClick={() => onChange(opt)}
+            className={`w-full p-3 rounded-2xl border-2 text-left transition-all duration-200 flex items-center justify-between gap-3 group relative ${
+              isSelected
+                ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 shadow-md shadow-emerald-500/10 ring-1 ring-emerald-500/30'
+                : 'border-slate-200/80 dark:border-white/10 bg-white/90 dark:bg-zinc-900/70 hover:border-emerald-500/50 hover:bg-slate-50 dark:hover:bg-zinc-800/80'
+            }`}
+          >
+            {/* Left side: Icon + Title + Description */}
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border transition-all ${
+                isSelected
+                  ? 'bg-emerald-500 text-black border-emerald-400 shadow-sm'
+                  : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/5 group-hover:scale-105'
+              }`}>
+                {icon}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className={`text-xs font-black font-manrope ${
+                    isSelected ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-900 dark:text-white'
+                  }`}>
+                    {title}
+                  </span>
+                  {tag && (
+                    <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold border ${
+                      isSelected
+                        ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border-emerald-500/30'
+                        : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 border-slate-200 dark:border-white/5'
+                    }`}>
+                      {tag}
+                    </span>
+                  )}
+                </div>
+
+                {desc && (
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5 font-medium">
+                    {desc}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Right side: Checkmark or Radio circle */}
+            <div className="shrink-0 pl-1">
+              {isSelected ? (
+                <div className="w-6 h-6 rounded-full bg-emerald-500 text-black flex items-center justify-center shadow-md font-black text-xs">
+                  ✓
+                </div>
+              ) : (
+                <div className="w-6 h-6 rounded-full border-2 border-slate-300 dark:border-zinc-700 group-hover:border-emerald-500/50 transition-colors" />
+              )}
+            </div>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function PillSelect<T extends string>({
+  options,
+  value,
+  onChange,
+  lang = 'uz',
+}: {
+  options: readonly T[]
+  value: T | null | undefined
+  onChange: (v: T) => void
+  lang?: 'uz' | 'ru'
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map((opt) => (
+        <button
+          key={opt}
+          type="button"
+          onClick={() => onChange(opt)}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all duration-200 ${
+            value === opt
+              ? 'bg-emerald-500 text-black border-emerald-500 shadow-md scale-[1.02]'
+              : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/10 hover:border-emerald-500/50 hover:bg-slate-100 dark:hover:bg-zinc-800'
+          }`}
+        >
+          {LAYOUT_LABELS[opt]?.[lang] ?? opt}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function SectionCard({
+  title,
+  icon: Icon,
+  children,
+}: {
+  title: string
+  icon?: React.ComponentType<{ className?: string }>
+  children: React.ReactNode
+}) {
+  return (
+    <div className="bg-white dark:bg-surface rounded-2xl border border-gray-100 dark:border-border p-5 space-y-4 shadow-sm hover:shadow-md transition-shadow duration-300">
+      <div className="flex items-center gap-2.5">
+        {Icon && <Icon className="w-5 h-5 text-accent" />}
+        <h3 className="font-semibold text-sm text-gray-800 dark:text-text">{title}</h3>
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function TemplateCard({
+  tmpl,
+  isSelected,
+  onSelect,
+  lang,
+}: {
+  tmpl: ThemeTemplate
+  isSelected: boolean
+  onSelect: () => void
+  lang: 'uz' | 'ru'
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className={`group relative rounded-2xl border-2 p-4 text-left transition-all duration-300 hover:shadow-lg ${
+        isSelected
+          ? 'border-accent bg-accent/10 shadow-md ring-2 ring-accent/20'
+          : 'border-gray-200 dark:border-border bg-white dark:bg-surface hover:border-accent hover:bg-gray-50/50 dark:hover:bg-surface-elevated'
+      }`}
+    >
+      {/* Color preview strip */}
+      <div
+        className="h-16 rounded-xl mb-3 relative overflow-hidden"
+        style={{
+          background: `linear-gradient(135deg, ${tmpl.primary_color} 0%, ${tmpl.accent_color} 50%, ${tmpl.gradient_to || tmpl.accent_color} 100%)`,
+        }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
+        {isSelected && (
+          <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-accent text-white flex items-center justify-center shadow-lg">
+            <Check className="w-3.5 h-3.5" />
+          </div>
+        )}
+      </div>
+
+      {/* Color dots */}
+      <div className="flex gap-1.5 mb-2">
+        <span
+          className="w-4 h-4 rounded-full border border-white/80 shadow-sm ring-1 ring-gray-200 dark:ring-gray-800"
+          style={{ background: tmpl.preview_primary }}
+        />
+        <span
+          className="w-4 h-4 rounded-full border border-white/80 shadow-sm ring-1 ring-gray-200 dark:ring-gray-800"
+          style={{ background: tmpl.preview_accent }}
+        />
+        <span
+          className="w-4 h-4 rounded-full border border-white/80 shadow-sm ring-1 ring-gray-200 dark:ring-gray-800"
+          style={{ background: tmpl.gradient_to }}
+        />
+      </div>
+
+      <p className="text-sm font-bold text-gray-800 dark:text-text truncate group-hover:text-accent transition-colors">
+        {lang === 'uz' ? tmpl.name_uz : tmpl.name_ru}
+      </p>
+      <p className="text-[11px] text-gray-400 dark:text-text-muted line-clamp-2 mt-0.5 leading-relaxed">
+        {lang === 'uz' ? tmpl.description_uz : tmpl.description_ru}
+      </p>
+    </button>
+  )
+}
+
+/* ─── Tab Content Components ─── */
+
+function TemplatesTab({
+  templates,
+  selectedId,
+  onSelect,
+  lang,
+}: {
+  templates: ThemeTemplate[]
+  selectedId: number | null | undefined
+  onSelect: (tmpl: ThemeTemplate) => void
+  lang: 'uz' | 'ru'
+}) {
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2 text-gray-500 dark:text-text-secondary">
+        <Grid3x3 className="w-4 h-4" />
+        <p className="text-sm">
+          Tayyor dizayn template'ni tanlang — ranglar va uslublar avtomatik
+          qo'llanadi
+        </p>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        {templates.map((tmpl) => (
+          <TemplateCard
+            key={tmpl.id}
+            tmpl={tmpl}
+            isSelected={selectedId === tmpl.id}
+            onSelect={() => onSelect(tmpl)}
+            lang={lang}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ColorsTab({
+  theme,
+  patch,
+}: {
+  theme: RestaurantTheme
+  patch: (delta: Partial<RestaurantTheme>) => void
+}) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <SectionCard title="Asosiy ranglar" icon={Palette}>
+        <div className="grid grid-cols-2 gap-3">
+          <ColorField
+            label="Brand rang"
+            value={theme.primary_color}
+            onChange={(c) => patch({ primary_color: c })}
+          />
+          <ColorField
+            label="Aksent rang"
+            value={theme.accent_color}
+            onChange={(c) => patch({ accent_color: c })}
+          />
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Gradient">
+        <div className="grid grid-cols-2 gap-3">
+          <ColorField
+            label="Gradient boshi"
+            value={theme.gradient_from}
+            onChange={(c) => patch({ gradient_from: c })}
+          />
+          <ColorField
+            label="Gradient oxiri"
+            value={theme.gradient_to}
+            onChange={(c) => patch({ gradient_to: c })}
+          />
+        </div>
+        <div>
+          <label className="flex items-center justify-between text-xs font-medium text-gray-500 dark:text-text-muted mb-1.5">
+            <span>Burchak</span>
+            <span className="text-accent font-semibold">
+              {theme.gradient_angle ?? 135}°
+            </span>
+          </label>
+          <input
+            type="range"
+            min={0}
+            max={360}
+            value={theme.gradient_angle ?? 135}
+            onChange={(e) =>
+              patch({ gradient_angle: Number(e.target.value) })
+            }
+            className="w-full accent-accent"
+          />
+        </div>
+        {/* Gradient preview */}
+        <div
+          className="h-10 rounded-xl border border-gray-200 dark:border-border"
+          style={{
+            background: `linear-gradient(${theme.gradient_angle ?? 135}deg, ${theme.gradient_from ?? '#e94840'}, ${theme.gradient_to ?? '#f59e0b'})`,
+          }}
+        />
+      </SectionCard>
+
+      <SectionCard title="Fon ko'rinishi">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          {(['solid', 'gradient', 'mesh', 'ambient_liquid', 'liquid_mesh'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => patch({ background_type: t })}
+              className={`px-3 py-2.5 rounded-xl text-xs font-bold border-2 transition-all duration-200 ${
+                theme.background_type === t
+                  ? 'bg-accent text-white border-accent shadow-md'
+                  : 'bg-white dark:bg-surface border border-gray-200 dark:border-border text-gray-600 dark:text-text-secondary hover:border-accent hover:bg-accent/10'
+              }`}
+            >
+              {t === 'solid'
+                ? '🎨 Oddiy'
+                : t === 'gradient'
+                  ? '🌈 Gradient'
+                  : t === 'mesh'
+                    ? '✨ Mesh'
+                    : t === 'ambient_liquid'
+                      ? '🌊 Suyuq Shisha'
+                      : '🔮 Suyuq Mesh'}
+            </button>
+          ))}
+        </div>
+        {(theme.background_type === 'solid' || theme.background_type === 'ambient_liquid' || theme.background_type === 'liquid_mesh') && (
+          <ColorField
+            label="Fon asosi rangi"
+            value={theme.background_color}
+            onChange={(c) => patch({ background_color: c })}
+          />
+        )}
+      </SectionCard>
+    </div>
+  )
+}
+
+function LayoutTab({
+  theme,
+  patch,
+  lang,
+}: {
+  theme: RestaurantTheme
+  patch: (delta: Partial<RestaurantTheme>) => void
+  lang: 'uz' | 'ru'
+}) {
+  const layoutOptions = useMemo(
+    () => ({
+      header_style: [
+        'glass',
+        'classic',
+        'compact',
+        'minimal',
+        'branded',
+      ] as const,
+      hero_style: [
+        'full',
+        'compact',
+        'minimal',
+        'split',
+        'overlay',
+      ] as const,
+      category_style: [
+        'pill',
+        'tab',
+        'accordion',
+        'scroll',
+        'dropdown',
+      ] as const,
+      card_style: [
+        'glass',
+        'expanded',
+        'rounded',
+        'horizontal',
+        'minimal',
+      ] as const,
+      cart_style: ['liquid_glass', 'bottom_bar', 'fab', 'slide_panel'] as const,
+      border_radius: [
+        'none',
+        'sm',
+        'md',
+        'lg',
+        'xl',
+        '2xl',
+        'full',
+      ] as const,
+      card_shadow: ['none', 'sm', 'md', 'lg', 'xl'] as const,
+    }),
+    []
+  )
+
+  const layoutFields = [
+    {
+      key: 'header_style' as const,
+      label: lang === 'uz' ? 'Header uslubi' : 'Стиль шапки',
+      icon: '🏠',
+    },
+    {
+      key: 'hero_style' as const,
+      label: lang === 'uz' ? 'Hero uslubi' : 'Стиль героя',
+      icon: '🖼️',
+    },
+    {
+      key: 'category_style' as const,
+      label: lang === 'uz' ? 'Kategoriya uslubi' : 'Стиль категорий',
+      icon: '📁',
+    },
+    {
+      key: 'card_style' as const,
+      label: lang === 'uz' ? 'Kartochka uslubi' : 'Стиль карточки',
+      icon: '🃏',
+    },
+    {
+      key: 'cart_style' as const,
+      label: lang === 'uz' ? 'Savat uslubi' : 'Стиль корзины',
+      icon: '🛒',
+    },
+  ]
+
+  const PRESETS = [
+    {
+      id: 'fast_food',
+      name: { uz: 'Fast Food & Burger', ru: 'Фастфуд и бургеры' },
+      icon: '🍔',
+      badge: 'Tezkor',
+      desc: { uz: 'Gorizontal ixcham kartochkalar, suyuq pilla toifalar va qulay kapsula savat', ru: 'Горизонтальные карточки, удобные капсулы категорий' },
+      config: {
+        header_style: 'compact',
+        hero_style: 'full',
+        category_style: 'pill',
+        card_style: 'horizontal',
+        cart_style: 'liquid_glass',
+        border_radius: '2xl',
+        card_shadow: 'lg',
+      },
+    },
+    {
+      id: 'luxury_restaurant',
+      name: { uz: 'Luks Restoran & Kafe', ru: 'Люкс Ресторан' },
+      icon: '🥩',
+      badge: 'Premium ✨',
+      desc: { uz: 'Katta sifatli rasmli kartochkalar, muzli oyna sarlavha va klassik toifalar', ru: 'Крупные фото блюд, стекло и классические вкладки' },
+      config: {
+        header_style: 'glass',
+        hero_style: 'split',
+        category_style: 'tab',
+        card_style: 'expanded',
+        cart_style: 'liquid_glass',
+        border_radius: 'xl',
+        card_shadow: 'xl',
+      },
+    },
+    {
+      id: 'coffee_dessert',
+      name: { uz: 'Qahvaxona & Desert', ru: 'Кофейня и десерты' },
+      icon: '☕',
+      badge: 'Shinam',
+      desc: { uz: 'Dumaloq rasmli kartochkalar, qulay pilla toifalar va doira suzuvchi savat', ru: 'Круглые фото, капсулы категорий и плавающая кнопка' },
+      config: {
+        header_style: 'minimal',
+        hero_style: 'overlay',
+        category_style: 'pill',
+        card_style: 'rounded',
+        cart_style: 'fab',
+        border_radius: 'full',
+        card_shadow: 'md',
+      },
+    },
+    {
+      id: 'national_kitchen',
+      name: { uz: 'Milliy Taomlar & Osh', ru: 'Национальная кухня' },
+      icon: '🇺🇿',
+      badge: 'An‘anaviy',
+      desc: { uz: 'To‘liq katta banner, klassik sarlavha, kengaytirilgan kartochkalar va pastki panel', ru: 'Большой баннер, классическая шапка и нижняя панель' },
+      config: {
+        header_style: 'classic',
+        hero_style: 'full',
+        category_style: 'scroll',
+        card_style: 'expanded',
+        cart_style: 'bottom_bar',
+        border_radius: 'lg',
+        card_shadow: 'md',
+      },
+    },
+  ]
+
+  return (
+    <div className="space-y-6">
+      {/* 1-Click Popular Presets Header */}
+      <div className="p-5 rounded-3xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/30 shadow-sm space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2 font-manrope">
+              ⚡ 1-Bosishda Tayyor Dizayn Preseti (Tezkor Sozlash)
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+              Restoraningiz yo‘nalishiga mos eng qulay va sinovdan o‘tgan dizayn kombinatsiyasini tanlang:
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+          {PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => patch(p.config as any)}
+              className="p-3.5 rounded-2xl bg-white/90 dark:bg-zinc-900/90 border border-slate-200 dark:border-white/10 hover:border-emerald-500 hover:shadow-lg dark:hover:shadow-[0_0_20px_rgba(16,185,129,0.2)] hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between group active:scale-95"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-xl">{p.icon}</span>
+                  <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/15 text-[#10b981] border border-emerald-500/30">
+                    {p.badge}
+                  </span>
+                </div>
+                <div className="font-extrabold text-xs text-slate-900 dark:text-white font-manrope group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                  {p.name[lang]}
+                </div>
+                <p className="text-[10px] text-slate-500 dark:text-zinc-400 mt-1 leading-tight">
+                  {p.desc[lang]}
+                </p>
+              </div>
+              <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-white/5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                <span>Qo‘llash</span>
+                <span className="group-hover:translate-x-1 transition-transform">→</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Layout styles grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {layoutFields.map(({ key, label, icon }) => (
+          <SectionCard key={key} title={`${icon} ${label}`}>
+            <VisualOptionSelector
+              options={layoutOptions[key] as any}
+              value={theme[key]}
+              onChange={(v) => patch({ [key]: v } as any)}
+              fieldKey={key}
+              lang={lang}
+            />
+          </SectionCard>
+        ))}
+
+        {/* Font Selection */}
+        <SectionCard title="🔤 Shrift Uslubi" icon={Type}>
+          <div className="space-y-2">
+            <select
+              value={theme.font_family ?? 'Inter'}
+              onChange={(e) =>
+                patch({ font_family: e.target.value as any })
+              }
+              className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-white/10 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none transition-all text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-white font-bold"
+            >
+              {Object.entries(FONT_LABELS).map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+              Tanlangan shrift mijoz menyusidagi barcha sarlavhalar va narxlarga avtomatik qo‘llanadi.
+            </p>
+          </div>
+        </SectionCard>
+      </div>
+
+      {/* Radius & Shadow */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <SectionCard title="📐 Burchak radiusi (Rounded Corners)">
+          <div className="space-y-2">
+            <PillSelect
+              options={layoutOptions.border_radius as any}
+              value={theme.border_radius}
+              onChange={(v) => patch({ border_radius: v } as any)}
+              lang={lang}
+            />
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+              Kartochkalar, tugmalar va rasmlarning burchak yumaloqlik darajasi.
+            </p>
+          </div>
+        </SectionCard>
+
+        <SectionCard title="🌑 Kartochka soyasi (Shadow Depth)">
+          <div className="space-y-2">
+            <PillSelect
+              options={layoutOptions.card_shadow as any}
+              value={theme.card_shadow}
+              onChange={(v) => patch({ card_shadow: v } as any)}
+              lang={lang}
+            />
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+              Taom kartochkalarining orqa fon ustidagi 3D ko‘tarilish va soya chuqurligi.
+            </p>
+          </div>
+        </SectionCard>
+      </div>
+
+      {/* Omad Charxi sozlamalari */}
+      <div className="border-t border-gray-100 dark:border-border/60 pt-4 mt-6">
+        <h3 className="text-base font-bold text-gray-800 dark:text-text mb-3 flex items-center gap-2">
+          🎡 Omad Charxi (Lucky Spin Wheel)
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <SectionCard title={lang === 'uz' ? "🎡 Omad Charxi holati" : "🎡 Статус Колеса удачи"}>
+            <div className="flex gap-2 p-1.5 bg-surface-elevated/40 border rounded-xl">
+              <button
+                type="button"
+                onClick={() => patch({ spin_wheel_enabled: true })}
+                className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                  theme.spin_wheel_enabled !== false
+                    ? 'bg-accent text-white shadow-sm'
+                    : 'text-gray-500 hover:bg-black/5 dark:hover:bg-white/5'
+                }`}
+              >
+                {lang === 'uz' ? 'Yoqilgan' : 'Включено'}
+              </button>
+              <button
+                type="button"
+                onClick={() => patch({ spin_wheel_enabled: false })}
+                className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                  theme.spin_wheel_enabled === false
+                    ? 'bg-accent text-white shadow-sm'
+                    : 'text-gray-500 hover:bg-black/5 dark:hover:bg-white/5'
+                }`}
+              >
+                {lang === 'uz' ? 'O\'chirilgan' : 'Выключено'}
+              </button>
+            </div>
+          </SectionCard>
+
+          <SectionCard title={lang === 'uz' ? "🎨 Charx dizayn uslubi" : "🎨 Стиль дизайна колеса"}>
+            <div className="flex gap-2 p-1.5 bg-surface-elevated/40 border rounded-xl">
+              {(['brand', 'light', 'luxury'] as const).map((style) => (
+                <button
+                  key={style}
+                  type="button"
+                  onClick={() => patch({ spin_wheel_theme: style })}
+                  className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                    (theme.spin_wheel_theme || 'brand') === style
+                      ? 'bg-accent text-white shadow-sm'
+                      : 'text-gray-500 hover:bg-black/5 dark:hover:bg-white/5'
+                  }`}
+                >
+                  {style === 'brand' 
+                    ? (lang === 'uz' ? 'Brandli' : 'Брендовый') 
+                    : style === 'light' 
+                    ? (lang === 'uz' ? 'Oq/Shaffof' : 'Светлый') 
+                    : (lang === 'uz' ? 'Luks (Luxury)' : 'Люкс')}
+                </button>
+              ))}
+            </div>
+          </SectionCard>
+        </div>
+      </div>
+
+      {/* Ofitsiant olib kelsin sozlamalari */}
+      <div className="border-t border-gray-100 dark:border-border/60 pt-4 mt-6">
+        <h3 className="text-base font-bold text-gray-800 dark:text-text mb-3 flex items-center gap-2">
+          🧑‍🍳 Ofitsiant xizmati (Waiter Service)
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <SectionCard title={lang === 'uz' ? "🔔 'Ofitsiant olib kelsin' tugmasi" : "🔔 Кнопка 'Принести заказ'"}>
+            <div className="flex gap-2 p-1.5 bg-surface-elevated/40 border rounded-xl">
+              <button
+                type="button"
+                onClick={() => patch({ waiter_bring_out_enabled: true })}
+                className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                  theme.waiter_bring_out_enabled !== false
+                    ? 'bg-accent text-white shadow-sm'
+                    : 'text-gray-500 hover:bg-black/5 dark:hover:bg-white/5'
+                }`}
+              >
+                {lang === 'uz' ? 'Yoqilgan' : 'Включено'}
+              </button>
+              <button
+                type="button"
+                onClick={() => patch({ waiter_bring_out_enabled: false })}
+                className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+                  theme.waiter_bring_out_enabled === false
+                    ? 'bg-accent text-white shadow-sm'
+                    : 'text-gray-500 hover:bg-black/5 dark:hover:bg-white/5'
+                }`}
+              >
+                {lang === 'uz' ? 'O\'chirilgan' : 'Выключено'}
+              </button>
+            </div>
+          </SectionCard>
+
+          <SectionCard title={lang === 'uz' ? "✏️ Tugma matni (Custom Button Text)" : "✏️ Текст на кнопке"}>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-gray-500 mb-1">Uzbekcha</label>
+                <input
+                  type="text"
+                  maxLength={50}
+                  value={theme.waiter_bring_out_text_uz || ''}
+                  onChange={(e) => patch({ waiter_bring_out_text_uz: e.target.value || null })}
+                  placeholder="Ofitsiant olib kelsin"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-gray-200 focus:outline-none focus:border-accent bg-white dark:bg-surface-elevated dark:border-border dark:text-text"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-500 mb-1">Ruscha</label>
+                <input
+                  type="text"
+                  maxLength={50}
+                  value={theme.waiter_bring_out_text_ru || ''}
+                  onChange={(e) => patch({ waiter_bring_out_text_ru: e.target.value || null })}
+                  placeholder="Официант принесет"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-gray-200 focus:outline-none focus:border-accent bg-white dark:bg-surface-elevated dark:border-border dark:text-text"
+                />
+              </div>
+            </div>
+          </SectionCard>
+
+          <SectionCard title={lang === 'uz' ? "💵 Xizmat haqi (so'm)" : "💵 Стоимость доставки (сум)"}>
+            <input
+              type="number"
+              min={0}
+              max={1000000}
+              value={theme.waiter_bring_out_fee ?? ''}
+              onChange={(e) => {
+                const val = e.target.value ? parseInt(e.target.value, 10) : null
+                patch({ waiter_bring_out_fee: val })
+              }}
+              placeholder="0"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 focus:outline-none focus:border-accent bg-white dark:bg-surface-elevated dark:border-border dark:text-text"
+            />
+            <p className="text-[10px] text-gray-400 mt-1">
+              {lang === 'uz' 
+                ? "Mijoz buyurtmasini olib kelishni so'raganda hisobga qo'shiladigan summa." 
+                : "Сумма, которая добавится к счету при доставке заказа официантом."}
+            </p>
+          </SectionCard>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function TextTab({
+  theme,
+  patch,
+  lang,
+}: {
+  theme: RestaurantTheme
+  patch: (delta: Partial<RestaurantTheme>) => void
+  lang: 'uz' | 'ru'
+}) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <SectionCard
+        title={
+          lang === 'uz' ? '📝 Bosh sahifa matni' : '📝 Текст на главной'
+        }
+      >
+        <div className="space-y-3">
+          <div>
+            <label className="block text-xs font-medium text-gray-500 dark:text-text-secondary mb-1.5">
+              Sarlavha (UZ)
+            </label>
+            <input
+              type="text"
+              value={theme.hero_title_uz ?? ''}
+              onChange={(e) =>
+                patch({ hero_title_uz: e.target.value || null })
+              }
+              placeholder="Xush kelibsiz!"
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-border focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none transition-all text-sm bg-white dark:bg-surface text-gray-900 dark:text-text"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-500 dark:text-text-secondary mb-1.5">
+              Sarlavha (RU)
+            </label>
+            <input
+              type="text"
+              value={theme.hero_title_ru ?? ''}
+              onChange={(e) =>
+                patch({ hero_title_ru: e.target.value || null })
+              }
+              placeholder="Добро пожаловать!"
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-border focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none transition-all text-sm bg-white dark:bg-surface text-gray-900 dark:text-text"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-500 dark:text-text-secondary mb-1.5">
+              Subtitle (UZ)
+            </label>
+            <textarea
+              rows={2}
+              value={theme.hero_subtitle_uz ?? ''}
+              onChange={(e) =>
+                patch({ hero_subtitle_uz: e.target.value || null })
+              }
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-border focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none transition-all resize-none text-sm bg-white dark:bg-surface text-gray-900 dark:text-text"
+            />
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard title="🖼️ Hero rasm">
+        <ImageUpload
+          value={theme.hero_image_url ?? null}
+          onChange={(url) => patch({ hero_image_url: url || null })}
+          label="Hero rasm (banner)"
+          aspect="video"
+        />
+      </SectionCard>
+
+      <SectionCard
+        title={lang === 'uz' ? '📖 Restoran haqida' : '📖 О ресторане'}
+      >
+        <div className="space-y-3">
+          <div>
+            <label className="block text-xs font-medium text-gray-500 dark:text-text-secondary mb-1.5">
+              Tavsif (UZ)
+            </label>
+            <textarea
+              rows={3}
+              value={theme.about_text_uz ?? ''}
+              onChange={(e) =>
+                patch({ about_text_uz: e.target.value || null })
+              }
+              placeholder="Bizning restoran haqida..."
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-border focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none transition-all resize-none text-sm bg-white dark:bg-surface text-gray-900 dark:text-text"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-500 dark:text-text-secondary mb-1.5">
+              Tavsif (RU)
+            </label>
+            <textarea
+              rows={3}
+              value={theme.about_text_ru ?? ''}
+              onChange={(e) =>
+                patch({ about_text_ru: e.target.value || null })
+              }
+              placeholder="О ресторане..."
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-border focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none transition-all resize-none text-sm bg-white dark:bg-surface text-gray-900 dark:text-text"
+            />
+          </div>
+        </div>
+      </SectionCard>
+    </div>
+  )
+}
+
+/* ─── Main Page Component ─── */
+
+export function ThemePage() {
+  const { me } = useAuth()
+  const qc = useQueryClient()
+  const iframeRef = useRef<HTMLIFrameElement>(null)
+  const [savedMsg, setSavedMsg] = useState<string | null>(null)
+  const [lang, setLang] = useState<'uz' | 'ru'>('uz')
+  const [activeTab, setActiveTab] = useState<TabId>('templates')
+  const [showPreview, setShowPreview] = useState(false)
+
+  const { data: serverTheme } = useQuery({
+    queryKey: ['theme'],
+    queryFn: fetchTheme,
+  })
+
+  const { data: templates } = useQuery({
+    queryKey: ['templates'],
+    queryFn: fetchTemplates,
+    staleTime: 10 * 60 * 1000,
+  })
+
+  const initial = withDefaults(serverTheme ?? {})
+  const history = useThemeHistory(initial)
+
+  useEffect(() => {
+    if (serverTheme) {
+      history.reset(withDefaults(serverTheme))
+    }
+  }, [serverTheme])
+
+  // Iframe'ga real-time theme yuborish
+  useEffect(() => {
+    const w = iframeRef.current?.contentWindow
+    if (!w) return
+    w.postMessage(
+      { type: 'theme-preview', payload: history.theme },
+      CUSTOMER_BASE_URL
+    )
+  }, [history.theme])
+
+  // Iframe'ga font link yuborish
+  useEffect(() => {
+    const font = history.theme.font_family
+    if (!font || !FONT_LINKS[font]) return
+    const w = iframeRef.current?.contentWindow
+    if (!w) return
+    w.postMessage(
+      {
+        type: 'theme-font',
+        payload: { family: font, link: FONT_LINKS[font] },
+      },
+      CUSTOMER_BASE_URL
+    )
+  }, [history.theme.font_family])
+
+  // O'zgarishlar bor-yo'qligini tekshirish
+  const hasUnsavedChanges = useMemo(() => {
+    if (!serverTheme) return false
+    const current = JSON.stringify(history.theme)
+    const saved = JSON.stringify(withDefaults(serverTheme))
+    return current !== saved
+  }, [history.theme, serverTheme])
+
+  const save = useMutation({
+    mutationFn: () => saveTheme(history.theme),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['theme'] })
+      setSavedMsg('✅ Muvaffaqiyatli saqlandi!')
+      setTimeout(() => setSavedMsg(null), 2500)
+    },
+    onError: () => {
+      setSavedMsg('❌ Xato yuz berdi')
+      setTimeout(() => setSavedMsg(null), 2500)
+    },
+  })
+
+  const reset = useMutation({
+    mutationFn: resetTheme,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['theme'] })
+      history.reset(DEFAULT_THEME)
+      setSavedMsg("✅ Default'ga qaytarildi")
+      setTimeout(() => setSavedMsg(null), 2000)
+    },
+  })
+
+  const applyTemplate = (tmpl: ThemeTemplate) => {
+    history.set({
+      template_id: tmpl.id,
+      primary_color: tmpl.primary_color,
+      accent_color: tmpl.accent_color,
+      gradient_from: tmpl.gradient_from,
+      gradient_to: tmpl.gradient_to,
+      gradient_angle: tmpl.gradient_angle,
+      background_type: tmpl.background_type,
+      background_color: tmpl.background_color,
+      header_style: tmpl.header_style,
+      hero_style: tmpl.hero_style,
+      category_style: tmpl.category_style,
+      card_style: tmpl.card_style,
+      cart_style: tmpl.cart_style,
+      font_family: tmpl.font_family,
+      border_radius: tmpl.border_radius,
+      card_shadow: tmpl.card_shadow,
+    })
+  }
+
+  const scrollPreview = (pos: 'top' | 'cards' | 'bottom') => {
+    try {
+      const iframe = iframeRef.current
+      if (!iframe) return
+      const win = iframe.contentWindow
+      if (win) {
+        if (pos === 'top') {
+          win.scrollTo({ top: 0, behavior: 'smooth' })
+        } else if (pos === 'cards') {
+          win.scrollTo({ top: 260, behavior: 'smooth' })
+        } else if (pos === 'bottom') {
+          win.scrollTo({ top: 9999, behavior: 'smooth' })
+        }
+      }
+    } catch {
+      // Safe fallback
+    }
+  }
+
+  const smartPatch = (delta: Partial<RestaurantTheme>) => {
+    history.patch(delta)
+
+    // Auto scroll preview to the modified section so user instantly sees what changed!
+    setTimeout(() => {
+      if (delta.header_style || delta.hero_style || delta.category_style) {
+        scrollPreview('top')
+      } else if (delta.card_style || delta.border_radius || delta.card_shadow) {
+        scrollPreview('cards')
+      } else if (delta.cart_style) {
+        scrollPreview('bottom')
+      }
+    }, 50)
+  }
+
+  const rid = me?.restaurant_id ?? ''
+  const iframeUrl = `${CUSTOMER_BASE_URL}/r/${rid}/preview`
+  const newTabUrl = `${iframeUrl}?theme=${encodeURIComponent(JSON.stringify(history.theme))}`
+
+  return (
+    <div className="pb-24">
+      {/* ─── Header ─── */}
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
+        <div>
+          <h1 className="text-2xl font-bold flex items-center gap-2.5 text-gray-900 dark:text-text font-manrope">
+            <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center shadow-lg shadow-accent/20">
+              <Palette className="w-5 h-5 text-white" />
+            </div>
+            Restoran ko'rinishi
+          </h1>
+          <p className="text-sm text-gray-500 dark:text-text-muted mt-1.5 ml-[52px]">
+            Menyu ko'rinishini sozlang — QR kod skanerlanganda shu dizayn ko'rinadi
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {/* Til o'zgartirish */}
+          <button
+            type="button"
+            onClick={() => setLang(lang === 'uz' ? 'ru' : 'uz')}
+            className="px-3 py-2 rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-border text-sm font-medium hover:bg-gray-50 dark:hover:bg-surface-elevated hover:border-gray-300 dark:hover:border-border-strong text-gray-700 dark:text-text transition-all"
+          >
+            {lang === 'uz' ? '🇷🇺 RU' : '🇺🇿 UZ'}
+          </button>
+
+          {/* Undo/Redo */}
+          <div className="flex bg-white dark:bg-surface border border-gray-200 dark:border-border rounded-xl overflow-hidden">
+            <button
+              type="button"
+              onClick={history.undo}
+              disabled={!history.canUndo}
+              className="p-2 hover:bg-gray-50 dark:hover:bg-surface-elevated disabled:opacity-30 transition-all border-r border-gray-200 dark:border-border"
+              title="Orqaga (Ctrl+Z)"
+            >
+              <RotateCcw className="w-4 h-4 text-gray-600 dark:text-text-secondary" />
+            </button>
+            <button
+              type="button"
+              onClick={history.redo}
+              disabled={!history.canRedo}
+              className="p-2 hover:bg-gray-50 dark:hover:bg-surface-elevated disabled:opacity-30 transition-all"
+              title="Oldinga (Ctrl+Shift+Z)"
+            >
+              <RotateCw className="w-4 h-4 text-gray-600 dark:text-text-secondary" />
+            </button>
+          </div>
+
+          {/* Reset */}
+          <button
+            type="button"
+            onClick={() => {
+              if (confirm("Default sozlamalarga qaytarilsinmi?"))
+                reset.mutate()
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-border text-sm font-medium hover:bg-red-50 dark:hover:bg-red-950/20 hover:border-red-200 dark:hover:border-red-800 hover:text-red-600 dark:hover:text-red-400 transition-all"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            Reset
+          </button>
+
+          {/* Preview toggle (mobile) */}
+          <button
+            type="button"
+            onClick={() => setShowPreview((p) => !p)}
+            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-border text-sm font-medium hover:bg-gray-50 dark:hover:bg-surface-elevated text-gray-700 dark:text-text transition-all"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            {showPreview ? 'Sozlamalar' : 'Preview'}
+          </button>
+        </div>
+      </div>
+
+      {/* ─── Main Content (CSS Grid for 100% bulletproof sticky preview) ─── */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_390px] xl:grid-cols-[1fr_420px] gap-6 items-start">
+        {/* Left panel — Tabs & Content */}
+        <div
+          className={`min-w-0 w-full ${showPreview ? 'hidden lg:block' : ''}`}
+        >
+          {/* Tab bar */}
+          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/90 dark:border-white/10 p-1.5 mb-5 flex gap-1 shadow-sm">
+            {TABS.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(id)
+                  if (id === 'layout' || id === 'templates') scrollPreview('top')
+                }}
+                className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 ${
+                  activeTab === id
+                    ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/20 font-black'
+                    : 'text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span className="hidden sm:inline">{label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Tab content */}
+          <div className="min-h-[400px]">
+            {activeTab === 'templates' && templates && (
+              <TemplatesTab
+                templates={templates}
+                selectedId={history.theme.template_id}
+                onSelect={(tmpl) => {
+                  applyTemplate(tmpl)
+                  scrollPreview('top')
+                }}
+                lang={lang}
+              />
+            )}
+            {activeTab === 'templates' && !templates && (
+              <div className="flex items-center justify-center h-40 text-slate-400 dark:text-zinc-500">
+                <RefreshCw className="w-5 h-5 animate-spin mr-2" />
+                Templatelar yuklanmoqda...
+              </div>
+            )}
+            {activeTab === 'colors' && (
+              <ColorsTab theme={history.theme} patch={smartPatch} />
+            )}
+            {activeTab === 'layout' && (
+              <LayoutTab
+                theme={history.theme}
+                patch={smartPatch}
+                lang={lang}
+              />
+            )}
+            {activeTab === 'text' && (
+              <TextTab
+                theme={history.theme}
+                patch={smartPatch}
+                lang={lang}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Right panel — Viewport-Fitted Live Phone Preview (Sticky follows scroll) */}
+        <aside
+          className={`w-full lg:sticky lg:top-24 z-20 self-start ${
+            showPreview ? 'block' : 'hidden lg:block'
+          }`}
+          style={{ position: 'sticky', top: '5.5rem' }}
+        >
+          <div className="bg-white dark:bg-zinc-900 rounded-3xl border-2 border-slate-200 dark:border-white/10 overflow-hidden shadow-2xl dark:shadow-[0_0_40px_rgba(0,0,0,0.6)] flex flex-col h-[calc(100vh-105px)] max-h-[760px] min-h-[500px]">
+            {/* Phone Top Header */}
+            <div className="px-4 py-2.5 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-zinc-950 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2">
+                <div className="flex gap-1.5">
+                  <span className="w-3 h-3 rounded-full bg-rose-400" />
+                  <span className="w-3 h-3 rounded-full bg-amber-400" />
+                  <span className="w-3 h-3 rounded-full bg-emerald-400" />
+                </div>
+                <span className="text-xs font-extrabold text-slate-800 dark:text-zinc-200 ml-1 font-manrope">
+                  📱 Jonli ko'rinish
+                </span>
+              </div>
+              {rid && (
+                <a
+                  href={newTabUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs text-[#10b981] hover:text-emerald-400 font-bold hover:underline transition-colors inline-flex items-center gap-1"
+                >
+                  <span>Yangi oyna</span>
+                  <span>↗</span>
+                </a>
+              )}
+            </div>
+
+            {/* Quick Section Focus Bar inside Preview */}
+            <div className="px-3 py-1.5 bg-slate-100 dark:bg-zinc-950/90 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-1 text-[11px] font-bold shrink-0">
+              <span className="text-slate-400 dark:text-zinc-500 text-[10px]">Fokus:</span>
+              <div className="flex gap-1">
+                <button
+                  type="button"
+                  onClick={() => scrollPreview('top')}
+                  className="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-800 hover:bg-emerald-500 hover:text-black text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/10 transition-all text-[10px]"
+                >
+                  🔝 Tepaga
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollPreview('cards')}
+                  className="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-800 hover:bg-emerald-500 hover:text-black text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/10 transition-all text-[10px]"
+                >
+                  🍱 Taomlar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollPreview('bottom')}
+                  className="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-800 hover:bg-emerald-500 hover:text-black text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/10 transition-all text-[10px]"
+                >
+                  🛒 Savat
+                </button>
+              </div>
+            </div>
+
+            {/* Responsive Iframe that fits 100% inside screen height */}
+            {rid ? (
+              <iframe
+                ref={iframeRef}
+                src={iframeUrl}
+                title="preview"
+                className="w-full flex-1 bg-slate-50 dark:bg-black border-none"
+              />
+            ) : (
+              <div className="p-12 text-center text-slate-400 dark:text-zinc-500">
+                <Eye className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                Restoran ID yo'q
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+
+      {/* ─── Fixed Bottom Save Bar ─── */}
+      <div
+        className={`fixed bottom-0 left-0 right-0 z-50 transition-all duration-300 ${
+          hasUnsavedChanges
+            ? 'translate-y-0'
+            : savedMsg
+              ? 'translate-y-0'
+              : 'translate-y-full'
+        }`}
+      >
+        <div className="bg-white/95 dark:bg-surface/95 backdrop-blur-lg border-t border-gray-200 dark:border-border shadow-2xl">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              {hasUnsavedChanges && !savedMsg && (
+                <>
+                  <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                  <span className="text-sm text-gray-600 dark:text-text-secondary font-medium">
+                    <AlertTriangle className="w-4 h-4 text-amber-500 inline mr-1" />
+                    Saqlanmagan o'zgarishlar bor
+                  </span>
+                </>
+              )}
+              {savedMsg && (
+                <span className="text-sm font-semibold text-green-600">
+                  {savedMsg}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (serverTheme) history.reset(withDefaults(serverTheme))
+                }}
+                className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-border text-sm font-medium text-gray-600 dark:text-text-secondary hover:bg-gray-50 dark:hover:bg-surface-elevated transition-all bg-white dark:bg-surface"
+              >
+                Bekor qilish
+              </button>
+              <button
+                type="button"
+                onClick={() => save.mutate()}
+                disabled={save.isPending}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-accent hover:bg-accent/90 text-white text-sm font-semibold shadow-lg shadow-accent/20 hover:shadow-xl disabled:opacity-60 transition-all duration-200"
+              >
+                <Save className="w-4 h-4" />
+                {save.isPending ? 'Saqlanmoqda...' : 'Saqlash'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Always-visible save button (when no unsaved changes bar) */}
+      {!hasUnsavedChanges && !savedMsg && (
+        <div className="fixed bottom-6 right-6 z-40">
+          <button
+            type="button"
+            onClick={() => save.mutate()}
+            disabled={save.isPending}
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-accent hover:bg-accent/90 text-white text-sm font-semibold shadow-xl shadow-accent/20 hover:shadow-2xl disabled:opacity-60 transition-all duration-200 hover:scale-105"
+          >
+            <Save className="w-5 h-5" />
+            Saqlash
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}

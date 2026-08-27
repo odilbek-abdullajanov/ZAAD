@@ -1,0 +1,414 @@
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { Sparkles, Ticket, Check, X } from 'lucide-react'
+
+import Header from '../components/Header'
+import Spinner from '../components/Spinner'
+import {
+  createOrder,
+  fetchLoyaltyBalance,
+  fetchRoomContext,
+  fetchTableContext,
+  validatePromo,
+} from '../lib/api'
+import { useCart } from '../lib/cart'
+import { formatPrice, pickName, useLang } from '../lib/i18n'
+
+import { getTelegramUser, triggerHaptic } from '../lib/telegram'
+import type { PlaceContext } from '../lib/types'
+
+interface Props {
+  placeType: 'table' | 'room' | 'general'
+}
+
+export default function CheckoutPage({ placeType }: Props) {
+  const params = useParams()
+  const navigate = useNavigate()
+  const { lang, setLang, t } = useLang()
+
+  const rid = params.rid as string
+  const placeId = (placeType === 'table' ? params.tableId : placeType === 'room' ? params.roomId : 'online') as string
+
+  const cart = useCart(rid, placeId)
+
+  const contextQuery = useQuery({
+    queryKey: ['context', rid, placeType, placeId],
+    queryFn: () =>
+      placeType === 'table'
+        ? fetchTableContext(rid, placeId)
+        : placeType === 'room'
+        ? fetchRoomContext(rid, placeId)
+        : Promise.resolve<PlaceContext>({
+            place_type: 'general',
+            place_id: 'online',
+            place_label: 'Online / Telegram Buyurtma',
+            status: 'available',
+            has_active_session: false,
+            session_id: null,
+            reservation_id: null,
+            reserved_customer_name: null,
+            reserved_customer_phone: null,
+          }),
+    enabled: !!rid && (placeType === 'general' ? true : !!placeId),
+  })
+
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [note, setNote] = useState('')
+  const [error, setError] = useState<string | null>(null)
+
+  const [promoInput, setPromoInput] = useState('')
+  const [promoApplied, setPromoApplied] = useState<{
+    code: string
+    discount: number
+  } | null>(null)
+  const [promoError, setPromoError] = useState<string | null>(null)
+
+  const [useLoyalty, setUseLoyalty] = useState(false)
+  const [redeemPoints, setRedeemPoints] = useState<number>(0)
+
+  // Avtomatik to'ldirish: Telegram yoki bron qilingan mijoz ma'lumotlari
+  useEffect(() => {
+    const tgUser = getTelegramUser()
+    if (tgUser && !name) {
+      const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ')
+      setName(fullName)
+    }
+
+    const ctx = contextQuery.data
+    if (ctx) {
+      if (ctx.reserved_customer_name && !name) setName(ctx.reserved_customer_name)
+      if (ctx.reserved_customer_phone && !phone) setPhone(ctx.reserved_customer_phone)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contextQuery.data])
+
+  const loyaltyQuery = useQuery({
+    queryKey: ['loyalty-balance', rid, phone],
+    queryFn: () => fetchLoyaltyBalance(rid, phone.trim()),
+    enabled: !!rid && phone.trim().length >= 4,
+    staleTime: 30_000,
+  })
+
+  const promoCheck = useMutation({
+    mutationFn: () => validatePromo(rid, promoInput.trim(), cart.total),
+    onSuccess: (res) => {
+      if (res.valid) {
+        setPromoApplied({ code: res.code ?? promoInput.trim().toUpperCase(), discount: Number(res.discount_amount) })
+        setPromoError(null)
+      } else {
+        setPromoApplied(null)
+        setPromoError(res.reason ?? "Kod yaroqsiz")
+      }
+    },
+    onError: (e: any) => {
+      setPromoError(e?.response?.data?.detail ?? "Kod tekshirilmadi")
+    },
+  })
+
+  const pointValue = Number(loyaltyQuery.data?.point_value_som ?? 100)
+  const balance = loyaltyQuery.data?.points ?? 0
+  const maxRedeemable = Math.floor(
+    Math.max(0, cart.total - (promoApplied?.discount ?? 0)) / pointValue
+  )
+  const effectiveRedeem = useLoyalty
+    ? Math.min(balance, maxRedeemable, redeemPoints || balance)
+    : 0
+  const loyaltyDiscount = effectiveRedeem * pointValue
+
+  const totalAfterDiscount = Math.max(
+    0,
+    cart.total - (promoApplied?.discount ?? 0) - loyaltyDiscount
+  )
+
+  const mutation = useMutation({
+    mutationFn: () => {
+      const body = {
+        items: cart.items.map((l) => ({
+          menu_item_id: l.menu_item_id,
+          qty: l.qty,
+        })),
+        customer_name: name.trim(),
+        customer_phone: phone.trim(),
+        note: note.trim() || undefined,
+        promo_code: promoApplied?.code,
+        redeem_points: effectiveRedeem > 0 ? effectiveRedeem : undefined,
+        ...(placeType === 'table' ? { table_id: placeId } : placeType === 'room' ? { room_id: placeId } : {}),
+      }
+      return createOrder(rid, body)
+    },
+    onSuccess: (order) => {
+      triggerHaptic('success')
+      navigate(`/r/${rid}/orders/${order.id}`, { replace: true })
+      setTimeout(() => cart.clear(), 0)
+    },
+    onError: (e: any) => {
+      triggerHaptic('warning')
+      const detail = e?.response?.data?.detail
+      setError(typeof detail === 'string' ? detail : t('error_generic'))
+    },
+  })
+
+  const goBack = () => {
+    if (placeType === 'table') navigate(`/r/${rid}/t/${placeId}/cart`)
+    else if (placeType === 'room') navigate(`/r/${rid}/room/${placeId}/cart`)
+    else navigate(`/r/${rid}/cart`)
+  }
+
+  useEffect(() => {
+    if (cart.items.length === 0 && !mutation.isSuccess && !mutation.isPending) {
+      goBack()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart.items.length, mutation.isSuccess, mutation.isPending])
+
+  if (cart.items.length === 0 && !mutation.isSuccess) return null
+  if (!contextQuery.data) return <Spinner label={t('loading')} />
+
+  const ctx = contextQuery.data
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    if (!name.trim()) {
+      setError(t('checkout_name_required'))
+      return
+    }
+    if (!phone.trim()) {
+      setError(t('checkout_phone_required'))
+      return
+    }
+    mutation.mutate()
+  }
+
+  const inputStyle: React.CSSProperties = {
+    background: 'var(--surface-card)',
+    color: 'var(--text-primary)',
+    border: '1px solid var(--border-color)',
+  }
+
+  return (
+    <div
+      className="min-h-screen pb-12 transition-colors"
+      style={{ background: 'var(--page-bg, var(--surface-card, #ffffff))' }}
+    >
+      <Header
+        title={t('checkout_title')}
+        lang={lang}
+        onLangChange={setLang}
+        onBack={goBack}
+      />
+
+      <main className="mx-auto max-w-2xl px-4 py-4">
+        <form onSubmit={submit} className="space-y-4">
+          <div className="surface-card rounded-2xl p-4" style={{ border: '1px solid var(--border-color)' }}>
+            <p className="text-xs mb-1" style={{ color: 'var(--text-secondary)' }}>{t('checkout_place')}</p>
+            <p className="font-semibold" style={{ color: 'var(--text-primary)' }}>{ctx.place_label}</p>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
+              {t('checkout_name')}
+            </label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              className="w-full px-4 py-3 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:outline-none transition"
+              style={inputStyle}
+              placeholder="Ahmad"
+              autoComplete="name"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
+              {t('checkout_phone')}
+            </label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              required
+              className="w-full px-4 py-3 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:outline-none transition"
+              style={inputStyle}
+              placeholder="+998 90 123 45 67"
+              autoComplete="tel"
+              inputMode="tel"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
+              {t('checkout_note')}
+            </label>
+            <textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={2}
+              maxLength={500}
+              className="w-full px-4 py-3 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:outline-none resize-none transition"
+              style={inputStyle}
+              placeholder="Masalan: achchiq bo'lmasin..."
+            />
+          </div>
+
+          {/* Promo kod */}
+          <div className="surface-card rounded-2xl p-4" style={{ border: '1px solid var(--border-color)' }}>
+            <div className="flex items-center gap-2 mb-2">
+              <Ticket className="w-4 h-4 text-brand-500" />
+              <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+                Promo-kod
+              </span>
+            </div>
+            {promoApplied ? (
+              <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                <div className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-emerald-500" />
+                  <span className="text-sm font-semibold text-emerald-600">
+                    {promoApplied.code}
+                  </span>
+                  <span className="text-xs text-emerald-600">
+                    (−{formatPrice(promoApplied.discount)} so'm)
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPromoApplied(null)}
+                  className="p-1 rounded-lg text-emerald-600 hover:bg-emerald-500/20 transition"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                  placeholder="KOD"
+                  className="flex-1 px-4 py-2.5 rounded-xl uppercase text-sm font-semibold tracking-wider transition"
+                  style={inputStyle}
+                />
+                <button
+                  type="button"
+                  onClick={() => promoCheck.mutate()}
+                  disabled={!promoInput.trim() || promoCheck.isPending}
+                  className="px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm transition active:scale-95 disabled:opacity-40"
+                  style={{ background: 'var(--brand-color, #0ea5e9)', color: 'var(--brand-contrast-text, #ffffff)' }}
+                >
+                  {promoCheck.isPending ? '...' : "Qo'llash"}
+                </button>
+              </div>
+            )}
+            {promoError && (
+              <p className="text-xs text-red-500 mt-2">{promoError}</p>
+            )}
+          </div>
+
+          {/* Loyalty ballar */}
+          {balance > 0 && (
+            <div className="rounded-2xl p-4" style={{ background: 'rgba(var(--brand-rgb, 233,72,64), 0.06)', border: '1px solid rgba(var(--brand-rgb, 233,72,64), 0.12)' }}>
+              <div className="flex items-center gap-2 mb-2">
+                <Sparkles className="w-4 h-4 text-amber-500" />
+                <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+                  Sizda {balance.toLocaleString()} ball bor
+                </span>
+                <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  (1 ball = {pointValue} so'm)
+                </span>
+              </div>
+              <label className="flex items-center gap-2 text-sm" style={{ color: 'var(--text-primary)' }}>
+                <input
+                  type="checkbox"
+                  checked={useLoyalty}
+                  onChange={(e) => {
+                    setUseLoyalty(e.target.checked)
+                    if (e.target.checked && redeemPoints === 0) {
+                      setRedeemPoints(Math.min(balance, maxRedeemable))
+                    }
+                  }}
+                />
+                Ballarni ishlatish
+              </label>
+              {useLoyalty && (
+                <div className="mt-2 flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={1}
+                    max={Math.min(balance, maxRedeemable)}
+                    value={redeemPoints || ''}
+                    onChange={(e) => setRedeemPoints(Number(e.target.value))}
+                    className="w-24 px-3 py-1.5 rounded-xl text-sm transition"
+                    style={inputStyle}
+                  />
+                  <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    = −{formatPrice(effectiveRedeem * pointValue)} so'm
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="surface-card rounded-2xl shadow-sm border" style={{ overflow: 'hidden', border: '1px solid var(--border-color)' }}>
+            {cart.items.map((line) => (
+              <div
+                key={line.menu_item_id}
+                className="flex items-center justify-between px-4 py-3"
+                style={{ borderBottom: '1px solid var(--border-color)' }}
+              >
+                <span className="text-sm" style={{ color: 'var(--text-primary)' }}>
+                  {pickName(line, lang)} × {line.qty}
+                </span>
+                <span className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+                  {formatPrice(Number(line.price) * line.qty)} so'm
+                </span>
+              </div>
+            ))}
+            <div className="px-4 py-3 space-y-1.5 rounded-b-2xl" style={{ background: 'var(--surface-muted)' }}>
+              <div className="flex items-center justify-between text-sm" style={{ color: 'var(--text-secondary)' }}>
+                <span>Jami</span>
+                <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{formatPrice(cart.total)} so'm</span>
+              </div>
+              {promoApplied && (
+                <div className="flex items-center justify-between text-sm text-emerald-500 font-medium">
+                  <span>Promo ({promoApplied.code})</span>
+                  <span>−{formatPrice(promoApplied.discount)} so'm</span>
+                </div>
+              )}
+              {loyaltyDiscount > 0 && (
+                <div className="flex items-center justify-between text-sm text-amber-500 font-medium">
+                  <span>Ballar ({effectiveRedeem})</span>
+                  <span>−{formatPrice(loyaltyDiscount)} so'm</span>
+                </div>
+              )}
+              <div className="flex items-center justify-between pt-2" style={{ borderTop: '1px solid var(--border-color)' }}>
+                <span className="font-bold text-base" style={{ color: 'var(--text-primary)' }}>To'lov</span>
+                <span className="text-xl font-black" style={{ color: 'var(--text-primary)' }}>
+                  {formatPrice(totalAfterDiscount)} so'm
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {error && (
+            <div className="text-red-500 text-sm rounded-xl px-4 py-3" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)' }}>
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={mutation.isPending}
+            className="w-full py-4 rounded-2xl disabled:opacity-40 font-bold text-base transition-all shadow-lg active:scale-98"
+            style={{ background: 'var(--brand-color, #0ea5e9)', color: 'var(--brand-contrast-text, #ffffff)' }}
+          >
+            {mutation.isPending ? t('checkout_submitting') : t('checkout_submit')}
+          </button>
+        </form>
+      </main>
+    </div>
+  )
+}
