@@ -1,0 +1,16 @@
+[Unit]
+Description=ZAAD SaaS Auto Deployment Watcher Daemon
+After=network.target docker.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/zaad
+ExecStart=/bin/bash /home/ubuntu/zaad/auto-deploy.sh
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
