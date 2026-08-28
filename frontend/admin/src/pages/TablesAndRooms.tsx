@@ -302,11 +302,26 @@ export function TablesAndRoomsPage() {
           ======================================================== */}
       {activeTab === 'tables' && (
         <div className="space-y-4">
-          <div className="flex justify-between items-center">
-            <div className="text-sm text-text-muted">
-              Jami stollar: {tables.length} ta
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <div className="flex items-center gap-2 text-sm text-text-muted">
+              <span>Jami stollar: <b className="text-slate-900 dark:text-white font-bold">{tables.length}</b></span>
+              {tables.length >= 10 && (
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                  Starter limiti: 10/10
+                </span>
+              )}
             </div>
-            <Button onClick={() => setAddingTable(true)} size="sm">
+            <Button
+              onClick={() => {
+                if (tables.length >= 10) {
+                  alert("Boshlang'ich (Starter) tarifida eng ko'pi bilan 10 ta stol qo'shish mumkin. Cheksiz stollar va xonalar uchun Pro tarifiga o'ting 🚀")
+                  return
+                }
+                setAddingTable(true)
+              }}
+              size="sm"
+              className={tables.length >= 10 ? 'opacity-80 bg-zinc-700 hover:bg-zinc-600' : ''}
+            >
               <Plus className="h-4 w-4 mr-1" />
               {t('tables.add')}
             </Button>

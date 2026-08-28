@@ -20,12 +20,34 @@ interface Props {
   fileName: string
 }
 
-const CUSTOMER_BASE_URL =
-  (import.meta.env.VITE_CUSTOMER_BASE_URL as string | undefined) ||
-  'http://localhost:5174'
-
 export function buildCustomerUrl(path: string): string {
-  return `${CUSTOMER_BASE_URL.replace(/\/$/, '')}${path}`
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname
+    const protocol = window.location.protocol
+
+    // 1. Wildcard Magic DNS (admin.16.171.198.130.sslip.io -> menu.16.171.198.130.sslip.io)
+    if (host.includes('sslip.io') || host.includes('nip.io')) {
+      const menuHost = host.startsWith('admin.') ? host.replace('admin.', 'menu.') : `menu.${host}`
+      return `${protocol}//${menuHost}${path}`
+    }
+
+    // 2. Real Domains (admin.zaad.uz -> menu.zaad.uz)
+    if (host.endsWith('zaad.uz')) {
+      return `https://menu.zaad.uz${path}`
+    }
+
+    // 3. Raw Public IP (16.171.198.130 -> menu.16.171.198.130.sslip.io)
+    if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host) && host !== '127.0.0.1') {
+      return `${protocol}//menu.${host}.sslip.io${path}`
+    }
+  }
+
+  const customEnv = import.meta.env.VITE_CUSTOMER_BASE_URL as string | undefined
+  if (customEnv && !customEnv.includes('localhost')) {
+    return `${customEnv.replace(/\/$/, '')}${path}`
+  }
+
+  return `http://localhost:5174${path}`
 }
 
 export function QrDialog({ open, onOpenChange, title, url, fileName }: Props) {

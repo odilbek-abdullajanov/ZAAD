@@ -592,6 +592,21 @@ async def create_table(
     db: AsyncSession = Depends(get_db),
     restaurant_id: UUID = Depends(get_admin_restaurant_id),
 ) -> Table:
+    resto = await db.scalar(select(Restaurant).where(Restaurant.id == restaurant_id))
+    if not resto:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Restoran topilmadi")
+
+    # Boshlang'ich (Starter) tarifi uchun maksimum 10 ta stol limiti
+    if getattr(resto, "tariff", "starter") == "starter" or not resto.tariff:
+        table_count = await db.scalar(
+            select(func.count()).select_from(Table).where(Table.restaurant_id == restaurant_id)
+        )
+        if table_count is not None and table_count >= 10:
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                "Boshlang'ich (Starter) tarifida eng ko'pi bilan 10 ta stol qo'shish mumkin. Cheksiz stollar va xonalar uchun Pro tarifiga o'ting.",
+            )
+
     existing = await db.scalar(
         select(Table).where(
             Table.restaurant_id == restaurant_id, Table.number == body.number
@@ -1347,6 +1362,16 @@ async def create_room(
     db: AsyncSession = Depends(get_db),
     restaurant_id: UUID = Depends(get_admin_restaurant_id),
 ) -> Room:
+    resto = await db.scalar(select(Restaurant).where(Restaurant.id == restaurant_id))
+    if not resto:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Restoran topilmadi")
+
+    if getattr(resto, "tariff", "starter") == "starter" or not resto.tariff:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Alohida xonalar (Rooms) va xonalarni boshqarish faqat Pro Restoran va Tarmoq tariflarida mavjud. Iltimos, Pro tarifiga o'ting.",
+        )
+
     if body.waiter_id is not None:
         waiter = await db.scalar(
             select(Waiter).where(
