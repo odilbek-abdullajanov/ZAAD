@@ -118,17 +118,17 @@ async def _build_menu_overview(
     if not found_any:
         lines.append("Hozircha menyu taomlari kiritilmagan yoki yuklanmoqda.")
 
+    menu_base_url = (settings.customer_app_url.rstrip("/") if settings.customer_app_url and "localhost" not in settings.customer_app_url else "http://menu.16.171.198.130.sslip.io")
     lines.append("\n━━━━━━━━━━━━━━━━━━━━")
-    lines.append("🌐 <b>Brauzerda to'liq menyuni ochish:</b>")
-    lines.append(f"📱 Telefon (Wi-Fi): <code>http://192.168.1.63:5174/r/{restaurant.id}</code>")
-    lines.append(f"💻 Kompyuter: <code>http://localhost:5174/r/{restaurant.id}</code>")
+    lines.append("🌐 <b>Onlayn menyuni ko'rish:</b>")
+    lines.append(f"👉 <code>{menu_base_url}/r/{restaurant.id}</code>")
 
-    # Add WebApp button if HTTPS configured
-    if settings.customer_app_url and settings.customer_app_url.startswith("https://") and "loca.lt" not in settings.customer_app_url:
+    # Add WebApp button if HTTPS or public URL configured
+    if menu_base_url.startswith("https://") or "sslip.io" in menu_base_url:
         keyboard_buttons.insert(0, [
             InlineKeyboardButton(
                 text="🚀 WebApp Menyuni Ochish",
-                web_app=WebAppInfo(url=f"{settings.customer_app_url}/r/{restaurant.id}")
+                web_app=WebAppInfo(url=f"{menu_base_url}/r/{restaurant.id}")
             )
         ])
 

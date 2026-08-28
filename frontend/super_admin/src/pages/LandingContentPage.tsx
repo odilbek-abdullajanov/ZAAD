@@ -63,7 +63,7 @@ export default function LandingContentPage() {
         </div>
 
         <a
-          href="http://localhost:5175"
+          href={typeof window !== 'undefined' && window.location.hostname.includes('sslip.io') ? `${window.location.protocol}//${window.location.hostname.replace(/^super\./, '')}` : (typeof window !== 'undefined' && window.location.hostname.endsWith('zaad.uz') ? 'https://zaad.uz' : '/')}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-2 px-4 py-2.5 border border-slate-200 dark:border-white/10 rounded-2xl hover:bg-slate-100 dark:hover:bg-zinc-900 text-xs font-bold text-slate-700 dark:text-zinc-200 transition-all uppercase tracking-wider shadow-sm shrink-0"
