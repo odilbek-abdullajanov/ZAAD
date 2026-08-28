@@ -29,6 +29,7 @@ class AdminMe(BaseModel):
 class RestaurantCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=200)
     description: str | None = None
+    tariff: str = "starter"
     bot_token: str = Field(..., min_length=10, max_length=200)
     waiter_bot_token: str | None = None
     phone: str | None = Field(None, max_length=30)
@@ -42,6 +43,7 @@ class RestaurantCreate(BaseModel):
 class RestaurantUpdate(BaseModel):
     name: str | None = Field(None, min_length=2, max_length=200)
     description: str | None = None
+    tariff: str | None = None
     phone: str | None = Field(None, max_length=30)
     address: str | None = None
     default_language: Language | None = None
@@ -55,6 +57,7 @@ class RestaurantOut(BaseModel):
     id: UUID
     name: str
     description: str | None
+    tariff: str = "starter"
     bot_token: str | None = None
     bot_username: str | None
     phone: str | None
@@ -67,4 +70,5 @@ class RestaurantOut(BaseModel):
     reservation_advance_min_hours: int | None = None
     waiter_bot_token: str | None = None
     waiter_bot_username: str | None = None
+
 

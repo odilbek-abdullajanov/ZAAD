@@ -113,37 +113,99 @@
 
   "_default_tariffs": [
     {
-      "id": "beta",
-      "name_uz": "Bepul Beta",
-      "name_ru": "Бесплатная бета",
-      "price_uz": "0 so'm",
-      "price_ru": "0 сум",
-      "period_uz": "/oy",
-      "period_ru": "/мес",
-      "badge_uz": "BETA",
-      "badge_ru": "BETA",
+      "id": "starter",
+      "name_uz": "Boshlang'ich (Starter)",
+      "name_ru": "Базовый (Starter)",
+      "description_uz": "Kichik kafelar va yakka tartibdagi shohobchalar uchun.",
+      "description_ru": "Для небольших кафе и отдельных точек.",
+      "price_uz": "0",
+      "price_ru": "0",
+      "period_uz": "so'm / oy",
+      "period_ru": "сум / мес",
+      "badge_uz": null,
+      "badge_ru": null,
       "features_uz": [
-        "Cheksiz buyurtmalar",
-        "Cheksiz stollar",
-        "Telegram bot integratsiyasi",
-        "Moliyaviy hisobotlar",
-        "24/7 qo'llab-quvvatlash",
-        "Beta davri uchun barcha yangiliklar bepul"
+        "10 tagacha stollar uchun QR menyu",
+        "Mobil veb-menyu (ilova talab qilinmaydi)",
+        "Kunlik hisobotlar",
+        "Standart mijozlar yordami"
       ],
       "features_ru": [
-        "Безлимит заказов",
-        "Безлимит столов",
-        "Telegram-бот",
-        "Финансовые отчёты",
-        "Поддержка 24/7",
-        "Все обновления бесплатно"
+        "QR меню до 10 столов",
+        "Мобильное веб-меню (без установки приложений)",
+        "Ежедневные отчёты",
+        "Стандартная техподдержка"
       ],
-      "cta_text_uz": "Boshlash",
-      "cta_text_ru": "Начать",
-      "cta_url": "#contact",
-      "is_highlighted": true,
+      "cta_text_uz": "BEPUL BOSHLASH",
+      "cta_text_ru": "НАЧАТЬ БЕСПЛАТНО",
+      "cta_url": "register",
+      "is_highlighted": false,
       "is_active": true,
       "order_idx": 0
+    },
+    {
+      "id": "pro",
+      "name_uz": "Pro Restoran",
+      "name_ru": "Pro Ресторан",
+      "description_uz": "To'liq avtomatlashtirishni xohlovchi restoran va choyxonalar.",
+      "description_ru": "Для ресторанов и чайхан, желающих полную автоматизацию.",
+      "price_uz": "290,000",
+      "price_ru": "290,000",
+      "period_uz": "so'm / oy",
+      "period_ru": "сум / мес",
+      "badge_uz": "TAVSIYA ETILADI",
+      "badge_ru": "РЕКОМЕНДУЕМ",
+      "features_uz": [
+        "Cheksiz stollar va xonalar",
+        "Telegram Bot 2.0 orqali bron qilish",
+        "Oshpaz KDS ekrani va ofitsiant chaqiruvi",
+        "Batafsil moliyaviy analitika va grafiklar",
+        "24/7 ustuvor texnik ko'mak"
+      ],
+      "features_ru": [
+        "Безлимит столов и залов",
+        "Бронирование через Telegram Bot 2.0",
+        "KDS экран повара и вызов официанта",
+        "Подробная финансовая аналитика и графики",
+        "Приоритетная поддержка 24/7"
+      ],
+      "cta_text_uz": "PRO ULANISH 🚀",
+      "cta_text_ru": "ПОДКЛЮЧИТЬ PRO 🚀",
+      "cta_url": "register_pro",
+      "is_highlighted": true,
+      "is_active": true,
+      "order_idx": 1
+    },
+    {
+      "id": "enterprise",
+      "name_uz": "Tarmoq (Enterprise)",
+      "name_ru": "Сеть (Enterprise)",
+      "description_uz": "Ko'p filialli restoranlar va franshiza tarmoqlari uchun.",
+      "description_ru": "Для сетевых ресторанов и франшиз.",
+      "price_uz": "890,000",
+      "price_ru": "890,000",
+      "period_uz": "so'm / oy",
+      "period_ru": "сум / мес",
+      "badge_uz": null,
+      "badge_ru": null,
+      "features_uz": [
+        "Barcha filiallar yagona boshqaruvda",
+        "Maxsus brendlangan Telegram bot",
+        "API integratsiya (1C, iiko, R-Keeper)",
+        "Shaxsiy hisob menejeri"
+      ],
+      "features_ru": [
+        "Все филиалы в единой панели",
+        "Индивидуальный брендированный Telegram бот",
+        "API интеграция (1C, iiko, R-Keeper)",
+        "Персональный аккаунт менеджер"
+      ],
+      "cta_text_uz": "MENEJER BILAN BOG'LANISH",
+      "cta_text_ru": "СВЯЗАТЬСЯ С МЕНЕДЖЕРОМ",
+      "cta_url": "#contact",
+      "is_highlighted": false,
+      "is_active": true,
+      "order_idx": 2
     }
   ]
 }

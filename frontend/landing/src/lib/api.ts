@@ -17,6 +17,7 @@ export interface RegisterRestaurantPayload {
   password: string
   address?: string
   description?: string
+  tariff?: string
 }
 
 export interface RegisterRestaurantResult {
@@ -24,6 +25,7 @@ export interface RegisterRestaurantResult {
   restaurant_id: string
   restaurant_name: string
   username: string
+  tariff?: string
   access_token: string
   message: string
 }

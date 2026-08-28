@@ -52,6 +52,7 @@ class Restaurant(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     # Bosqich F — restoran o'z customer sahifasini sozlay oladi
     theme_json: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    tariff: Mapped[str] = mapped_column(String(50), default="starter", nullable=False)
     waiter_join_code: Mapped[str | None] = mapped_column(String(50), unique=True, nullable=True)
     waiter_bot_token: Mapped[str | None] = mapped_column(String(200), unique=True, nullable=True)
     waiter_bot_username: Mapped[str | None] = mapped_column(String(100), nullable=True)

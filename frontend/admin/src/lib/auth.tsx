@@ -15,6 +15,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    // Check if ?token=... is present in URL (e.g. redirected from Landing registration)
+    const urlParams = new URLSearchParams(window.location.search)
+    const queryToken = urlParams.get('token')
+    if (queryToken) {
+      setToken(queryToken)
+      window.history.replaceState({}, document.title, window.location.pathname)
+    }
+
     const token = getToken()
     if (!token) {
       setLoading(false)

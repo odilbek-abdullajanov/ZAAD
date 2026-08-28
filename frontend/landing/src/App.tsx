@@ -19,6 +19,12 @@ export default function App() {
   const { lang, setLang } = useLang()
   const { mode, resolvedTheme, setMode } = useTheme()
   const [isRegisterOpen, setIsRegisterOpen] = useState(false)
+  const [selectedPlan, setSelectedPlan] = useState<string>('starter')
+
+  const handleOpenRegister = (planId?: string) => {
+    setSelectedPlan(planId || 'starter')
+    setIsRegisterOpen(true)
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-black text-slate-900 dark:text-white font-inter relative overflow-x-hidden selection-emerald selection:bg-emerald-500 selection:text-black transition-colors duration-300">
@@ -55,22 +61,23 @@ export default function App() {
       />
       
       <main className="relative z-10">
-        <Hero onOpenRegister={() => setIsRegisterOpen(true)} />
+        <Hero onOpenRegister={() => handleOpenRegister('starter')} />
         <Features />
         <FinancialReports />
         <HowItWorks />
-        <Restaurants onOpenRegister={() => setIsRegisterOpen(true)} />
+        <Restaurants onOpenRegister={() => handleOpenRegister('starter')} />
         <Testimonials />
-        <Pricing onOpenRegister={() => setIsRegisterOpen(true)} />
+        <Pricing onOpenRegister={handleOpenRegister} />
         <FAQ />
-        <Contact onOpenRegister={() => setIsRegisterOpen(true)} />
+        <Contact onOpenRegister={() => handleOpenRegister('starter')} />
       </main>
 
-      <Footer onOpenRegister={() => setIsRegisterOpen(true)} />
+      <Footer onOpenRegister={() => handleOpenRegister('starter')} />
 
       {/* Quick Restaurant Onboarding Modal */}
       <RegisterModal
         isOpen={isRegisterOpen}
+        initialPlan={selectedPlan}
         onClose={() => setIsRegisterOpen(false)}
       />
 

@@ -38,6 +38,7 @@ class RegisterRestaurantRequest(BaseModel):
     password: str = Field(..., min_length=4, max_length=100)
     address: str | None = None
     description: str | None = None
+    tariff: str = Field(default="starter", max_length=50)
 
 
 class RegisterRestaurantResponse(BaseModel):
@@ -45,6 +46,7 @@ class RegisterRestaurantResponse(BaseModel):
     restaurant_id: UUID
     restaurant_name: str
     username: str
+    tariff: str
     access_token: str
     message: str
 
@@ -69,6 +71,7 @@ async def register_restaurant(
         )
 
     # 2. Restoran yaratish
+    selected_tariff = body.tariff.strip().lower() if body.tariff else "starter"
     temp_bot_token = f"pending_bot_{uuid4().hex[:12]}"
     resto = Restaurant(
         name=body.restaurant_name.strip(),
@@ -77,6 +80,7 @@ async def register_restaurant(
         address=body.address.strip() if body.address else None,
         bot_token=temp_bot_token,
         status=RestaurantStatus.ACTIVE,
+        tariff=selected_tariff,
     )
     db.add(resto)
     await db.flush()
@@ -106,7 +110,7 @@ async def register_restaurant(
         name=body.owner_name.strip(),
         phone=body.phone.strip(),
         restaurant_name=body.restaurant_name.strip(),
-        message=f"Landing o'zidan ro'yxatdan o'tdi (Login: {body.username})",
+        message=f"Landing o'zidan ro'yxatdan o'tdi (Tarif: {selected_tariff}, Login: {body.username})",
         source=LeadSource.LANDING_FORM.value,
     )
     db.add(lead)
@@ -124,6 +128,7 @@ async def register_restaurant(
             "owner_name": admin.full_name,
             "username": admin.username,
             "phone": resto.phone,
+            "tariff": resto.tariff,
             "created_at": resto.created_at.isoformat(),
         },
     )
@@ -142,6 +147,7 @@ async def register_restaurant(
         restaurant_id=resto.id,
         restaurant_name=resto.name,
         username=admin.username,
+        tariff=resto.tariff,
         access_token=token,
         message="Restoran muvaffaqiyatli ro'yxatdan o'tdi!",
     )
