@@ -32,13 +32,16 @@ async def seed() -> None:
             select(AdminUser).where(AdminUser.username == settings.super_admin_username)
         )
         if existing_super:
-            print(f"[skip] super admin '{settings.super_admin_username}' allaqachon mavjud")
+            existing_super.password_hash = hash_password(settings.super_admin_password)
+            existing_super.is_active = True
+            print(f"[update] super admin '{settings.super_admin_username}' paroli .env dagi yangi parolga yangilandi!")
         else:
             super_admin = AdminUser(
                 username=settings.super_admin_username,
                 password_hash=hash_password(settings.super_admin_password),
                 full_name="Super Administrator",
                 role=AdminRole.SUPER_ADMIN,
+                is_active=True,
             )
             db.add(super_admin)
             print(f"[+] super admin yaratildi: {settings.super_admin_username}")
