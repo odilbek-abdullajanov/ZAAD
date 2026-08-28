@@ -31,11 +31,37 @@ import {
 } from '@/lib/theme'
 import { useThemeHistory } from '@/lib/useThemeHistory'
 
-/* ─── Constants ─── */
+/* ─── Dynamic Customer URL Helper ─── */
 
-const CUSTOMER_BASE_URL =
-  (import.meta.env.VITE_CUSTOMER_BASE_URL as string | undefined) ||
-  'http://localhost:5174'
+function getCustomerBaseUrl(): string {
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname
+    const protocol = window.location.protocol
+
+    // 1. Wildcard Magic DNS (admin.16.171.198.130.sslip.io -> menu.16.171.198.130.sslip.io)
+    if (host.includes('sslip.io') || host.includes('nip.io')) {
+      const menuHost = host.startsWith('admin.') ? host.replace('admin.', 'menu.') : `menu.${host}`
+      return `${protocol}//${menuHost}`
+    }
+
+    // 2. Real Domains (admin.zaad.uz -> menu.zaad.uz)
+    if (host.endsWith('zaad.uz')) {
+      return `https://menu.zaad.uz`
+    }
+
+    // 3. Raw Public IP (16.171.198.130 -> menu.16.171.198.130.sslip.io)
+    if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host) && host !== '127.0.0.1') {
+      return `${protocol}//menu.${host}.sslip.io`
+    }
+  }
+
+  const customEnv = import.meta.env.VITE_CUSTOMER_BASE_URL as string | undefined
+  if (customEnv && !customEnv.includes('localhost')) {
+    return customEnv.replace(/\/$/, '')
+  }
+
+  return 'http://localhost:5174'
+}
 
 const TABS = [
   { id: 'templates', label: 'Templatelar', icon: Grid3x3 },
@@ -1212,7 +1238,7 @@ export function ThemePage() {
     if (!w) return
     w.postMessage(
       { type: 'theme-preview', payload: history.theme },
-      CUSTOMER_BASE_URL
+      '*'
     )
   }, [history.theme])
 
@@ -1227,7 +1253,7 @@ export function ThemePage() {
         type: 'theme-font',
         payload: { family: font, link: FONT_LINKS[font] },
       },
-      CUSTOMER_BASE_URL
+      '*'
     )
   }, [history.theme.font_family])
 
@@ -1318,7 +1344,7 @@ export function ThemePage() {
   }
 
   const rid = me?.restaurant_id ?? ''
-  const iframeUrl = `${CUSTOMER_BASE_URL}/r/${rid}/preview`
+  const iframeUrl = `${getCustomerBaseUrl()}/r/${rid}/preview`
   const newTabUrl = `${iframeUrl}?theme=${encodeURIComponent(JSON.stringify(history.theme))}`
 
   return (
