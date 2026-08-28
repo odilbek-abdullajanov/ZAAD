@@ -1,9 +1,12 @@
+import logging
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+logger = logging.getLogger(__name__)
 
 from backend.deps import get_db
 from backend.routers.ws import publish_super_event
@@ -100,7 +103,6 @@ async def register_restaurant(
     default_table = Table(
         restaurant_id=resto.id,
         number=1,
-        name="Stol №1",
         capacity=4,
     )
     db.add(default_table)
@@ -119,20 +121,27 @@ async def register_restaurant(
     await db.refresh(resto)
     await db.refresh(admin)
 
-    # Super admin'ga xabar
-    await publish_super_event(
-        "restaurant_registered",
-        {
-            "restaurant_id": str(resto.id),
-            "restaurant_name": resto.name,
-            "owner_name": admin.full_name,
-            "username": admin.username,
-            "phone": resto.phone,
-            "tariff": resto.tariff,
-            "created_at": resto.created_at.isoformat(),
-        },
-    )
-    await notify_super_admin_lead(db, lead)
+    # Super admin'ga xabar (xatolik bo'lsa ham ro'yxatdan o'tish to'xtamasligi uchun)
+    try:
+        await publish_super_event(
+            "restaurant_registered",
+            {
+                "restaurant_id": str(resto.id),
+                "restaurant_name": resto.name,
+                "owner_name": admin.full_name,
+                "username": admin.username,
+                "phone": resto.phone,
+                "tariff": resto.tariff,
+                "created_at": resto.created_at.isoformat(),
+            },
+        )
+    except Exception as e:
+        logger.warning(f"publish_super_event failed: {e}")
+
+    try:
+        await notify_super_admin_lead(db, lead)
+    except Exception as e:
+        logger.warning(f"notify_super_admin_lead failed: {e}")
 
     # JWT token yaratish (avtomatik login qilish uchun)
     token = create_access_token(
