@@ -24,6 +24,7 @@ class RestaurantPublicOut(BaseModel):
     default_language: Language
     working_hours_open: str
     working_hours_close: str
+    payment_settings: dict | None = None
 
 
 # ===== Menu =====
@@ -91,6 +92,7 @@ class OrderCreateCustomer(BaseModel):
     items: list[OrderItemIn] = Field(..., min_length=1)
     customer_name: str = Field(..., min_length=1, max_length=200)
     customer_phone: str = Field(..., min_length=4, max_length=30)
+    payment_method: str | None = "cash"
     note: str | None = Field(None, max_length=500)
     promo_code: str | None = Field(None, max_length=40)
     redeem_points: int | None = Field(None, ge=1)
@@ -102,6 +104,10 @@ class OrderPublicOut(BaseModel):
     id: UUID
     order_number: int
     status: OrderStatus
+    payment_method: str | None = None
+    is_paid: bool = False
+    paid_at: datetime | None = None
+    payment_url: str | None = None
     items: list[dict[str, Any]]
     total_amount: Decimal
     discount_amount: Decimal = Decimal("0")

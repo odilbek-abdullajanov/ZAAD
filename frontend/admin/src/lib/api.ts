@@ -94,6 +94,8 @@ export interface Order {
   service_type: ServiceType
   status: OrderStatus
   payment_method: string | null
+  is_paid?: boolean
+  paid_at?: string | null
   items: OrderItem[]
   total_amount: string
   prep_minutes: number | null
@@ -155,6 +157,7 @@ export interface Restaurant {
   reservation_advance_min_hours?: number | null
   waiter_bot_token?: string | null
   waiter_bot_username?: string | null
+  payment_settings?: Record<string, any> | null
 }
 
 

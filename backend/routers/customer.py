@@ -19,9 +19,11 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.deps import get_db
+from backend.services.payment_service import get_order_payment_link
 from shared.enums import (
     NotificationType,
     OrderStatus,
+    PaymentMethod,
     RestaurantStatus,
     ServiceType,
     TableStatus,
@@ -355,13 +357,21 @@ async def room_context(
 # ===== Orders =====
 
 
-def _order_to_public(order: Order) -> OrderPublicOut:
+def _order_to_public(order: Order, payment_url: str | None = None) -> OrderPublicOut:
     return OrderPublicOut(
         id=order.id,
         order_number=order.order_number,
         status=order.status,
+        payment_method=order.payment_method.value if order.payment_method else None,
+        is_paid=order.is_paid,
+        paid_at=order.paid_at,
+        payment_url=payment_url,
         items=order.items,
         total_amount=order.total_amount,
+        discount_amount=order.discount_amount,
+        promo_code=order.promo_code,
+        loyalty_points_earned=order.loyalty_points_earned,
+        loyalty_points_redeemed=order.loyalty_points_redeemed,
         prep_minutes=order.prep_minutes,
         note=order.note,
         customer_name=order.customer_name,
@@ -461,6 +471,14 @@ async def create_order(
         )
         discount = _calculate_discount(promo_applied, total)
 
+    # To'lov usuli (cash, card, click, payme, uzum)
+    pm_enum: PaymentMethod = PaymentMethod.CASH
+    if body.payment_method:
+        try:
+            pm_enum = PaymentMethod(body.payment_method.lower())
+        except Exception:
+            pm_enum = PaymentMethod.CASH
+
     order = Order(
         restaurant_id=resto.id,
         table_id=table.id if table else body.table_id,
@@ -471,6 +489,8 @@ async def create_order(
         customer_phone=body.customer_phone,
         service_type=ServiceType.WAITER,
         status=OrderStatus.PENDING,
+        payment_method=pm_enum,
+        is_paid=False,
         items=items_payload,
         total_amount=total,
         discount_amount=discount,
@@ -545,7 +565,19 @@ async def create_order(
 
     await db.commit()
     await db.refresh(order)
-    return _order_to_public(order)
+
+    # To'lov havolasi (Payme / Click / Uzum)
+    pay_url = None
+    if pm_enum in (PaymentMethod.PAYME, PaymentMethod.CLICK, PaymentMethod.UZUM):
+        pay_info = get_order_payment_link(
+            payment_method=pm_enum.value,
+            payment_settings=resto.payment_settings,
+            order_id=order.id,
+            amount=order.total_amount - order.discount_amount,
+        )
+        pay_url = pay_info.get("pay_url")
+
+    return _order_to_public(order, payment_url=pay_url)
 
 
 @router.get(
@@ -569,7 +601,22 @@ async def get_order(
 
     if order is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Buyurtma topilmadi")
-    return _order_to_public(order)
+
+    pay_url = None
+    if not order.is_paid and order.payment_method in (
+        PaymentMethod.PAYME,
+        PaymentMethod.CLICK,
+        PaymentMethod.UZUM,
+    ):
+        pay_info = get_order_payment_link(
+            payment_method=order.payment_method.value,
+            payment_settings=resto.payment_settings,
+            order_id=order.id,
+            amount=order.total_amount - order.discount_amount,
+        )
+        pay_url = pay_info.get("pay_url")
+
+    return _order_to_public(order, payment_url=pay_url)
 
 
 # ===== Service requests =====

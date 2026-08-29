@@ -55,6 +55,7 @@ export interface CreateOrderBody {
   items: OrderItemPayload[]
   customer_name: string
   customer_phone: string
+  payment_method?: string
   note?: string
   promo_code?: string
   redeem_points?: number

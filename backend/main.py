@@ -19,6 +19,7 @@ from backend.routers import (
     auth,
     customer,
     landing,
+    payments,
     restaurant_admin,
     super_admin,
     ws,
@@ -60,6 +61,7 @@ app.include_router(super_admin.router)
 app.include_router(restaurant_admin.router)
 app.include_router(customer.router)
 app.include_router(landing.router)
+app.include_router(payments.router)
 app.include_router(ws.router)
 
 # Yuklangan rasmlar uchun static fayllar

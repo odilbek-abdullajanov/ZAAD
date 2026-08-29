@@ -65,6 +65,7 @@ export interface RestaurantInfo {
   default_language: Lang
   working_hours_open: string
   working_hours_close: string
+  payment_settings?: Record<string, any> | null
 }
 
 export interface GalleryImage {
@@ -154,6 +155,10 @@ export interface OrderResponse {
   id: string
   order_number: number
   status: OrderStatus
+  payment_method?: string | null
+  is_paid?: boolean
+  paid_at?: string | null
+  payment_url?: string | null
   items: OrderItemResponse[]
   total_amount: string
   prep_minutes: number | null

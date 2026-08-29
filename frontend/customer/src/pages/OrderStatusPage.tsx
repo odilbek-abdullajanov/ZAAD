@@ -205,6 +205,38 @@ export default function OrderStatusPage() {
           )}
         </div>
 
+        {/* To'lov holati & To'lov tugmasi */}
+        <div className="surface-card rounded-2xl p-4 border" style={{ border: '1px solid var(--border-color)' }}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>To'lov turi:</span>
+              <span className="text-xs uppercase font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800" style={{ color: 'var(--text-secondary)' }}>
+                {order.payment_method || 'Naqd'}
+              </span>
+            </div>
+            {order.is_paid ? (
+              <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <CheckCircle2 className="w-3.5 h-3.5" /> To'langan
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                <Clock className="w-3.5 h-3.5" /> To'lov kutilmoqda
+              </span>
+            )}
+          </div>
+
+          {!order.is_paid && order.payment_url && (
+            <div className="mt-3 pt-3 border-t border-slate-100 dark:border-white/5">
+              <a
+                href={order.payment_url}
+                className="w-full py-3 px-4 rounded-xl font-bold text-sm text-center flex items-center justify-center gap-2 transition shadow-md active:scale-98 bg-gradient-to-r from-[#00CCCC] via-[#008AE6] to-[#7000FF] text-white"
+              >
+                <span>💳 To'lovni amalga oshirish ({formatPrice(order.total_amount)} so'm)</span>
+              </a>
+            </div>
+          )}
+        </div>
+
         {/* Omad Charxi - waiting game (not shown if order is cancelled or completed, and only if enabled) */}
         {!isFinal && theme?.spin_wheel_enabled !== false && (
           <SpinWheel 

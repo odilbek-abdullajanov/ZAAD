@@ -28,6 +28,7 @@ import {
   ExternalLink,
   Monitor,
   Sparkles,
+  CreditCard,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -74,7 +75,16 @@ export function SettingsPage() {
   const qc = useQueryClient()
   
   // Tab state
-  const [activeTab, setActiveTab] = useState<'general' | 'portals' | 'gallery' | 'waiters'>('general')
+  const [activeTab, setActiveTab] = useState<'general' | 'portals' | 'gallery' | 'waiters' | 'payments'>('general')
+
+  // Payments State
+  const [payments, setPayments] = useState({
+    payme: { is_active: false, is_test: true, merchant_id: '', secret_key: '' },
+    click: { is_active: false, is_test: true, service_id: '', merchant_id: '', secret_key: '' },
+    uzum: { is_active: false, is_test: true, terminal_id: '', api_key: '' },
+    cash: { is_active: true },
+    card_terminal: { is_active: true },
+  })
 
   // Portals nav toggles state
   const [showKdsNav, setShowKdsNav] = useState(() => localStorage.getItem('zaad_show_kds_in_nav') !== 'false')
@@ -170,6 +180,38 @@ export function SettingsPage() {
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
+  useEffect(() => {
+    if (r?.payment_settings) {
+      setPayments({
+        payme: {
+          is_active: !!r.payment_settings.payme?.is_active,
+          is_test: r.payment_settings.payme?.is_test !== false,
+          merchant_id: r.payment_settings.payme?.merchant_id || '',
+          secret_key: r.payment_settings.payme?.secret_key || '',
+        },
+        click: {
+          is_active: !!r.payment_settings.click?.is_active,
+          is_test: r.payment_settings.click?.is_test !== false,
+          service_id: r.payment_settings.click?.service_id || '',
+          merchant_id: r.payment_settings.click?.merchant_id || '',
+          secret_key: r.payment_settings.click?.secret_key || '',
+        },
+        uzum: {
+          is_active: !!r.payment_settings.uzum?.is_active,
+          is_test: r.payment_settings.uzum?.is_test !== false,
+          terminal_id: r.payment_settings.uzum?.terminal_id || '',
+          api_key: r.payment_settings.uzum?.api_key || '',
+        },
+        cash: {
+          is_active: r.payment_settings.cash?.is_active !== false,
+        },
+        card_terminal: {
+          is_active: r.payment_settings.card_terminal?.is_active !== false,
+        },
+      })
+    }
+  }, [r])
+
   // ================= General Settings Query/Mutations =================
   async function saveGeneralSettings(e: FormEvent) {
     e.preventDefault()
@@ -194,6 +236,30 @@ export function SettingsPage() {
       setTimeout(() => setSaved(false), 2000)
       
       // Yangilangan ma'lumotlarni olish
+      const res = await api.get<Restaurant>('/admin/restaurant')
+      setR(res.data)
+    } catch (err: any) {
+      console.error(err)
+      const msg = err.response?.data?.detail || 'Xatolik yuz berdi'
+      setErrorMsg(msg)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // ================= Payments Settings Handler =================
+  async function savePaymentSettings(e: FormEvent) {
+    e.preventDefault()
+    if (!r) return
+    setSaving(true)
+    setErrorMsg(null)
+    try {
+      await api.patch('/admin/restaurant', {
+        payment_settings: payments,
+      })
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+      
       const res = await api.get<Restaurant>('/admin/restaurant')
       setR(res.data)
     } catch (err: any) {
@@ -258,7 +324,7 @@ export function SettingsPage() {
       </div>
 
       {/* Segmented Modern Tab Bar (Full-Width Responsive Pill Bar) */}
-      <div className="bg-slate-200/80 dark:bg-zinc-900/80 p-1.5 rounded-2xl border border-slate-300/60 dark:border-zinc-800 grid grid-cols-2 sm:grid-cols-4 gap-1.5 shadow-sm">
+      <div className="bg-slate-200/80 dark:bg-zinc-900/80 p-1.5 rounded-2xl border border-slate-300/60 dark:border-zinc-800 grid grid-cols-2 sm:grid-cols-5 gap-1.5 shadow-sm">
         <button
           type="button"
           onClick={() => setActiveTab('general')}
@@ -313,6 +379,20 @@ export function SettingsPage() {
         >
           <Users className="h-4 w-4" />
           <span>Ofitsiantlar</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('payments')}
+          className={cn(
+            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm font-bold rounded-xl transition-all',
+            activeTab === 'payments'
+              ? 'bg-white dark:bg-zinc-800 text-emerald-600 dark:text-emerald-400 shadow-md font-extrabold'
+              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+          )}
+        >
+          <CreditCard className="h-4 w-4" />
+          <span>To'lovlar</span>
         </button>
       </div>
 
@@ -878,6 +958,402 @@ export function SettingsPage() {
             )}
           </div>
         </div>
+      )}
+
+      {/* ========================================================
+          TAB 5: PAYMENT GATEWAYS (PAYME, CLICK, UZUM PAY)
+          ======================================================== */}
+      {activeTab === 'payments' && (
+        <form onSubmit={savePaymentSettings} className="space-y-6">
+          {errorMsg && (
+            <div className="bg-red-500/10 border border-red-500/20 text-red-500 p-4 rounded-xl text-sm font-medium">
+              {errorMsg}
+            </div>
+          )}
+
+          {/* Payme Merchant Settings */}
+          <Card className="border-border/40 overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-[#00CCCC]/10 to-transparent border-b border-border/30">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#00CCCC] text-white flex items-center justify-center font-black text-lg shadow-sm">
+                    P
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      Payme
+                      {payments.payme.is_active ? (
+                        <Badge className="bg-[#00CCCC] text-white text-[10px]">FAOL</Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-[10px]">O'CHIRILGAN</Badge>
+                      )}
+                    </CardTitle>
+                    <p className="text-xs text-text-muted mt-0.5">
+                      Payme ilovasi va kartalar orqali onlayn to'lov (JSON-RPC 2.0)
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-semibold text-text-secondary cursor-pointer">
+                    {payments.payme.is_active ? 'Yoqilgan' : 'O\'chirilgan'}
+                  </label>
+                  <input
+                    type="checkbox"
+                    checked={payments.payme.is_active}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        payme: { ...prev.payme, is_active: e.target.checked },
+                      }))
+                    }
+                    className="w-5 h-5 rounded accent-[#00CCCC] cursor-pointer"
+                  />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6 space-y-4">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated/30 border border-border/30">
+                <div>
+                  <p className="text-sm font-semibold text-text">Test (Sandbox) rejimi</p>
+                  <p className="text-xs text-text-muted">Test.paycom.uz orqali to'lovlarni tekshirish</p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={payments.payme.is_test}
+                  onChange={(e) =>
+                    setPayments((prev) => ({
+                      ...prev,
+                      payme: { ...prev.payme, is_test: e.target.checked },
+                    }))
+                  }
+                  className="w-4 h-4 rounded accent-[#00CCCC] cursor-pointer"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label>Payme Merchant ID</Label>
+                  <Input
+                    type="text"
+                    placeholder="Masalan: 65123abc456..."
+                    value={payments.payme.merchant_id}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        payme: { ...prev.payme, merchant_id: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Payme Secret Key (Parol / Kalit)</Label>
+                  <Input
+                    type="password"
+                    placeholder="••••••••••••••••"
+                    value={payments.payme.secret_key}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        payme: { ...prev.payme, secret_key: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-border/30 text-xs space-y-1">
+                <p className="font-semibold text-text-secondary">Payme Merchant kabinetingiz uchun Webhook URL (Endpoint):</p>
+                <code className="text-[#00CCCC] font-mono select-all break-all">
+                  https://api.zaad.uz/api/payments/payme
+                </code>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Click Merchant Settings */}
+          <Card className="border-border/40 overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-[#008AE6]/10 to-transparent border-b border-border/30">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#008AE6] text-white flex items-center justify-center font-black text-lg shadow-sm">
+                    C
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      Click
+                      {payments.click.is_active ? (
+                        <Badge className="bg-[#008AE6] text-white text-[10px]">FAOL</Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-[10px]">O'CHIRILGAN</Badge>
+                      )}
+                    </CardTitle>
+                    <p className="text-xs text-text-muted mt-0.5">
+                      Click Evolution va Click UP orqali to'lov (Click Shop API)
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-semibold text-text-secondary cursor-pointer">
+                    {payments.click.is_active ? 'Yoqilgan' : 'O\'chirilgan'}
+                  </label>
+                  <input
+                    type="checkbox"
+                    checked={payments.click.is_active}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        click: { ...prev.click, is_active: e.target.checked },
+                      }))
+                    }
+                    className="w-5 h-5 rounded accent-[#008AE6] cursor-pointer"
+                  />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6 space-y-4">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated/30 border border-border/30">
+                <div>
+                  <p className="text-sm font-semibold text-text">Test (Sandbox) rejimi</p>
+                  <p className="text-xs text-text-muted">Test tranzaksiyalarini o'tkazish</p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={payments.click.is_test}
+                  onChange={(e) =>
+                    setPayments((prev) => ({
+                      ...prev,
+                      click: { ...prev.click, is_test: e.target.checked },
+                    }))
+                  }
+                  className="w-4 h-4 rounded accent-[#008AE6] cursor-pointer"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="space-y-1.5">
+                  <Label>Click Service ID</Label>
+                  <Input
+                    type="text"
+                    placeholder="Masalan: 12345"
+                    value={payments.click.service_id}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        click: { ...prev.click, service_id: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Click Merchant ID</Label>
+                  <Input
+                    type="text"
+                    placeholder="Masalan: 10203"
+                    value={payments.click.merchant_id}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        click: { ...prev.click, merchant_id: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Click Secret Key</Label>
+                  <Input
+                    type="password"
+                    placeholder="••••••••••••••••"
+                    value={payments.click.secret_key}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        click: { ...prev.click, secret_key: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-border/30 text-xs space-y-1.5">
+                <p className="font-semibold text-text-secondary">Click Merchant kabinetingiz uchun Webhook URL manzillari:</p>
+                <div>
+                  <span className="text-text-muted">Prepare URL: </span>
+                  <code className="text-[#008AE6] font-mono select-all break-all">
+                    https://api.zaad.uz/api/payments/click/prepare
+                  </code>
+                </div>
+                <div>
+                  <span className="text-text-muted">Complete URL: </span>
+                  <code className="text-[#008AE6] font-mono select-all break-all">
+                    https://api.zaad.uz/api/payments/click/complete
+                  </code>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Uzum Pay Merchant Settings */}
+          <Card className="border-border/40 overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-[#7000FF]/10 to-transparent border-b border-border/30">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#7000FF] text-white flex items-center justify-center font-black text-lg shadow-sm">
+                    U
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      Uzum Pay
+                      {payments.uzum.is_active ? (
+                        <Badge className="bg-[#7000FF] text-white text-[10px]">FAOL</Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-[10px]">O'CHIRILGAN</Badge>
+                      )}
+                    </CardTitle>
+                    <p className="text-xs text-text-muted mt-0.5">
+                      Uzum Bank va Uzum Nasiya orqali to'lov integratsiyasi
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-semibold text-text-secondary cursor-pointer">
+                    {payments.uzum.is_active ? 'Yoqilgan' : 'O\'chirilgan'}
+                  </label>
+                  <input
+                    type="checkbox"
+                    checked={payments.uzum.is_active}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        uzum: { ...prev.uzum, is_active: e.target.checked },
+                      }))
+                    }
+                    className="w-5 h-5 rounded accent-[#7000FF] cursor-pointer"
+                  />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6 space-y-4">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated/30 border border-border/30">
+                <div>
+                  <p className="text-sm font-semibold text-text">Test (Sandbox) rejimi</p>
+                  <p className="text-xs text-text-muted">Test to'lovlarini tekshirish</p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={payments.uzum.is_test}
+                  onChange={(e) =>
+                    setPayments((prev) => ({
+                      ...prev,
+                      uzum: { ...prev.uzum, is_test: e.target.checked },
+                    }))
+                  }
+                  className="w-4 h-4 rounded accent-[#7000FF] cursor-pointer"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label>Uzum Terminal ID / Service ID</Label>
+                  <Input
+                    type="text"
+                    placeholder="Masalan: uzum_term_123"
+                    value={payments.uzum.terminal_id}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        uzum: { ...prev.uzum, terminal_id: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Uzum API Key / Secret</Label>
+                  <Input
+                    type="password"
+                    placeholder="••••••••••••••••"
+                    value={payments.uzum.api_key}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        uzum: { ...prev.uzum, api_key: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-border/30 text-xs space-y-1">
+                <p className="font-semibold text-text-secondary">Uzum Pay Webhook Callback URL:</p>
+                <code className="text-[#7000FF] font-mono select-all break-all">
+                  https://api.zaad.uz/api/payments/uzum/callback
+                </code>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Offline Payment Methods (Cash & Terminal) */}
+          <Card className="border-border/40">
+            <CardHeader>
+              <CardTitle className="text-base">An'anaviy To'lov Turlari</CardTitle>
+              <p className="text-xs text-text-muted">Mijozlar buyurtma berishda naqd pul yoki terminal tanlash imkoniyati</p>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated/30 border border-border/30">
+                <div className="flex items-center gap-3">
+                  <span className="text-xl">💵</span>
+                  <div>
+                    <p className="text-sm font-semibold text-text">Naqd pul orqali to'lov</p>
+                    <p className="text-xs text-text-muted">Ofitsiant buyurtmani qabul qilib naqd hisob-kitob qiladi</p>
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={payments.cash.is_active}
+                  onChange={(e) =>
+                    setPayments((prev) => ({
+                      ...prev,
+                      cash: { is_active: e.target.checked },
+                    }))
+                  }
+                  className="w-5 h-5 rounded accent-emerald-500 cursor-pointer"
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated/30 border border-border/30">
+                <div className="flex items-center gap-3">
+                  <span className="text-xl">💳</span>
+                  <div>
+                    <p className="text-sm font-semibold text-text">Karta / Terminal orqali to'lov</p>
+                    <p className="text-xs text-text-muted">Ofitsiant stolga terminal olib keladi (Humo / Uzcard)</p>
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={payments.card_terminal.is_active}
+                  onChange={(e) =>
+                    setPayments((prev) => ({
+                      ...prev,
+                      card_terminal: { is_active: e.target.checked },
+                    }))
+                  }
+                  className="w-5 h-5 rounded accent-amber-500 cursor-pointer"
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Submit Button */}
+          <div className="flex items-center gap-3">
+            <Button
+              type="submit"
+              disabled={saving}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-2.5 rounded-xl shadow-md"
+            >
+              {saving ? 'Saqlanmoqda...' : saved ? 'Saqlandi! ✓' : 'To\'lov Sozlamalarini Saqlash'}
+            </Button>
+            {saved && <span className="text-sm text-emerald-500 font-semibold animate-fade-in">✓ Muvaffaqiyatli saqlandi!</span>}
+          </div>
+        </form>
       )}
     </div>
   )

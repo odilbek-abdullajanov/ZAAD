@@ -67,6 +67,7 @@ class PaymentMethod(str, enum.Enum):
     CARD = "card"
     CLICK = "click"
     PAYME = "payme"
+    UZUM = "uzum"
     OTHER = "other"
 
 

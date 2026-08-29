@@ -197,6 +197,7 @@ class RestaurantSelfUpdate(BaseModel):
     reservation_advance_min_hours: int | None = Field(None, ge=0, le=72)
     bot_token: str | None = None
     waiter_bot_token: str | None = None
+    payment_settings: dict | None = None
 
 
 

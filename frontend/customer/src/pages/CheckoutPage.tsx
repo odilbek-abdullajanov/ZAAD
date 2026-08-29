@@ -122,6 +122,8 @@ export default function CheckoutPage({ placeType }: Props) {
     cart.total - (promoApplied?.discount ?? 0) - loyaltyDiscount
   )
 
+  const [paymentMethod, setPaymentMethod] = useState<'payme' | 'click' | 'uzum' | 'cash' | 'card'>('payme')
+
   const mutation = useMutation({
     mutationFn: () => {
       const body = {
@@ -131,6 +133,7 @@ export default function CheckoutPage({ placeType }: Props) {
         })),
         customer_name: name.trim(),
         customer_phone: phone.trim(),
+        payment_method: paymentMethod,
         note: note.trim() || undefined,
         promo_code: promoApplied?.code,
         redeem_points: effectiveRedeem > 0 ? effectiveRedeem : undefined,
@@ -140,8 +143,14 @@ export default function CheckoutPage({ placeType }: Props) {
     },
     onSuccess: (order) => {
       triggerHaptic('success')
-      navigate(`/r/${rid}/orders/${order.id}`, { replace: true })
       setTimeout(() => cart.clear(), 0)
+
+      if (order.payment_url && (paymentMethod === 'payme' || paymentMethod === 'click' || paymentMethod === 'uzum')) {
+        window.location.href = order.payment_url
+        return
+      }
+
+      navigate(`/r/${rid}/orders/${order.id}`, { replace: true })
     },
     onError: (e: any) => {
       triggerHaptic('warning')
@@ -351,6 +360,104 @@ export default function CheckoutPage({ placeType }: Props) {
               )}
             </div>
           )}
+
+          {/* To'lov usuli tanlash */}
+          <div className="surface-card rounded-2xl p-4 space-y-3" style={{ border: '1px solid var(--border-color)' }}>
+            <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+              To'lov usulini tanlang:
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('payme')}
+                className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all ${
+                  paymentMethod === 'payme'
+                    ? 'border-[#00CCCC] bg-[#00CCCC]/10 font-bold shadow-sm'
+                    : 'border-slate-200 dark:border-white/10 opacity-70 hover:opacity-100'
+                }`}
+              >
+                <span className="w-8 h-8 rounded-lg bg-[#00CCCC] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
+                  P
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>Payme</div>
+                  <div className="text-[10px] truncate" style={{ color: 'var(--text-secondary)' }}>Ilova / Karta</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('click')}
+                className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all ${
+                  paymentMethod === 'click'
+                    ? 'border-[#008AE6] bg-[#008AE6]/10 font-bold shadow-sm'
+                    : 'border-slate-200 dark:border-white/10 opacity-70 hover:opacity-100'
+                }`}
+              >
+                <span className="w-8 h-8 rounded-lg bg-[#008AE6] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
+                  C
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>Click</div>
+                  <div className="text-[10px] truncate" style={{ color: 'var(--text-secondary)' }}>Click UP</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('uzum')}
+                className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all ${
+                  paymentMethod === 'uzum'
+                    ? 'border-[#7000FF] bg-[#7000FF]/10 font-bold shadow-sm'
+                    : 'border-slate-200 dark:border-white/10 opacity-70 hover:opacity-100'
+                }`}
+              >
+                <span className="w-8 h-8 rounded-lg bg-[#7000FF] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
+                  U
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>Uzum Pay</div>
+                  <div className="text-[10px] truncate" style={{ color: 'var(--text-secondary)' }}>Uzum Bank</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('cash')}
+                className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all ${
+                  paymentMethod === 'cash'
+                    ? 'border-emerald-500 bg-emerald-500/10 font-bold shadow-sm'
+                    : 'border-slate-200 dark:border-white/10 opacity-70 hover:opacity-100'
+                }`}
+              >
+                <span className="w-8 h-8 rounded-lg bg-emerald-500 text-black flex items-center justify-center font-black text-sm shrink-0 shadow-sm">
+                  💵
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>Naqd pul</div>
+                  <div className="text-[10px] truncate" style={{ color: 'var(--text-secondary)' }}>Ofitsiantga</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('card')}
+                className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all ${
+                  paymentMethod === 'card'
+                    ? 'border-amber-500 bg-amber-500/10 font-bold shadow-sm'
+                    : 'border-slate-200 dark:border-white/10 opacity-70 hover:opacity-100'
+                }`}
+              >
+                <span className="w-8 h-8 rounded-lg bg-amber-500 text-black flex items-center justify-center font-black text-sm shrink-0 shadow-sm">
+                  💳
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>Terminal</div>
+                  <div className="text-[10px] truncate" style={{ color: 'var(--text-secondary)' }}>Karta orqali</div>
+                </div>
+              </button>
+            </div>
+          </div>
 
           <div className="surface-card rounded-2xl shadow-sm border" style={{ overflow: 'hidden', border: '1px solid var(--border-color)' }}>
             {cart.items.map((line) => (

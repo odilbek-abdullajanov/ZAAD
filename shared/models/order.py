@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
-from sqlalchemy import BigInteger, DateTime, Enum, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import BigInteger, Boolean, DateTime, Enum, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -60,6 +60,10 @@ class Order(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         Enum(PaymentMethod, name="payment_method_enum"),
         nullable=True,
     )
+    is_paid: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    payment_transaction_id: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
+    payment_metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
 
     items: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
     total_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
