@@ -377,34 +377,34 @@ function VisualOptionSelector<T extends string>({
             key={opt}
             type="button"
             onClick={() => onChange(opt)}
-            className={`w-full p-3 rounded-2xl border-2 text-left transition-all duration-200 flex items-center justify-between gap-3 group relative ${
+            className={`w-full p-3.5 rounded-[1.5rem] border text-left transition-all duration-200 flex items-center justify-between gap-3 group relative ${
               isSelected
-                ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 shadow-md shadow-emerald-500/10 ring-1 ring-emerald-500/30'
-                : 'border-slate-200/80 dark:border-white/10 bg-white/90 dark:bg-zinc-900/70 hover:border-emerald-500/50 hover:bg-slate-50 dark:hover:bg-zinc-800/80'
+                ? 'border-[#FFB7B2] bg-[#FFE4E1]/40 dark:bg-[#292524] dark:border-[#FFB7B2]/60 shadow-soft-sm'
+                : 'border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 hover:border-[#FFB7B2]/50 hover:bg-stone-50 dark:hover:bg-stone-900'
             }`}
           >
             {/* Left side: Icon + Title + Description */}
             <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border transition-all ${
+              <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-lg shrink-0 border transition-all ${
                 isSelected
-                  ? 'bg-emerald-500 text-black border-emerald-400 shadow-sm'
-                  : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/5 group-hover:scale-105'
+                  ? 'bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2] border-[#FFB7B2]/40 shadow-soft-sm'
+                  : 'bg-stone-100 dark:bg-stone-900 text-[#78716C] dark:text-[#A8A29E] border-stone-200 dark:border-stone-800 group-hover:scale-105'
               }`}>
                 {icon}
               </div>
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className={`text-xs font-black font-manrope ${
-                    isSelected ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-900 dark:text-white'
+                  <span className={`text-xs font-bold ${
+                    isSelected ? 'text-[#292524] dark:text-[#FFB7B2]' : 'text-[#292524] dark:text-[#FDFCF8]'
                   }`}>
                     {title}
                   </span>
                   {tag && (
                     <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold border ${
                       isSelected
-                        ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border-emerald-500/30'
-                        : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 border-slate-200 dark:border-white/5'
+                        ? 'bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2] border-[#FFB7B2]/30'
+                        : 'bg-stone-100 dark:bg-stone-800 text-[#78716C] dark:text-[#A8A29E] border-stone-200 dark:border-stone-800'
                     }`}>
                       {tag}
                     </span>
@@ -412,7 +412,7 @@ function VisualOptionSelector<T extends string>({
                 </div>
 
                 {desc && (
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5 font-medium">
+                  <p className="text-[11px] text-[#78716C] dark:text-[#A8A29E] truncate mt-0.5 font-medium">
                     {desc}
                   </p>
                 )}
@@ -422,11 +422,11 @@ function VisualOptionSelector<T extends string>({
             {/* Right side: Checkmark or Radio circle */}
             <div className="shrink-0 pl-1">
               {isSelected ? (
-                <div className="w-6 h-6 rounded-full bg-emerald-500 text-black flex items-center justify-center shadow-md font-black text-xs">
+                <div className="w-6 h-6 rounded-full bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] flex items-center justify-center shadow-soft-sm font-bold text-xs">
                   ✓
                 </div>
               ) : (
-                <div className="w-6 h-6 rounded-full border-2 border-slate-300 dark:border-zinc-700 group-hover:border-emerald-500/50 transition-colors" />
+                <div className="w-6 h-6 rounded-full border-2 border-stone-300 dark:border-stone-700 group-hover:border-[#FFB7B2]/50 transition-colors" />
               )}
             </div>
           </button>
@@ -454,10 +454,10 @@ function PillSelect<T extends string>({
           key={opt}
           type="button"
           onClick={() => onChange(opt)}
-          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all duration-200 ${
+          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all duration-200 ${
             value === opt
-              ? 'bg-emerald-500 text-black border-emerald-500 shadow-md scale-[1.02]'
-              : 'bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/10 hover:border-emerald-500/50 hover:bg-slate-100 dark:hover:bg-zinc-800'
+              ? 'bg-[#FFE4E1] text-[#292524] border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2]'
+              : 'bg-white dark:bg-stone-900 text-[#78716C] dark:text-stone-400 border-stone-200 dark:border-stone-800 hover:border-[#FFB7B2]/50 hover:bg-stone-100 dark:hover:bg-stone-800'
           }`}
         >
           {LAYOUT_LABELS[opt]?.[lang] ?? opt}
@@ -837,15 +837,15 @@ function LayoutTab({
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-outfit">
       {/* 1-Click Popular Presets Header */}
-      <div className="p-5 rounded-3xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-500/30 shadow-sm space-y-3">
+      <div className="p-6 rounded-[2rem] bg-[#FFE4E1]/30 dark:bg-[#24211E]/90 border border-[#FFB7B2]/40 dark:border-stone-800 shadow-soft-sm space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2 font-manrope">
+            <h3 className="text-base font-bold text-[#292524] dark:text-[#FDFCF8] flex items-center gap-2">
               ⚡ 1-Bosishda Tayyor Dizayn Preseti (Tezkor Sozlash)
             </h3>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+            <p className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5 font-medium">
               Restoraningiz yo‘nalishiga mos eng qulay va sinovdan o‘tgan dizayn kombinatsiyasini tanlang:
             </p>
           </div>
@@ -857,23 +857,23 @@ function LayoutTab({
               key={p.id}
               type="button"
               onClick={() => patch(p.config as any)}
-              className="p-3.5 rounded-2xl bg-white/90 dark:bg-zinc-900/90 border border-slate-200 dark:border-white/10 hover:border-emerald-500 hover:shadow-lg dark:hover:shadow-[0_0_20px_rgba(16,185,129,0.2)] hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between group active:scale-95"
+              className="p-4 rounded-[1.75rem] bg-white/95 dark:bg-stone-900/90 border border-stone-200/90 dark:border-stone-800 hover:border-[#FFB7B2] hover:shadow-soft-md hover:-translate-y-0.5 transition-all text-left flex flex-col justify-between group active:scale-95 shadow-soft-sm"
             >
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-xl">{p.icon}</span>
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/15 text-[#10b981] border border-emerald-500/30">
+                  <span className="px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2] border border-[#FFB7B2]/30">
                     {p.badge}
                   </span>
                 </div>
-                <div className="font-extrabold text-xs text-slate-900 dark:text-white font-manrope group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                <div className="font-bold text-xs text-[#292524] dark:text-[#FDFCF8] group-hover:text-[#292524] dark:group-hover:text-[#FFB7B2] transition-colors">
                   {p.name[lang]}
                 </div>
-                <p className="text-[10px] text-slate-500 dark:text-zinc-400 mt-1 leading-tight">
+                <p className="text-[10px] text-[#78716C] dark:text-[#A8A29E] mt-1 leading-tight font-medium">
                   {p.desc[lang]}
                 </p>
               </div>
-              <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-white/5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+              <div className="mt-2.5 pt-2 border-t border-stone-100 dark:border-stone-800 text-[10px] font-bold text-[#292524] dark:text-[#FFB7B2] flex items-center gap-1">
                 <span>Qo‘llash</span>
                 <span className="group-hover:translate-x-1 transition-transform">→</span>
               </div>
@@ -904,7 +904,7 @@ function LayoutTab({
               onChange={(e) =>
                 patch({ font_family: e.target.value as any })
               }
-              className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-white/10 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none transition-all text-sm bg-white dark:bg-zinc-900 text-slate-900 dark:text-white font-bold"
+              className="w-full px-4 py-3 rounded-2xl border border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 focus:outline-none transition-all text-sm bg-white dark:bg-stone-900 text-[#292524] dark:text-[#FDFCF8] font-bold"
             >
               {Object.entries(FONT_LABELS).map(([key, label]) => (
                 <option key={key} value={key}>
@@ -912,7 +912,7 @@ function LayoutTab({
                 </option>
               ))}
             </select>
-            <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+            <p className="text-[11px] text-[#78716C] dark:text-[#A8A29E] font-medium">
               Tanlangan shrift mijoz menyusidagi barcha sarlavhalar va narxlarga avtomatik qo‘llanadi.
             </p>
           </div>
@@ -1348,17 +1348,18 @@ export function ThemePage() {
   const newTabUrl = `${iframeUrl}?theme=${encodeURIComponent(JSON.stringify(history.theme))}`
 
   return (
-    <div className="pb-24">
+    <div className="pb-24 font-outfit space-y-6">
       {/* ─── Header ─── */}
-      <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2.5 text-gray-900 dark:text-text font-manrope">
-            <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center shadow-lg shadow-accent/20">
-              <Palette className="w-5 h-5 text-white" />
-            </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE4E1] dark:bg-[#FFB7B2]/15 border border-[#FFB7B2]/40 text-[#292524] dark:text-[#FFB7B2] text-[11px] font-semibold tracking-wide mb-1 shadow-soft-sm">
+            <Palette className="w-3.5 h-3.5" />
+            <span>Mijoz Menyu Dizayni</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#292524] dark:text-[#FDFCF8] tracking-tight">
             Restoran ko'rinishi
           </h1>
-          <p className="text-sm text-gray-500 dark:text-text-muted mt-1.5 ml-[52px]">
+          <p className="text-sm text-[#78716C] dark:text-[#A8A29E] font-medium">
             Menyu ko'rinishini sozlang — QR kod skanerlanganda shu dizayn ko'rinadi
           </p>
         </div>
@@ -1368,30 +1369,30 @@ export function ThemePage() {
           <button
             type="button"
             onClick={() => setLang(lang === 'uz' ? 'ru' : 'uz')}
-            className="px-3 py-2 rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-border text-sm font-medium hover:bg-gray-50 dark:hover:bg-surface-elevated hover:border-gray-300 dark:hover:border-border-strong text-gray-700 dark:text-text transition-all"
+            className="px-3.5 py-2 rounded-2xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-bold text-[#292524] dark:text-[#FDFCF8] hover:border-[#FFB7B2] transition-all"
           >
             {lang === 'uz' ? '🇷🇺 RU' : '🇺🇿 UZ'}
           </button>
 
           {/* Undo/Redo */}
-          <div className="flex bg-white dark:bg-surface border border-gray-200 dark:border-border rounded-xl overflow-hidden">
+          <div className="flex bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl overflow-hidden">
             <button
               type="button"
               onClick={history.undo}
               disabled={!history.canUndo}
-              className="p-2 hover:bg-gray-50 dark:hover:bg-surface-elevated disabled:opacity-30 transition-all border-r border-gray-200 dark:border-border"
+              className="p-2.5 hover:bg-stone-200 dark:hover:bg-stone-700 disabled:opacity-30 transition-all border-r border-stone-200 dark:border-stone-700"
               title="Orqaga (Ctrl+Z)"
             >
-              <RotateCcw className="w-4 h-4 text-gray-600 dark:text-text-secondary" />
+              <RotateCcw className="w-4 h-4 text-[#78716C] dark:text-[#A8A29E]" />
             </button>
             <button
               type="button"
               onClick={history.redo}
               disabled={!history.canRedo}
-              className="p-2 hover:bg-gray-50 dark:hover:bg-surface-elevated disabled:opacity-30 transition-all"
+              className="p-2.5 hover:bg-stone-200 dark:hover:bg-stone-700 disabled:opacity-30 transition-all"
               title="Oldinga (Ctrl+Shift+Z)"
             >
-              <RotateCw className="w-4 h-4 text-gray-600 dark:text-text-secondary" />
+              <RotateCw className="w-4 h-4 text-[#78716C] dark:text-[#A8A29E]" />
             </button>
           </div>
 
@@ -1402,7 +1403,7 @@ export function ThemePage() {
               if (confirm("Default sozlamalarga qaytarilsinmi?"))
                 reset.mutate()
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-border text-sm font-medium hover:bg-red-50 dark:hover:bg-red-950/20 hover:border-red-200 dark:hover:border-red-800 hover:text-red-600 dark:hover:text-red-400 transition-all"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-bold hover:bg-rose-50 dark:hover:bg-rose-950/20 hover:border-rose-200 dark:hover:border-rose-800 text-rose-600 dark:text-rose-400 transition-all"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Reset
@@ -1412,7 +1413,7 @@ export function ThemePage() {
           <button
             type="button"
             onClick={() => setShowPreview((p) => !p)}
-            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-surface border border-gray-200 dark:border-border text-sm font-medium hover:bg-gray-50 dark:hover:bg-surface-elevated text-gray-700 dark:text-text transition-all"
+            className="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#FFE4E1] dark:bg-stone-800 border border-[#FFB7B2]/40 text-xs font-bold text-[#292524] dark:text-[#FFB7B2] transition-all"
           >
             <Eye className="w-3.5 h-3.5" />
             {showPreview ? 'Sozlamalar' : 'Preview'}
@@ -1427,7 +1428,7 @@ export function ThemePage() {
           className={`min-w-0 w-full ${showPreview ? 'hidden lg:block' : ''}`}
         >
           {/* Tab bar */}
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/90 dark:border-white/10 p-1.5 mb-5 flex gap-1 shadow-sm">
+          <div className="bg-stone-100 dark:bg-stone-900 rounded-2xl border border-stone-200/80 dark:border-stone-800 p-1.5 mb-5 flex gap-1.5 shadow-soft-sm">
             {TABS.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -1436,10 +1437,10 @@ export function ThemePage() {
                   setActiveTab(id)
                   if (id === 'layout' || id === 'templates') scrollPreview('top')
                 }}
-                className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 ${
+                className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all duration-200 font-outfit ${
                   activeTab === id
-                    ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/20 font-black'
-                    : 'text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
+                    : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -1462,7 +1463,7 @@ export function ThemePage() {
               />
             )}
             {activeTab === 'templates' && !templates && (
-              <div className="flex items-center justify-center h-40 text-slate-400 dark:text-zinc-500">
+              <div className="flex items-center justify-center h-40 text-stone-400 dark:text-stone-500">
                 <RefreshCw className="w-5 h-5 animate-spin mr-2" />
                 Templatelar yuklanmoqda...
               </div>
@@ -1494,16 +1495,16 @@ export function ThemePage() {
           }`}
           style={{ position: 'sticky', top: '5.5rem' }}
         >
-          <div className="bg-white dark:bg-zinc-900 rounded-3xl border-2 border-slate-200 dark:border-white/10 overflow-hidden shadow-2xl dark:shadow-[0_0_40px_rgba(0,0,0,0.6)] flex flex-col h-[calc(100vh-105px)] max-h-[760px] min-h-[500px]">
+          <div className="bg-white/95 dark:bg-[#24211E]/95 rounded-[2.5rem] border border-stone-200/90 dark:border-stone-800 overflow-hidden shadow-soft-xl flex flex-col h-[calc(100vh-105px)] max-h-[760px] min-h-[500px]">
             {/* Phone Top Header */}
-            <div className="px-4 py-2.5 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-zinc-950 flex items-center justify-between shrink-0">
+            <div className="px-4 py-3 border-b border-stone-200/80 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <div className="flex gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-rose-400" />
-                  <span className="w-3 h-3 rounded-full bg-amber-400" />
-                  <span className="w-3 h-3 rounded-full bg-emerald-400" />
+                  <span className="w-3 h-3 rounded-full bg-rose-300" />
+                  <span className="w-3 h-3 rounded-full bg-amber-300" />
+                  <span className="w-3 h-3 rounded-full bg-[#E8EFE8]" />
                 </div>
-                <span className="text-xs font-extrabold text-slate-800 dark:text-zinc-200 ml-1 font-manrope">
+                <span className="text-xs font-bold text-[#292524] dark:text-[#FDFCF8] ml-1 font-outfit">
                   📱 Jonli ko'rinish
                 </span>
               </div>
@@ -1512,7 +1513,7 @@ export function ThemePage() {
                   href={newTabUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs text-[#10b981] hover:text-emerald-400 font-bold hover:underline transition-colors inline-flex items-center gap-1"
+                  className="text-xs text-[#292524] dark:text-[#FFB7B2] font-bold hover:underline transition-colors inline-flex items-center gap-1 font-outfit"
                 >
                   <span>Yangi oyna</span>
                   <span>↗</span>
@@ -1521,27 +1522,27 @@ export function ThemePage() {
             </div>
 
             {/* Quick Section Focus Bar inside Preview */}
-            <div className="px-3 py-1.5 bg-slate-100 dark:bg-zinc-950/90 border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-1 text-[11px] font-bold shrink-0">
-              <span className="text-slate-400 dark:text-zinc-500 text-[10px]">Fokus:</span>
+            <div className="px-3 py-1.5 bg-stone-100 dark:bg-stone-900/90 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between gap-1 text-[11px] font-bold shrink-0">
+              <span className="text-[#78716C] dark:text-[#A8A29E] text-[10px]">Fokus:</span>
               <div className="flex gap-1">
                 <button
                   type="button"
                   onClick={() => scrollPreview('top')}
-                  className="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-800 hover:bg-emerald-500 hover:text-black text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/10 transition-all text-[10px]"
+                  className="px-2 py-0.5 rounded-lg bg-white dark:bg-stone-800 hover:bg-[#FFE4E1] hover:text-[#292524] text-[#78716C] dark:text-stone-300 border border-stone-200 dark:border-stone-700 transition-all text-[10px]"
                 >
                   🔝 Tepaga
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollPreview('cards')}
-                  className="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-800 hover:bg-emerald-500 hover:text-black text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/10 transition-all text-[10px]"
+                  className="px-2 py-0.5 rounded-lg bg-white dark:bg-stone-800 hover:bg-[#FFE4E1] hover:text-[#292524] text-[#78716C] dark:text-stone-300 border border-stone-200 dark:border-stone-700 transition-all text-[10px]"
                 >
                   🍱 Taomlar
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollPreview('bottom')}
-                  className="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-800 hover:bg-emerald-500 hover:text-black text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-white/10 transition-all text-[10px]"
+                  className="px-2 py-0.5 rounded-lg bg-white dark:bg-stone-800 hover:bg-[#FFE4E1] hover:text-[#292524] text-[#78716C] dark:text-stone-300 border border-stone-200 dark:border-stone-700 transition-all text-[10px]"
                 >
                   🛒 Savat
                 </button>

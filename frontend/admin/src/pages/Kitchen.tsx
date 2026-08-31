@@ -1,82 +1,64 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  Clock,
   ChefHat,
-  ArrowRight,
-  CheckCircle2,
-  Flame,
-  AlertTriangle,
-  Sparkles,
-  RefreshCw,
-  Maximize2,
-  Minimize2,
+  Clock,
   Volume2,
   VolumeX,
-  Store,
-  Layers
+  Maximize2,
+  Minimize2,
+  CheckCircle2,
+  ArrowRight,
+  Flame,
+  Utensils,
+  Sparkles,
+  RefreshCw
 } from 'lucide-react'
 import { api } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-interface OrderItem {
-  menu_item_id: string
-  name_uz: string
-  name_ru: string
-  price: string
+export interface KdsOrderItem {
+  name_uz?: string
+  name_ru?: string
   qty: number
 }
 
-interface KdsOrder {
+export interface KdsOrder {
   id: string
   order_number: number
+  table_number?: number | null
+  room_name?: string | null
   status: 'confirmed' | 'cooking' | 'ready'
-  items: OrderItem[]
-  total_amount: string
-  prep_minutes: number | null
-  note: string | null
-  customer_name: string | null
-  table_id: string | null
-  room_id: string | null
-  table_number: number | null
-  room_name: string | null
+  prep_minutes?: number | null
+  note?: string | null
   created_at: string
-  confirmed_at: string | null
-  ready_at: string | null
+  items: KdsOrderItem[]
 }
 
 const COLUMNS: {
   status: KdsOrder['status']
   title: string
   icon: string
-  headerBg: string
   badgeBg: string
-  borderAccent: string
 }[] = [
   {
     status: 'confirmed',
     title: 'Yangi Buyurtmalar',
     icon: '⚡',
-    headerBg: 'bg-blue-50/80 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300',
-    badgeBg: 'bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300 border-blue-200 dark:border-blue-800',
-    borderAccent: 'border-blue-200 dark:border-blue-900/60',
+    badgeBg: 'bg-[#FFE4E1] text-[#292524] border-[#FFB7B2]/40 dark:bg-stone-800 dark:text-[#FFB7B2]',
   },
   {
     status: 'cooking',
     title: 'Tayyorlanmoqda',
     icon: '🍳',
-    headerBg: 'bg-amber-50/80 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300',
-    badgeBg: 'bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-    borderAccent: 'border-amber-200 dark:border-amber-900/60',
+    badgeBg: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300',
   },
   {
     status: 'ready',
     title: 'Tayyor (Olib ketish)',
     icon: '🛎️',
-    headerBg: 'bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300',
-    badgeBg: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-    borderAccent: 'border-emerald-200 dark:border-emerald-900/60',
+    badgeBg: 'bg-[#E8EFE8] text-[#292524] border-stone-200 dark:bg-stone-800 dark:text-[#FDFCF8]',
   },
 ]
 
@@ -115,31 +97,31 @@ function OrderCard({
   return (
     <div
       className={cn(
-        'p-5 rounded-3xl bg-white dark:bg-zinc-900 border transition-all duration-300 space-y-4 shadow-sm hover:shadow-md',
+        'p-5 rounded-[2rem] bg-white/95 dark:bg-[#24211E]/95 border transition-all duration-300 space-y-4 shadow-soft-sm hover:shadow-soft-md',
         overdue || isUrgent
-          ? 'border-rose-300 dark:border-rose-700/60 bg-rose-50/30 dark:bg-rose-950/20 ring-2 ring-rose-400/20'
-          : 'border-slate-200/90 dark:border-zinc-800'
+          ? 'border-rose-300 dark:border-rose-700/60 bg-rose-50/30 dark:bg-rose-950/20'
+          : 'border-stone-200/90 dark:border-stone-800'
       )}
     >
       {/* Card Header: Order # + Table + Timer */}
-      <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 dark:border-zinc-800">
+      <div className="flex items-start justify-between gap-3 pb-3 border-b border-stone-100 dark:border-stone-800">
         <div>
-          <div className="text-2xl font-black font-manrope text-slate-900 dark:text-white leading-tight">
+          <div className="text-2xl font-bold text-[#292524] dark:text-[#FDFCF8] leading-tight">
             #{order.order_number}
           </div>
-          <div className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide mt-0.5">
+          <div className="text-xs font-bold text-[#292524] dark:text-[#FFB7B2] uppercase tracking-wide mt-0.5">
             {place}
           </div>
         </div>
 
         <div
           className={cn(
-            'text-xs px-3 py-1.5 rounded-full font-bold flex items-center gap-1.5 border',
+            'text-xs px-3 py-1 rounded-full font-semibold flex items-center gap-1.5 border',
             isUrgent || overdue
-              ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 border-rose-200 dark:border-rose-800 animate-pulse font-black'
+              ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 border-rose-200 animate-pulse font-bold'
               : elapsed > 10
-              ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300 border-amber-200 dark:border-amber-800'
-              : 'bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300 border-slate-200 dark:border-zinc-700'
+              ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border-amber-200'
+              : 'bg-stone-100 text-[#78716C] dark:bg-stone-800 dark:text-stone-300 border-stone-200 dark:border-stone-700'
           )}
         >
           <Clock className="w-3.5 h-3.5" />
@@ -153,12 +135,12 @@ function OrderCard({
         {order.items.map((it, i) => (
           <li
             key={i}
-            className="flex justify-between items-center gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-700/40"
+            className="flex justify-between items-center gap-3 p-2.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-100 dark:border-stone-800"
           >
-            <span className="truncate font-bold text-slate-800 dark:text-zinc-100 text-sm">
+            <span className="truncate font-bold text-[#292524] dark:text-stone-100 text-sm">
               {it.name_uz || it.name_ru}
             </span>
-            <span className="font-black px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs shrink-0 border border-emerald-500/20">
+            <span className="font-bold px-2.5 py-1 rounded-xl bg-[#FFE4E1] text-[#292524] text-xs shrink-0">
               x{it.qty}
             </span>
           </li>
@@ -178,13 +160,13 @@ function OrderCard({
         onClick={onAdvance}
         disabled={loading}
         className={cn(
-          'w-full py-4 rounded-2xl text-xs font-black uppercase tracking-wider shadow-sm transition-all duration-200 active:scale-98',
+          'w-full py-4 rounded-2xl text-xs font-bold uppercase tracking-wider shadow-soft transition-all duration-200 active:scale-98',
           order.status === 'confirmed' &&
-            'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/20',
+            'bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524]',
           order.status === 'cooking' &&
-            'bg-amber-500 hover:bg-amber-600 text-black shadow-amber-500/20',
+            'bg-amber-500 hover:bg-amber-600 text-black',
           order.status === 'ready' &&
-            'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-500/20'
+            'bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524]'
         )}
       >
         {order.status === 'confirmed' && (
@@ -266,31 +248,31 @@ export function KitchenPage() {
   const totalActive = (grouped.confirmed?.length || 0) + (grouped.cooking?.length || 0)
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto font-inter">
+    <div className="space-y-6 max-w-7xl mx-auto font-outfit pb-24">
       <audio
         ref={audioRef}
         src="data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA="
         preload="auto"
       />
 
-      {/* Top Header Card */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 shadow-sm">
+      {/* Top Header Card Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-black flex items-center justify-center shadow-lg shadow-emerald-500/20 font-bold shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#FFE4E1] text-[#292524] flex items-center justify-center shadow-soft-sm font-bold shrink-0">
             <ChefHat className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black font-manrope text-slate-900 dark:text-white">
+              <h1 className="text-xl sm:text-2xl font-bold text-[#292524] dark:text-[#FDFCF8]">
                 Oshxona Ekrani (KDS)
               </h1>
               {totalActive > 0 && (
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-black border border-emerald-300 dark:border-emerald-800 animate-pulse">
+                <span className="px-3 py-0.5 rounded-full bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2] text-xs font-bold border border-[#FFB7B2]/40 animate-pulse">
                   {totalActive} ta faol
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-0.5">
+            <p className="text-xs text-[#78716C] dark:text-[#A8A29E] font-medium mt-0.5">
               ZAAD Real-vaqtli Oshpaz Boshqaruv Tizimi
             </p>
           </div>
@@ -301,10 +283,10 @@ export function KitchenPage() {
             variant="outline"
             size="sm"
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className="rounded-xl border-slate-200 dark:border-zinc-800 text-xs font-bold gap-1.5"
+            className="rounded-2xl border-stone-200 dark:border-stone-800 text-xs font-semibold gap-1.5"
             title={soundEnabled ? "Ovozni o'chirish" : "Ovozni yoqish"}
           >
-            {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-600" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
+            {soundEnabled ? <Volume2 className="w-4 h-4 text-[#292524] dark:text-[#FFB7B2]" /> : <VolumeX className="w-4 h-4 text-stone-400" />}
             <span className="hidden sm:inline">{soundEnabled ? "Ovoz: Yoqiq" : "Ovoz: O'chiq"}</span>
           </Button>
 
@@ -312,7 +294,7 @@ export function KitchenPage() {
             variant="outline"
             size="sm"
             onClick={toggleFullscreen}
-            className="rounded-xl border-slate-200 dark:border-zinc-800 text-xs font-bold gap-1.5"
+            className="rounded-2xl border-stone-200 dark:border-stone-800 text-xs font-semibold gap-1.5"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             <span className="hidden sm:inline">{isFullscreen ? "Kichraytirish" : "To'liq Ekran"}</span>
@@ -323,7 +305,7 @@ export function KitchenPage() {
             size="sm"
             onClick={() => refetch()}
             disabled={isRefetching}
-            className="rounded-xl bg-slate-900 text-white dark:bg-white dark:text-black hover:bg-slate-800 text-xs font-bold gap-1.5"
+            className="rounded-2xl bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] hover:bg-[#3d3835] text-xs font-bold gap-1.5 shadow-soft"
           >
             <RefreshCw className={cn('w-3.5 h-3.5', isRefetching && 'animate-spin')} />
             <span>Yangilash</span>
@@ -338,20 +320,17 @@ export function KitchenPage() {
           return (
             <div
               key={col.status}
-              className={cn(
-                'rounded-3xl p-4 sm:p-5 space-y-4 min-h-[520px] border transition-all duration-200 bg-slate-100/70 dark:bg-zinc-950/70 shadow-sm',
-                col.borderAccent
-              )}
+              className="rounded-[2.5rem] p-5 sm:p-6 space-y-4 min-h-[520px] border border-stone-200/90 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-900/70 shadow-soft-sm"
             >
               {/* Column Header */}
-              <div className="flex items-center justify-between px-2 pb-3 border-b border-slate-200 dark:border-zinc-800">
+              <div className="flex items-center justify-between px-2 pb-3 border-b border-stone-200 dark:border-stone-800">
                 <div className="flex items-center gap-2">
                   <span className="text-base">{col.icon}</span>
-                  <h2 className="font-extrabold text-sm text-slate-900 dark:text-white uppercase tracking-wider">
+                  <h2 className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8] uppercase tracking-wider">
                     {col.title}
                   </h2>
                 </div>
-                <span className={cn('px-3 py-1 rounded-full text-xs font-black border', col.badgeBg)}>
+                <span className={cn('px-3 py-1 rounded-full text-xs font-bold border', col.badgeBg)}>
                   {list.length}
                 </span>
               </div>
@@ -359,7 +338,7 @@ export function KitchenPage() {
               {/* Cards List */}
               <div className="space-y-4">
                 {list.length === 0 ? (
-                  <div className="text-center py-20 text-xs text-slate-400 dark:text-zinc-500 font-semibold bg-white/50 dark:bg-zinc-900/50 rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800">
+                  <div className="text-center py-20 text-xs text-[#78716C] dark:text-stone-400 font-semibold bg-white/50 dark:bg-[#24211E]/50 rounded-2xl border border-dashed border-stone-200 dark:border-stone-800">
                     Hozircha buyurtma yo'q
                   </div>
                 ) : (

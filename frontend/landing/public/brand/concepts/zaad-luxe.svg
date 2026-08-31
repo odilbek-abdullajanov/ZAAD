@@ -1,0 +1,14 @@
+<svg width="720" height="220" viewBox="0 0 720 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">ZAAD — LUXE concept</title>
+  <desc id="desc">A refined black and gold ZAAD wordmark with a monogram.</desc>
+  <rect width="720" height="220" rx="28" fill="#121110"/>
+  <g stroke="#D9AF62" stroke-width="3" stroke-linecap="round">
+    <path d="M71 56H149L76 164H154"/>
+    <path d="M64 48H156" opacity=".45"/>
+    <path d="M64 172H156" opacity=".45"/>
+    <path d="M110 34V48M110 172V186" opacity=".8"/>
+  </g>
+  <path d="M179 56V164" stroke="#D9AF62" stroke-width="1" opacity=".6"/>
+  <text x="211" y="125" fill="#F7F1E6" font-family="Georgia, Times New Roman, serif" font-size="82" letter-spacing="9">ZAAD</text>
+  <text x="216" y="157" fill="#D9AF62" font-family="Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="6">THE DIGITAL TABLE</text>
+</svg>

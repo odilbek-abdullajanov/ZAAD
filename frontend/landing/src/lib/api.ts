@@ -7,7 +7,9 @@ import type {
   Tariff,
 } from './types'
 
-export const api = axios.create({ baseURL: '/api' })
+export const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || '/api',
+})
 
 export interface RegisterRestaurantPayload {
   restaurant_name: string

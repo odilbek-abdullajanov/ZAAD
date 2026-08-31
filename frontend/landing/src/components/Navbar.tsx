@@ -1,64 +1,69 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, ArrowRight } from 'lucide-react'
+import { Menu, X, ArrowUpRight } from 'lucide-react'
 import { useLang } from '../lib/i18n'
 import type { Lang } from '../lib/types'
+import { getAdminUrl } from '../lib/urls'
 
 interface Props {
   lang: Lang
   setLang: (l: Lang) => void
+  onOpenRegister?: () => void
 }
 
-export default function Navbar({ lang, setLang }: Props) {
+export default function Navbar({ lang, setLang, onOpenRegister }: Props) {
   const { t } = useLang()
-  const [open, setOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
-  const links = [
-    { href: '#features', label: t('nav_features') },
+  const navLinks = [
+    { href: '#features', label: t('nav_features') || 'Imkoniyatlar' },
     { href: '#analytics', label: 'Hisobotlar' },
-    { href: '#how', label: t('nav_how') },
-    { href: '#restaurants', label: t('nav_restaurants') },
-    { href: '#pricing', label: t('nav_pricing') },
+    { href: '#how', label: t('nav_how') || 'Qanday ishlaydi' },
+    { href: '#testimonials', label: 'Sharhlar' },
+    { href: '#pricing', label: t('nav_pricing') || 'Tariflar' },
     { href: '#faq', label: 'FAQ' },
   ]
 
+  const adminUrl = getAdminUrl()
+
   return (
-    <header className="fixed top-0 left-0 w-full z-50 pt-4 px-4 sm:px-6 pointer-events-none">
-      <nav className="max-w-5xl mx-auto flex items-center justify-between bg-white/85 dark:bg-black/80 backdrop-blur-xl border border-slate-200/90 dark:border-white/10 rounded-full px-5 sm:px-7 py-3 shadow-xl dark:shadow-2xl pointer-events-auto transition-colors duration-300">
+    <header className="fixed top-4 left-0 right-0 z-40 flex justify-center pointer-events-none px-4">
+      <nav className="w-full max-w-4xl bg-white/70 backdrop-blur-[20px] border border-stone-200/80 rounded-full px-4 sm:px-6 py-2.5 shadow-soft flex items-center justify-between pointer-events-auto transition-all">
         
-        {/* Brand Logo */}
-        <a href="#" className="flex items-center gap-2.5 shrink-0 group whitespace-nowrap">
-          <div className="w-5 h-5 bg-[#10b981] rounded-sm rotate-45 group-hover:rotate-90 transition-transform duration-300 shadow-[0_0_15px_rgba(16,185,129,0.6)] shrink-0" />
-          <span className="font-manrope font-extrabold text-lg tracking-wider text-slate-900 dark:text-white uppercase group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors">
+        {/* Brand Logo with Coral Circular Badge */}
+        <a href="#" className="flex items-center gap-2.5 group">
+          <div className="w-7 h-7 rounded-full bg-[#FFB7B2] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+            <span className="w-2 h-2 rounded-full bg-white block" />
+          </div>
+          <span className="font-outfit font-bold text-lg tracking-tight text-[#292524]">
             ZAAD
           </span>
         </a>
 
-        {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-6 lg:gap-8">
-          {links.map((link) => (
+        {/* Desktop Links (14px Outfit Medium) */}
+        <div className="hidden md:flex items-center gap-6">
+          {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-xs sm:text-sm font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-950 dark:hover:text-white transition-colors whitespace-nowrap"
+              className="text-[14px] font-outfit font-medium text-[#78716C] hover:text-[#292524] transition-colors"
             >
               {link.label}
             </a>
           ))}
         </div>
 
-        {/* Right Actions: Lang + Kirish */}
-        <div className="flex items-center gap-3 shrink-0">
-          
-          {/* Language Switcher */}
-          <div className="flex items-center bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-full p-0.5 shrink-0">
+        {/* Right Action: Language Switcher + Dark Stone Pill CTA */}
+        <div className="flex items-center gap-2.5">
+          {/* Subtle Language Pill */}
+          <div className="flex items-center bg-stone-100/90 rounded-full p-0.5 border border-stone-200/60">
             <button
               type="button"
               onClick={() => setLang('uz')}
-              className={`text-[11px] font-bold px-2.5 py-1 rounded-full transition-all ${
+              className={`text-xs font-medium px-2.5 py-1 rounded-full transition-all ${
                 lang === 'uz'
-                  ? 'bg-[#10b981] text-black font-extrabold shadow-sm'
-                  : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white text-[#292524] shadow-soft-sm font-semibold'
+                  : 'text-[#78716C] hover:text-[#292524]'
               }`}
             >
               UZ
@@ -66,61 +71,73 @@ export default function Navbar({ lang, setLang }: Props) {
             <button
               type="button"
               onClick={() => setLang('ru')}
-              className={`text-[11px] font-bold px-2.5 py-1 rounded-full transition-all ${
+              className={`text-xs font-medium px-2.5 py-1 rounded-full transition-all ${
                 lang === 'ru'
-                  ? 'bg-[#10b981] text-black font-extrabold shadow-sm'
-                  : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white text-[#292524] shadow-soft-sm font-semibold'
+                  : 'text-[#78716C] hover:text-[#292524]'
               }`}
             >
               RU
             </button>
           </div>
 
-          {/* Admin Login Button */}
+          {/* Dark Stone Pill CTA Button */}
           <a
-            href="/admin"
-            className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-900 dark:text-white text-xs font-bold transition-all border border-slate-200 dark:border-white/10 whitespace-nowrap shadow-sm"
+            href={adminUrl}
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#292524] hover:bg-[#3d3835] text-white text-[13px] font-outfit font-medium transition-all shadow-soft-sm hover:shadow-soft active:scale-95"
           >
             <span>Kirish</span>
-            <ArrowRight className="w-3 h-3 text-emerald-500" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-stone-300" />
           </a>
 
-          {/* Mobile Menu Toggle */}
+          {/* Mobile Menu Button */}
           <button
             type="button"
-            onClick={() => setOpen(!open)}
-            className="md:hidden p-1.5 rounded-full text-slate-700 dark:text-zinc-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition shrink-0"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden p-2 rounded-full text-[#292524] hover:bg-stone-100 transition"
             aria-label="Toggle menu"
           >
-            {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </nav>
 
       {/* Mobile Drawer */}
       <AnimatePresence>
-        {open && (
+        {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="md:hidden max-w-5xl mx-auto mt-2 bg-white/95 dark:bg-black/90 backdrop-blur-2xl border border-slate-200 dark:border-white/10 rounded-2xl p-4 shadow-2xl pointer-events-auto space-y-2 text-slate-900 dark:text-white"
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+            className="absolute top-16 left-4 right-4 bg-white/95 backdrop-blur-[24px] border border-stone-200 rounded-3xl p-5 shadow-soft-lg pointer-events-auto space-y-3 md:hidden z-50"
           >
-            {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="block px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-zinc-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition"
-              >
-                {link.label}
-              </a>
-            ))}
+            <div className="flex flex-col space-y-2">
+              {navLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3 py-2 text-[15px] font-outfit font-medium text-[#292524] hover:bg-stone-50 rounded-2xl transition"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
 
-            <div className="pt-3 border-t border-slate-200 dark:border-white/10 flex items-center justify-between">
+            <div className="pt-3 border-t border-stone-100 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  onOpenRegister?.()
+                }}
+                className="w-full py-3 rounded-full bg-[#FFB7B2] text-[#292524] text-sm font-semibold text-center shadow-soft"
+              >
+                Bepul sinab ko‘rish
+              </button>
               <a
-                href="/admin"
-                className="text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:text-emerald-500"
+                href={adminUrl}
+                className="w-full py-2.5 rounded-full bg-[#292524] text-white text-sm font-medium text-center"
               >
                 Admin Panelga Kirish
               </a>

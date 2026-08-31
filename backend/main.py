@@ -35,6 +35,12 @@ async def lifespan(app: FastAPI):
     await ws.start_ws_subscriber()
     start_scheduler()
     try:
+        from backend.seed import seed
+        await seed()
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).warning(f"Auto-seed note: {e}")
+    try:
         yield
     finally:
         await stop_scheduler()
@@ -50,7 +56,27 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if settings.environment == "development" else [],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://localhost:5175",
+        "http://localhost:5176",
+        "http://localhost:3000",
+        "http://localhost:8000",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174",
+        "http://127.0.0.1:5175",
+        "http://127.0.0.1:5176",
+        "https://zaad.uz",
+        "http://zaad.uz",
+        "https://admin.zaad.uz",
+        "http://admin.zaad.uz",
+        "https://super.zaad.uz",
+        "http://super.zaad.uz",
+        "https://api.zaad.uz",
+        "http://api.zaad.uz",
+    ],
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|.*\.zaad\.uz|.*\.sslip\.io|.*\.nip\.io)(:\d+)?$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

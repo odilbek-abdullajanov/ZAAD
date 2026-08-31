@@ -14,7 +14,7 @@ import {
   DialogTitle,
   DialogClose,
 } from '@/components/ui/dialog'
-import { Pencil, Trash2, Plus } from 'lucide-react'
+import { Pencil, Trash2, Plus, UtensilsCrossed, Sparkles } from 'lucide-react'
 import { formatMoney } from '@/lib/utils'
 import { ImageUpload } from '@/components/ImageUpload'
 
@@ -137,48 +137,86 @@ export function MenuPage() {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl sm:text-3xl font-bold">{t('menu.title')}</h1>
+    <div className="space-y-6 max-w-6xl mx-auto font-outfit pb-24">
+      {/* Title Header Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE4E1] dark:bg-[#FFB7B2]/15 border border-[#FFB7B2]/40 text-[#292524] dark:text-[#FFB7B2] text-[11px] font-semibold tracking-wide mb-1 shadow-soft-sm">
+            <UtensilsCrossed className="w-3.5 h-3.5" />
+            <span>Taomlar Katalogi</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#292524] dark:text-[#FDFCF8] tracking-tight">
+            {t('menu.title')}
+          </h1>
+          <p className="text-sm text-[#78716C] dark:text-[#A8A29E] font-medium">
+            Kategoriyalar, taomlar, narxlar va rasm galereyasini boshqarish
+          </p>
+        </div>
+
+        <div className="flex gap-2 self-start sm:self-center">
+          <Button
+            size="sm"
+            onClick={() => setCatForm({ ...emptyCategory })}
+            variant="outline"
+            className="rounded-2xl border-stone-200 dark:border-stone-700 text-xs font-bold"
+          >
+            <Plus className="h-4 w-4 mr-1" />
+            + Kategoriya
+          </Button>
+          <Button
+            size="sm"
+            disabled={!activeCat}
+            onClick={() => setItemForm({ ...emptyItem, category_id: activeCat || '' })}
+            className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-2xl shadow-soft"
+          >
+            <Plus className="h-4 w-4 mr-1" />
+            {t('menu.add_item')}
+          </Button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-        <Card className="lg:col-span-1">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-lg">{t('menu.categories')}</CardTitle>
-            <Button size="sm" variant="ghost" onClick={() => setCatForm({ ...emptyCategory })}>
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
+        {/* Categories list */}
+        <Card className="lg:col-span-1 rounded-[2rem] border border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm overflow-hidden">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 p-5 border-b border-stone-100 dark:border-stone-800">
+            <CardTitle className="text-base font-bold text-[#292524] dark:text-[#FDFCF8]">{t('menu.categories')}</CardTitle>
+            <Button size="sm" variant="ghost" onClick={() => setCatForm({ ...emptyCategory })} className="rounded-xl h-8 w-8 p-0">
               <Plus className="h-4 w-4" />
             </Button>
           </CardHeader>
-          <CardContent className="space-y-1">
+          <CardContent className="space-y-1.5 p-3">
             {categories.map((c) => (
               <div
                 key={c.id}
-                className={`group flex items-center justify-between rounded-md px-3 py-2 text-sm cursor-pointer ${
-                  activeCat === c.id ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'
+                className={`group flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs font-bold transition-all cursor-pointer ${
+                  activeCat === c.id
+                    ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm dark:bg-[#292524] dark:text-[#FFB7B2]'
+                    : 'text-[#78716C] dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-900'
                 }`}
                 onClick={() => setActiveCat(c.id)}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 truncate">
                   <span>{lang === 'ru' ? c.name_ru : c.name_uz}</span>
-                  {!c.is_active && <Badge variant="outline">off</Badge>}
+                  {!c.is_active && <Badge variant="outline" className="text-[9px] px-1.5 py-0">off</Badge>}
                 </div>
-                <div className="opacity-0 group-hover:opacity-100 flex gap-1">
+                <div className="opacity-0 group-hover:opacity-100 flex gap-1 items-center shrink-0">
                   <button
+                    className="p-1 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg"
                     onClick={(e) => {
                       e.stopPropagation()
                       setCatForm({ ...c })
                     }}
                   >
-                    <Pencil className="h-3 w-3" />
+                    <Pencil className="h-3.5 w-3.5" />
                   </button>
                   <button
+                    className="p-1 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-500 rounded-lg"
                     onClick={(e) => {
                       e.stopPropagation()
                       void deleteCategory(c)
                     }}
                   >
-                    <Trash2 className="h-3 w-3" />
+                    <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
@@ -186,39 +224,48 @@ export function MenuPage() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-3">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-lg">{t('menu.items')}</CardTitle>
-            <Button
-              size="sm"
-              disabled={!activeCat}
-              onClick={() => setItemForm({ ...emptyItem, category_id: activeCat || '' })}
-            >
-              <Plus className="h-4 w-4 mr-1" />
-              {t('menu.add_item')}
-            </Button>
+        {/* Menu Items */}
+        <Card className="lg:col-span-3 rounded-[2rem] border border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm overflow-hidden">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 p-6 border-b border-stone-100 dark:border-stone-800">
+            <CardTitle className="text-base font-bold text-[#292524] dark:text-[#FDFCF8]">{t('menu.items')}</CardTitle>
+            <span className="text-xs font-semibold text-[#78716C] dark:text-stone-400">
+              Jami: {visibleItems.length} ta taom
+            </span>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="space-y-3 p-6">
             {visibleItems.length === 0 ? (
-              <div className="text-center text-muted-foreground py-8">—</div>
+              <div className="text-center text-[#78716C] dark:text-stone-400 py-16 font-medium">
+                Ushbu kategoriyada taomlar mavjud emas
+              </div>
             ) : (
               visibleItems.map((it) => (
-                <div key={it.id} className="flex items-center justify-between border rounded-md p-3">
-                  <div className="space-y-0.5">
-                    <div className="font-medium flex items-center gap-2">
-                      {lang === 'ru' ? it.name_ru : it.name_uz}
-                      {!it.is_available && <Badge variant="outline">off</Badge>}
-                      {it.is_daily_special && <Badge>★</Badge>}
-                    </div>
-                    <div className="text-sm text-muted-foreground">
-                      {formatMoney(it.price)} so'm
-                      {it.prep_minutes && ` · ${it.prep_minutes} daq`}
+                <div key={it.id} className="flex items-center justify-between border border-stone-200/80 dark:border-stone-800 rounded-2xl p-4 bg-stone-50/50 dark:bg-stone-900/50 hover:shadow-soft-sm transition-all">
+                  <div className="flex items-center gap-4">
+                    {it.image_url ? (
+                      <img src={it.image_url} alt={it.name_uz} className="w-14 h-14 rounded-2xl object-cover border border-stone-200/80 dark:border-stone-800 shadow-soft-sm" />
+                    ) : (
+                      <div className="w-14 h-14 rounded-2xl bg-[#FFE4E1]/50 dark:bg-stone-800 flex items-center justify-center text-[#292524] dark:text-[#FFB7B2] font-bold text-lg">
+                        🍽️
+                      </div>
+                    )}
+                    <div className="space-y-1">
+                      <div className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8] flex items-center gap-2">
+                        {lang === 'ru' ? it.name_ru : it.name_uz}
+                        {!it.is_available && <Badge variant="outline" className="text-[10px]">Mavjud emas</Badge>}
+                        {it.is_daily_special && <Badge className="text-[10px]">★ Kun taomi</Badge>}
+                      </div>
+                      <div className="text-xs text-[#78716C] dark:text-stone-400 font-medium">
+                        <span className="font-bold text-[#292524] dark:text-[#FFB7B2]">{formatMoney(it.price)} so'm</span>
+                        {it.prep_minutes && ` · ⏱️ ${it.prep_minutes} daq`}
+                      </div>
                     </div>
                   </div>
-                  <div className="flex gap-1">
+
+                  <div className="flex gap-1.5">
                     <Button
-                      variant="ghost"
-                      size="icon"
+                      variant="outline"
+                      size="sm"
+                      className="rounded-xl border-stone-200 dark:border-stone-700 h-9 w-9 p-0"
                       onClick={() =>
                         setItemForm({
                           id: it.id,
@@ -238,7 +285,12 @@ export function MenuPage() {
                     >
                       <Pencil className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={() => void deleteItem(it)}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-500 h-9 w-9 p-0"
+                      onClick={() => void deleteItem(it)}
+                    >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
@@ -249,82 +301,91 @@ export function MenuPage() {
         </Card>
       </div>
 
+      {/* Category Dialog */}
       <Dialog open={!!catForm} onOpenChange={(o) => !o && setCatForm(null)}>
-        <DialogContent>
+        <DialogContent className="max-w-md bg-[#FDFCF8] dark:bg-[#1C1917] border-stone-200 dark:border-stone-800 rounded-[2.5rem] p-6 shadow-soft-xl font-outfit">
           {catForm && (
-            <form onSubmit={saveCategory} className="space-y-3">
+            <form onSubmit={saveCategory} className="space-y-4">
               <DialogHeader>
-                <DialogTitle>{catForm.id ? t('menu.edit') : t('menu.add_category')}</DialogTitle>
+                <DialogTitle className="text-lg font-bold text-[#292524] dark:text-[#FDFCF8]">
+                  {catForm.id ? t('menu.edit') : t('menu.add_category')}
+                </DialogTitle>
               </DialogHeader>
-              <div className="space-y-1.5">
-                <Label>{t('menu.name_uz')}</Label>
-                <Input value={catForm.name_uz} onChange={(e) => setCatForm({ ...catForm, name_uz: e.target.value })} required />
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.name_uz')}</Label>
+                <Input value={catForm.name_uz} onChange={(e) => setCatForm({ ...catForm, name_uz: e.target.value })} required className="rounded-2xl border-stone-200 dark:border-stone-800" />
               </div>
-              <div className="space-y-1.5">
-                <Label>{t('menu.name_ru')}</Label>
-                <Input value={catForm.name_ru} onChange={(e) => setCatForm({ ...catForm, name_ru: e.target.value })} required />
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.name_ru')}</Label>
+                <Input value={catForm.name_ru} onChange={(e) => setCatForm({ ...catForm, name_ru: e.target.value })} required className="rounded-2xl border-stone-200 dark:border-stone-800" />
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 pt-1">
                 <input
                   type="checkbox"
                   checked={catForm.is_active}
                   onChange={(e) => setCatForm({ ...catForm, is_active: e.target.checked })}
+                  className="w-4 h-4 rounded text-[#292524] focus:ring-[#FFB7B2]"
                 />
-                <Label>{t('menu.is_available')}</Label>
+                <Label className="text-xs font-semibold text-[#292524] dark:text-[#FDFCF8]">{t('menu.is_available')}</Label>
               </div>
-              <DialogFooter>
+              <DialogFooter className="pt-2">
                 <DialogClose asChild>
-                  <Button type="button" variant="outline">{t('common.cancel')}</Button>
+                  <Button type="button" variant="outline" className="rounded-2xl border-stone-200 dark:border-stone-700">{t('common.cancel')}</Button>
                 </DialogClose>
-                <Button type="submit">{t('menu.save')}</Button>
+                <Button type="submit" className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold rounded-2xl shadow-soft">
+                  {t('menu.save')}
+                </Button>
               </DialogFooter>
             </form>
           )}
         </DialogContent>
       </Dialog>
 
+      {/* Item Dialog */}
       <Dialog open={!!itemForm} onOpenChange={(o) => !o && setItemForm(null)}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl bg-[#FDFCF8] dark:bg-[#1C1917] border-stone-200 dark:border-stone-800 rounded-[2.5rem] p-6 shadow-soft-xl font-outfit">
           {itemForm && (
-            <form onSubmit={saveItem} className="space-y-3">
+            <form onSubmit={saveItem} className="space-y-4">
               <DialogHeader>
-                <DialogTitle>{itemForm.id ? t('menu.edit') : t('menu.add_item')}</DialogTitle>
+                <DialogTitle className="text-lg font-bold text-[#292524] dark:text-[#FDFCF8]">
+                  {itemForm.id ? t('menu.edit') : t('menu.add_item')}
+                </DialogTitle>
               </DialogHeader>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label>{t('menu.category')}</Label>
+              <div className="grid grid-cols-2 gap-3.5">
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.category')}</Label>
                   <Select value={itemForm.category_id} onValueChange={(v) => setItemForm({ ...itemForm, category_id: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
+                    <SelectTrigger className="rounded-2xl border-stone-200 dark:border-stone-800"><SelectValue /></SelectTrigger>
+                    <SelectContent className="rounded-2xl border-stone-200 dark:border-stone-800">
                       {categories.map((c) => (
                         <SelectItem key={c.id} value={c.id}>{lang === 'ru' ? c.name_ru : c.name_uz}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-1.5">
-                  <Label>{t('menu.price')}</Label>
-                  <Input type="number" step="0.01" min="0" value={itemForm.price} onChange={(e) => setItemForm({ ...itemForm, price: e.target.value })} required />
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.price')}</Label>
+                  <Input type="number" step="0.01" min="0" value={itemForm.price} onChange={(e) => setItemForm({ ...itemForm, price: e.target.value })} required className="rounded-2xl border-stone-200 dark:border-stone-800" />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>{t('menu.name_uz')}</Label>
-                  <Input value={itemForm.name_uz} onChange={(e) => setItemForm({ ...itemForm, name_uz: e.target.value })} required />
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.name_uz')}</Label>
+                  <Input value={itemForm.name_uz} onChange={(e) => setItemForm({ ...itemForm, name_uz: e.target.value })} required className="rounded-2xl border-stone-200 dark:border-stone-800" />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>{t('menu.name_ru')}</Label>
-                  <Input value={itemForm.name_ru} onChange={(e) => setItemForm({ ...itemForm, name_ru: e.target.value })} required />
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.name_ru')}</Label>
+                  <Input value={itemForm.name_ru} onChange={(e) => setItemForm({ ...itemForm, name_ru: e.target.value })} required className="rounded-2xl border-stone-200 dark:border-stone-800" />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>{t('menu.description_uz')}</Label>
-                  <Textarea value={itemForm.description_uz} onChange={(e) => setItemForm({ ...itemForm, description_uz: e.target.value })} />
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.description_uz')}</Label>
+                  <Textarea value={itemForm.description_uz} onChange={(e) => setItemForm({ ...itemForm, description_uz: e.target.value })} className="rounded-2xl border-stone-200 dark:border-stone-800" />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>{t('menu.description_ru')}</Label>
-                  <Textarea value={itemForm.description_ru} onChange={(e) => setItemForm({ ...itemForm, description_ru: e.target.value })} />
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.description_ru')}</Label>
+                  <Textarea value={itemForm.description_ru} onChange={(e) => setItemForm({ ...itemForm, description_ru: e.target.value })} className="rounded-2xl border-stone-200 dark:border-stone-800" />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>{t('menu.prep_minutes')}</Label>
-                  <Input type="number" min="1" max="240" value={itemForm.prep_minutes} onChange={(e) => setItemForm({ ...itemForm, prep_minutes: e.target.value })} />
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.prep_minutes')}</Label>
+                  <Input type="number" min="1" max="240" value={itemForm.prep_minutes} onChange={(e) => setItemForm({ ...itemForm, prep_minutes: e.target.value })} className="rounded-2xl border-stone-200 dark:border-stone-800" />
                 </div>
                 <ImageUpload
                   value={itemForm.image_url || null}
@@ -333,20 +394,22 @@ export function MenuPage() {
                   aspect="square"
                 />
 
-                <div className="flex items-center gap-2">
-                  <input type="checkbox" checked={itemForm.is_available} onChange={(e) => setItemForm({ ...itemForm, is_available: e.target.checked })} />
-                  <Label>{t('menu.is_available')}</Label>
+                <div className="flex items-center gap-2 pt-1">
+                  <input type="checkbox" checked={itemForm.is_available} onChange={(e) => setItemForm({ ...itemForm, is_available: e.target.checked })} className="w-4 h-4 rounded text-[#292524] focus:ring-[#FFB7B2]" />
+                  <Label className="text-xs font-semibold text-[#292524] dark:text-[#FDFCF8]">{t('menu.is_available')}</Label>
                 </div>
-                <div className="flex items-center gap-2">
-                  <input type="checkbox" checked={itemForm.is_daily_special} onChange={(e) => setItemForm({ ...itemForm, is_daily_special: e.target.checked })} />
-                  <Label>{t('menu.is_daily_special')}</Label>
+                <div className="flex items-center gap-2 pt-1">
+                  <input type="checkbox" checked={itemForm.is_daily_special} onChange={(e) => setItemForm({ ...itemForm, is_daily_special: e.target.checked })} className="w-4 h-4 rounded text-[#292524] focus:ring-[#FFB7B2]" />
+                  <Label className="text-xs font-semibold text-[#292524] dark:text-[#FDFCF8]">{t('menu.is_daily_special')}</Label>
                 </div>
               </div>
-              <DialogFooter>
+              <DialogFooter className="pt-2">
                 <DialogClose asChild>
-                  <Button type="button" variant="outline">{t('common.cancel')}</Button>
+                  <Button type="button" variant="outline" className="rounded-2xl border-stone-200 dark:border-stone-700">{t('common.cancel')}</Button>
                 </DialogClose>
-                <Button type="submit">{t('menu.save')}</Button>
+                <Button type="submit" className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold rounded-2xl shadow-soft">
+                  {t('menu.save')}
+                </Button>
               </DialogFooter>
             </form>
           )}

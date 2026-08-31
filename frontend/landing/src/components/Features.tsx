@@ -2,187 +2,138 @@ import { motion } from 'framer-motion'
 import {
   QrCode,
   Bot,
-  BellRing,
+  Flame,
   BarChart3,
-  ArrowRight,
-  Zap,
+  Languages,
+  CreditCard,
+  Sparkles,
 } from 'lucide-react'
-import { useLang } from '../lib/i18n'
+
+const features = [
+  {
+    icon: QrCode,
+    title: 'Smart QR & NFC Menyu',
+    desc: 'Mijoz stoldagi QR kodni skanerlab, telefon brauzerida boy rasmli taomlar ro‘yxatini ko‘radi va buyurtma beradi.',
+    badge: 'Ilovasiz',
+    bgBadge: 'bg-[#FFE4E1]',
+  },
+  {
+    icon: Bot,
+    title: 'Telegram Bot 2.0',
+    desc: 'Mijozlar Telegram orqali istalgan kunga VIP xona yoki stol band qilishadi. Tasdiqlanganda avtomatik xabar yuboriladi.',
+    badge: 'Telegram WebApp',
+    bgBadge: 'bg-[#E8EFE8]',
+  },
+  {
+    icon: Flame,
+    title: 'Oshxona KDS Ekrani',
+    desc: 'Oshpazlar tushgan har bir buyurtmani real-vaqtda ekranda ko‘rib, pishirish bosqichlarini boshqaradi.',
+    badge: 'Real-vaqt',
+    bgBadge: 'bg-[#EFEDF4]',
+  },
+  {
+    icon: BarChart3,
+    title: 'Moliyaviy Hisobotlar',
+    desc: 'Kunlik tushum, xarajatlar, eng ko‘p sotilgan taomlar va soatlar kesimidagi daromad grafigi.',
+    badge: 'Avtomatika',
+    bgBadge: 'bg-[#FFE4E1]',
+  },
+  {
+    icon: Languages,
+    title: 'Ko‘p tilli Tizim',
+    desc: 'Mijoz va ma’muriyat uchun o‘zbek va rus tillarida birdek mukammal ishlash imkoniyati.',
+    badge: 'UZ / RU',
+    bgBadge: 'bg-[#E8EFE8]',
+  },
+  {
+    icon: CreditCard,
+    title: 'Tezkor To‘lov Tizimlari',
+    desc: 'Payme, Click va Uzum Pay orqali stoldan to‘g‘ridan-to‘g‘ri yoki kassa orqali qulay to‘lov.',
+    badge: 'Integratsiya',
+    bgBadge: 'bg-[#EFEDF4]',
+  },
+]
 
 export default function Features() {
-  const { t } = useLang()
-
   return (
-    <section id="features" className="py-16 sm:py-32 px-4 sm:px-6 relative z-10">
-      <div className="max-w-7xl mx-auto">
+    <section id="features" className="py-24 sm:py-32 relative overflow-hidden bg-[#FDFCF8]">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
         
-        {/* Section Header */}
-        <div className="mb-10 sm:mb-20 text-center max-w-3xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-16 max-w-2xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[#10b981] text-[11px] sm:text-xs font-semibold uppercase tracking-wider mb-3 sm:mb-4"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-stone-200 shadow-soft-sm text-[#78716C] text-xs font-medium mb-4"
           >
-            <Zap className="w-3.5 h-3.5" />
-            <span>BENTO OPERATING SYSTEM</span>
+            <Sparkles className="w-3.5 h-3.5 text-[#FFB7B2]" />
+            <span>To‘liq ekotizim</span>
           </motion.div>
 
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight font-manrope mb-4 sm:mb-6 leading-tight"
+            transition={{ delay: 0.1 }}
+            className="text-3xl sm:text-5xl font-normal text-[#292524] tracking-tight"
           >
-            {t('features_title_1')} <br className="hidden sm:inline" />
-            <span className="text-[#10b981]">{t('features_title_2') || 'Zamonaviy Restoran Operatsion Tizimi'}</span>
+            Bitta platformada butun restoran{' '}
+            <span className="font-reenie text-5xl sm:text-7xl text-[#292524] font-normal">
+              faoliyati
+            </span>
           </motion.h2>
 
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-sm sm:text-lg text-slate-600 dark:text-zinc-400 font-light leading-relaxed max-w-2xl mx-auto px-2"
-          >
-            {t('features_subtitle')}
-          </motion.p>
-        </div>
-
-        {/* Bento Grid layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 h-auto">
-          
-          {/* Main Feature Card (2 cols, 2 rows) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="lg:col-span-2 lg:row-span-2 group relative overflow-hidden p-6 sm:p-10 border border-slate-200 dark:border-white/10 bg-gradient-to-b from-white to-slate-50/90 dark:from-zinc-900/60 dark:to-black hover:border-emerald-500/40 transition-all duration-500 rounded-2xl flex flex-col justify-between shadow-xl dark:shadow-none"
-          >
-            <div className="relative z-10">
-              <div className="mb-4 sm:mb-6 inline-flex p-2.5 sm:p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-[#10b981]">
-                <QrCode className="w-6 h-6 sm:w-7 sm:h-7" />
-              </div>
-              <h3 className="text-xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white font-manrope mb-3 sm:mb-4 tracking-tight">
-                {t('f1_title')} — Instant Web Menyu
-              </h3>
-              <p className="text-slate-600 dark:text-zinc-400 text-base sm:text-lg leading-relaxed mb-6">
-                {t('f1_text')}
-              </p>
-              
-              <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-white/10 text-xs font-mono text-slate-700 dark:text-zinc-300">
-                <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span>Real-vaqtda narxlar va taom qoldig'ini sinxronlash</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span>Mijozlar uchun ko'p tilli interfeys (UZ / RU)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span>HD rasm va tarkibiy ma'lumotlar bilan qulay katalog</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative z-10 pt-8 flex items-center justify-between opacity-90 group-hover:opacity-100 transition-opacity">
-              <span className="text-xs font-mono text-[#10b981] uppercase tracking-wider font-bold">
-                EXPLORE FEATURE
-              </span>
-              <ArrowRight className="w-4 h-4 text-[#10b981] group-hover:translate-x-1 transition-transform" />
-            </div>
-
-            {/* Hover radial glow effect */}
-            <div
-              className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none"
-              style={{ background: 'radial-gradient(circle at top right, #10b981, transparent 70%)' }}
-            />
-          </motion.div>
-
-          {/* Feature 2: Telegram Bot & Stol Bronlash (2 cols) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="lg:col-span-2 group relative overflow-hidden p-8 border border-slate-200 dark:border-white/10 bg-white dark:bg-black hover:border-emerald-500/30 transition-all rounded-2xl flex flex-col justify-between shadow-lg dark:shadow-none"
-          >
-            <div className="relative z-10">
-              <div className="mb-4 inline-flex p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-500 dark:text-blue-400">
-                <Bot className="w-6 h-6" />
-              </div>
-              <h3 className="text-2xl font-semibold text-slate-900 dark:text-white font-manrope mb-2">
-                {t('f2_title')} (Telegram Bot 2.0)
-              </h3>
-              <p className="text-slate-600 dark:text-zinc-400 text-sm leading-relaxed">
-                {t('f2_text')}
-              </p>
-            </div>
-
-            <div className="relative z-10 pt-4 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-zinc-500 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors">
-              <span>TELEGRAM WEBHOOK V2</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </div>
-
-            <div
-              className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity pointer-events-none"
-              style={{ background: 'radial-gradient(circle at top right, #3b82f6, transparent 70%)' }}
-            />
-          </motion.div>
-
-          {/* Feature 3: Oshxona KDS va Ofitsiant Bildirishnomalari (1 col) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="group relative overflow-hidden p-8 border border-slate-200 dark:border-white/10 bg-white dark:bg-black hover:border-emerald-500/30 transition-all rounded-2xl flex flex-col justify-between shadow-lg dark:shadow-none"
+            className="text-[#78716C] text-base sm:text-lg mt-3"
           >
-            <div className="relative z-10">
-              <div className="mb-4 inline-flex p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 dark:text-amber-400">
-                <BellRing className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-semibold text-slate-900 dark:text-white font-manrope mb-2">
-                {t('f4_title')} & KDS
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                {t('f4_text')}
-              </p>
-            </div>
-            
-            <div className="pt-4 text-[11px] font-mono text-slate-500 dark:text-zinc-500 group-hover:text-amber-500 dark:group-hover:text-amber-400 transition-colors flex items-center justify-between">
-              <span>REAL-TIME AUDIO</span>
-              <ArrowRight className="w-3 h-3" />
-            </div>
-          </motion.div>
-
-          {/* Feature 4: Moliyaviy Analitika va Tushumlar (1 col) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.3 }}
-            className="group relative overflow-hidden p-8 border border-slate-200 dark:border-white/10 bg-white dark:bg-black hover:border-emerald-500/30 transition-all rounded-2xl flex flex-col justify-between shadow-lg dark:shadow-none"
-          >
-            <div className="relative z-10">
-              <div className="mb-4 inline-flex p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-500 dark:text-purple-400">
-                <BarChart3 className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-semibold text-slate-900 dark:text-white font-manrope mb-2">
-                {t('f5_title')}
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
-                {t('f5_text')}
-              </p>
-            </div>
-
-            <div className="pt-4 text-[11px] font-mono text-slate-500 dark:text-zinc-500 group-hover:text-purple-500 dark:group-hover:text-purple-400 transition-colors flex items-center justify-between">
-              <span>PROFIT METRICS</span>
-              <ArrowRight className="w-3 h-3" />
-            </div>
-          </motion.div>
-
+            Ortiqcha qog‘ozbozlik va tushunmovchiliklarsiz — barcha jarayonlar yagona tartibda.
+          </motion.p>
         </div>
+
+        {/* 6-Grid Feature Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {features.map((item, index) => {
+            const Icon = item.icon
+            return (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 25 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: index * 0.08 }}
+                className="bg-white rounded-[2rem] p-7 border border-stone-200/80 shadow-soft hover:shadow-soft-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group"
+              >
+                <div>
+                  {/* Top Badge & Icon */}
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="w-12 h-12 rounded-2xl bg-stone-50 border border-stone-100 flex items-center justify-center group-hover:scale-105 transition-transform">
+                      <Icon className="w-6 h-6 text-[#292524]" />
+                    </div>
+                    <span
+                      className={`text-[11px] font-medium px-2.5 py-1 rounded-full text-stone-800 ${item.bgBadge}`}
+                    >
+                      {item.badge}
+                    </span>
+                  </div>
+
+                  <h3 className="font-outfit font-semibold text-lg text-[#292524] mb-2.5 tracking-tight">
+                    {item.title}
+                  </h3>
+
+                  <p className="text-sm text-[#78716C] leading-relaxed font-normal">
+                    {item.desc}
+                  </p>
+                </div>
+              </motion.div>
+            )
+          })}
+        </div>
+
       </div>
     </section>
   )

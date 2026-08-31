@@ -12,7 +12,8 @@ from backend.deps import get_db
 from backend.routers.ws import publish_super_event
 from backend.services.auth_service import create_access_token, hash_password
 from shared.config import settings
-from shared.enums import AdminRole, RestaurantStatus
+from shared.enums import AdminRole, Language, RestaurantStatus
+from sqlalchemy.exc import IntegrityError
 from shared.models import AdminUser, Lead, Restaurant, Room, Table
 from shared.models.lead import LeadSource
 from shared.schemas.lead import LeadCreate, LeadOut, RestaurantPublicCardOut
@@ -82,44 +83,66 @@ async def register_restaurant(
         phone=body.phone.strip(),
         address=body.address.strip() if body.address else None,
         bot_token=temp_bot_token,
+        default_language=Language.UZ,
         status=RestaurantStatus.ACTIVE,
+        working_hours_open="10:00",
+        working_hours_close="23:00",
+        reservation_advance_min_hours=1,
         tariff=selected_tariff,
+        payment_settings={},
     )
     db.add(resto)
-    await db.flush()
 
-    # 3. Admin foydalanuvchisini yaratish
-    admin = AdminUser(
-        restaurant_id=resto.id,
-        username=body.username.strip(),
-        password_hash=hash_password(body.password),
-        full_name=body.owner_name.strip(),
-        role=AdminRole.RESTAURANT_ADMIN,
-        is_active=True,
-    )
-    db.add(admin)
+    try:
+        await db.flush()
 
-    # 4. Boshlang'ich 1-stol yaratish
-    default_table = Table(
-        restaurant_id=resto.id,
-        number=1,
-        capacity=4,
-    )
-    db.add(default_table)
+        # 3. Admin foydalanuvchisini yaratish
+        admin = AdminUser(
+            restaurant_id=resto.id,
+            username=body.username.strip(),
+            password_hash=hash_password(body.password),
+            full_name=body.owner_name.strip(),
+            role=AdminRole.RESTAURANT_ADMIN,
+            is_active=True,
+        )
+        db.add(admin)
+        await db.flush()
 
-    # 5. Lead sifatida ham saqlash
-    lead = Lead(
-        name=body.owner_name.strip(),
-        phone=body.phone.strip(),
-        restaurant_name=body.restaurant_name.strip(),
-        message=f"Landing o'zidan ro'yxatdan o'tdi (Tarif: {selected_tariff}, Login: {body.username})",
-        source=LeadSource.LANDING_FORM.value,
-    )
-    db.add(lead)
+        # 4. Boshlang'ich 1-stol yaratish
+        default_table = Table(
+            restaurant_id=resto.id,
+            number=1,
+            capacity=4,
+        )
+        db.add(default_table)
 
-    await db.commit()
-    await db.refresh(resto)
-    await db.refresh(admin)
+        # 5. Lead sifatida ham saqlash
+        lead = Lead(
+            name=body.owner_name.strip(),
+            phone=body.phone.strip(),
+            restaurant_name=body.restaurant_name.strip(),
+            message=f"Landing o'zidan ro'yxatdan o'tdi (Tarif: {selected_tariff}, Login: {body.username})",
+            source=LeadSource.LANDING_FORM.value,
+        )
+        db.add(lead)
+
+        await db.commit()
+        await db.refresh(resto)
+        await db.refresh(admin)
+    except IntegrityError as ie:
+        await db.rollback()
+        logger.error(f"IntegrityError during restaurant registration: {ie}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Ushbu login yoki telefon raqami allaqachon ro'yxatdan o'tgan bo'lishi mumkin.",
+        )
+    except Exception as e:
+        await db.rollback()
+        logger.error(f"Error during restaurant registration: {e}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Ro'yxatdan o'tkazishda tizim xatoligi yuz berdi. Iltimos qaytadan urinib ko'ring.",
+        )
 
     # Super admin'ga xabar (xatolik bo'lsa ham ro'yxatdan o'tish to'xtamasligi uchun)
     try:

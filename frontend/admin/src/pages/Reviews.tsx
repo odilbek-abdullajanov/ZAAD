@@ -59,34 +59,35 @@ export function ReviewsPage() {
   const reviews = listQuery.data ?? []
 
   return (
-    <div className="space-y-6 max-w-4xl font-inter">
-      {/* Title */}
-      <div className="flex items-center justify-between border-b border-border/20 pb-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-2.5 text-slate-900 dark:text-white">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
-              <Star className="h-6 w-6 fill-amber-400" />
-            </div>
+    <div className="space-y-6 max-w-4xl mx-auto font-outfit pb-24">
+      {/* Title Header Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE4E1] dark:bg-[#FFB7B2]/15 border border-[#FFB7B2]/40 text-[#292524] dark:text-[#FFB7B2] text-[11px] font-semibold tracking-wide mb-1 shadow-soft-sm">
+            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+            <span>Mijozlar Baholari</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#292524] dark:text-[#FDFCF8] tracking-tight">
             Mijozlar Fikr-Mulohazalari (Otzivlar)
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1">
+          <p className="text-sm text-[#78716C] dark:text-[#A8A29E] font-medium">
             Mijozlar qoldirgan baholar va izohlarni boshqarish
           </p>
         </div>
       </div>
 
       {summary && summary.count > 0 && (
-        <Card className="border border-border/40 bg-gradient-to-br from-amber-500/5 via-transparent to-transparent">
+        <Card className="rounded-[2rem] border border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm">
           <CardContent className="p-6 flex items-center gap-6">
-            <div className="w-16 h-16 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-500 font-bold">
+            <div className="w-16 h-16 rounded-2xl bg-[#FFE4E1] dark:bg-stone-800 flex items-center justify-center text-amber-500 font-bold shrink-0">
               <Sparkles className="w-8 h-8" />
             </div>
             <div>
-              <div className="text-3xl font-black flex items-center gap-2 text-slate-900 dark:text-white">
+              <div className="text-3xl font-bold flex items-center gap-2 text-[#292524] dark:text-[#FDFCF8]">
                 {summary.avg.toFixed(1)}
                 <Star className="w-7 h-7 fill-amber-400 text-amber-400" />
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5 font-medium">
+              <p className="text-xs sm:text-sm text-[#78716C] dark:text-[#A8A29E] mt-0.5 font-medium">
                 Jami {summary.count} ta fikr asosida o'rtacha reyting
               </p>
             </div>
@@ -95,25 +96,25 @@ export function ReviewsPage() {
       )}
 
       {reviews.length === 0 ? (
-        <Card className="border border-border/40">
-          <CardContent className="py-16 text-center text-slate-500 dark:text-zinc-400 space-y-2">
-            <MessageSquare className="w-12 h-12 mx-auto mb-2 opacity-30 text-amber-500" />
-            <p className="font-bold text-base text-slate-800 dark:text-zinc-200">Hozircha otzivlar yo'q</p>
-            <p className="text-xs max-w-sm mx-auto">
+        <Card className="rounded-[2rem] border border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm">
+          <CardContent className="py-16 text-center text-[#78716C] dark:text-[#A8A29E] space-y-2">
+            <MessageSquare className="w-12 h-12 mx-auto mb-2 opacity-30 text-[#FFB7B2]" />
+            <p className="font-bold text-base text-[#292524] dark:text-[#FDFCF8]">Hozircha otzivlar yo'q</p>
+            <p className="text-xs max-w-sm mx-auto font-medium">
               Mijozlar buyurtmani olgach baholash oynasi orqali o'z fikrlarini qoldirishlari mumkin.
             </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {reviews.map((r) => (
             <Card
               key={r.id}
-              className={`border border-border/40 transition-all ${
-                r.is_hidden ? 'opacity-60 bg-slate-50 dark:bg-zinc-900/40' : 'bg-white dark:bg-zinc-900 shadow-sm'
+              className={`border transition-all duration-300 rounded-[2rem] ${
+                r.is_hidden ? 'opacity-60 bg-stone-50 dark:bg-stone-900/40 border-stone-200/80 dark:border-stone-800' : 'bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm hover:shadow-soft-md'
               }`}
             >
-              <CardContent className="p-4 sm:p-5 space-y-3">
+              <CardContent className="p-5 sm:p-6 space-y-3.5">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-2">
                     <div className="flex items-center gap-1">
@@ -123,7 +124,7 @@ export function ReviewsPage() {
                           className={`w-4 h-4 ${
                             n <= r.rating
                               ? 'fill-amber-400 text-amber-400'
-                              : 'text-slate-300 dark:text-zinc-700'
+                              : 'text-stone-300 dark:text-stone-700'
                           }`}
                         />
                       ))}
@@ -133,30 +134,30 @@ export function ReviewsPage() {
                     </Badge>
                   </div>
 
-                  <span className="text-xs text-slate-400 dark:text-zinc-500 font-medium">
+                  <span className="text-xs text-[#78716C] dark:text-stone-400 font-semibold">
                     {new Date(r.created_at).toLocaleDateString()}
                   </span>
                 </div>
 
                 {r.body && (
-                  <p className="text-sm font-medium text-slate-800 dark:text-zinc-200 leading-relaxed bg-slate-50 dark:bg-zinc-800/40 p-3 rounded-xl border border-slate-100 dark:border-zinc-800">
+                  <p className="text-sm font-medium text-[#292524] dark:text-stone-200 leading-relaxed bg-stone-50 dark:bg-stone-900 p-3.5 rounded-2xl border border-stone-200/80 dark:border-stone-800">
                     "{r.body}"
                   </p>
                 )}
 
                 <div className="flex items-center justify-between pt-1 flex-wrap gap-2">
-                  <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-zinc-400 font-semibold">
-                    <span>{r.customer_name || 'Anonim mijoz'}</span>
+                  <div className="flex items-center gap-2 text-xs text-[#78716C] dark:text-stone-400 font-semibold">
+                    <span className="text-[#292524] dark:text-[#FDFCF8] font-bold">{r.customer_name || 'Anonim mijoz'}</span>
                     {r.menu_item_name && (
-                      <span className="text-emerald-600 dark:text-emerald-400">• Taom: {r.menu_item_name}</span>
+                      <span className="text-[#292524] dark:text-[#FFB7B2]">• Taom: {r.menu_item_name}</span>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5">
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-8 text-xs font-semibold"
+                      className="h-8 text-xs font-semibold rounded-xl border-stone-200 dark:border-stone-700"
                       onClick={() => toggleHide.mutate(r)}
                       disabled={toggleHide.isPending}
                     >
@@ -175,7 +176,7 @@ export function ReviewsPage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-8 text-red-500 hover:text-red-600 hover:bg-red-50/10 px-2.5"
+                      className="h-8 text-rose-500 hover:text-rose-600 hover:bg-rose-50/20 px-2.5 rounded-xl"
                       onClick={() => {
                         if (confirm("Ushbu fikrni butunlay o'chirib tashlamoqchimisiz?")) {
                           removeReview.mutate(r.id)

@@ -1,10 +1,9 @@
-import { useState, useRef, useEffect, useMemo } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Bell, ShoppingBag, BellRing, Receipt, Calendar, Sparkles } from 'lucide-react'
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { api, Notification, NotificationCounts } from '@/lib/api'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 interface NotificationBellProps {
@@ -45,11 +44,11 @@ const NOTIF_ICONS: Record<string, any> = {
 }
 
 const NOTIF_COLORS: Record<string, { bg: string; text: string }> = {
-  new_order: { bg: 'bg-emerald-500/10 dark:bg-emerald-500/20', text: 'text-emerald-500' },
-  order_status_change: { bg: 'bg-blue-500/10 dark:bg-blue-500/20', text: 'text-blue-500' },
-  call_waiter: { bg: 'bg-amber-500/10 dark:bg-amber-500/20', text: 'text-amber-500 animate-bounce' },
-  request_bill: { bg: 'bg-purple-500/10 dark:bg-purple-500/20', text: 'text-purple-500' },
-  reservation_request: { bg: 'bg-pink-500/10 dark:bg-pink-500/20', text: 'text-pink-500' },
+  new_order: { bg: 'bg-[#FFE4E1] dark:bg-stone-800', text: 'text-[#292524] dark:text-[#FFB7B2]' },
+  order_status_change: { bg: 'bg-stone-100 dark:bg-stone-800', text: 'text-[#292524] dark:text-stone-300' },
+  call_waiter: { bg: 'bg-[#FFE4E1] dark:bg-stone-800', text: 'text-[#292524] dark:text-[#FFB7B2] animate-bounce' },
+  request_bill: { bg: 'bg-stone-100 dark:bg-stone-800', text: 'text-[#292524] dark:text-stone-300' },
+  reservation_request: { bg: 'bg-[#FFE4E1] dark:bg-stone-800', text: 'text-[#292524] dark:text-[#FFB7B2]' },
 }
 
 export function NotificationBell({ ringSignal = 0 }: NotificationBellProps) {
@@ -63,7 +62,7 @@ export function NotificationBell({ ringSignal = 0 }: NotificationBellProps) {
   const { data: counts } = useQuery({
     queryKey: ['notif-counts'],
     queryFn: async () => (await api.get<NotificationCounts>('/admin/notifications/counts')).data,
-    refetchInterval: 30000, // check every 30s
+    refetchInterval: 30000,
   })
 
   const { data: notifs = [] } = useQuery({
@@ -114,7 +113,7 @@ export function NotificationBell({ ringSignal = 0 }: NotificationBellProps) {
   const unread = counts?.unread ?? 0
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative font-outfit" ref={ref}>
       <audio ref={audioRef} src={audioBeep} preload="auto" />
       
       <button
@@ -123,26 +122,26 @@ export function NotificationBell({ ringSignal = 0 }: NotificationBellProps) {
         className={cn(
           "relative p-2.5 rounded-2xl transition-all duration-300 border",
           open 
-            ? "bg-accent/15 border-accent/20 text-accent shadow-inner" 
-            : "hover:bg-black/5 dark:hover:bg-white/5 border-transparent text-gray-600 dark:text-gray-400"
+            ? "bg-[#FFE4E1] dark:bg-stone-800 border-[#FFB7B2]/40 text-[#292524] dark:text-[#FFB7B2] shadow-soft-sm" 
+            : "hover:bg-black/5 dark:hover:bg-white/5 border-transparent text-[#78716C] dark:text-stone-400"
         )}
       >
         <Bell className={cn("h-5 w-5 transition-transform duration-300", open && "scale-105")} />
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[9px] font-black rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shadow-[0_0_8px_rgba(239,68,68,0.5)] ring-2 ring-white dark:ring-zinc-900 animate-pulse">
+          <span className="absolute -top-0.5 -right-0.5 bg-[#FF857F] text-white text-[9px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shadow-soft-sm ring-2 ring-white dark:ring-stone-900 animate-pulse">
             {unread > 99 ? '99+' : unread}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2.5 w-85 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl border border-gray-200/50 dark:border-zinc-800/50 shadow-[0_20px_50px_rgba(0,0,0,0.15)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)] rounded-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-3 duration-300 origin-top-right">
+        <div className="absolute right-0 top-full mt-2.5 w-85 bg-white/95 dark:bg-[#24211E]/95 backdrop-blur-xl border border-stone-200/90 dark:border-stone-800 shadow-soft-xl rounded-[2rem] z-50 overflow-hidden animate-in fade-in slide-in-from-top-3 duration-300 origin-top-right">
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3.5 border-b border-gray-100 dark:border-zinc-800/50 bg-gray-50/50 dark:bg-zinc-900/30">
-            <div className="font-bold text-sm text-gray-800 dark:text-text flex items-center gap-1.5">
+          <div className="flex items-center justify-between px-4 py-3.5 border-b border-stone-100 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900/30">
+            <div className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8] flex items-center gap-1.5">
               <span>{t('notifications.title')}</span>
               {unread > 0 && (
-                <span className="text-[10px] bg-accent/10 text-accent px-2 py-0.5 rounded-full font-bold">
+                <span className="text-[10px] bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2] px-2 py-0.5 rounded-full font-bold border border-[#FFB7B2]/40">
                   {unread} yangi
                 </span>
               )}
@@ -150,20 +149,20 @@ export function NotificationBell({ ringSignal = 0 }: NotificationBellProps) {
             <button
               onClick={() => markAllRead.mutate()}
               disabled={unread === 0}
-              className="text-xs font-semibold text-accent hover:opacity-85 disabled:opacity-40 transition-opacity"
+              className="text-xs font-semibold text-[#292524] dark:text-[#FFB7B2] hover:opacity-85 disabled:opacity-40 transition-opacity"
             >
               {t('notifications.mark_all_read')}
             </button>
           </div>
 
           {/* List */}
-          <div className="max-h-[360px] overflow-y-auto divide-y divide-gray-100/60 dark:divide-zinc-900/60 custom-scrollbar">
+          <div className="max-h-[360px] overflow-y-auto divide-y divide-stone-100 dark:divide-stone-800 custom-scrollbar">
             {notifs.length === 0 ? (
               <div className="py-12 px-4 text-center">
-                <div className="w-12 h-12 bg-gray-50 dark:bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-3 border border-gray-100 dark:border-zinc-800/40">
-                  <Sparkles className="w-5 h-5 text-gray-400 dark:text-zinc-500" />
+                <div className="w-12 h-12 bg-stone-50 dark:bg-stone-900 rounded-full flex items-center justify-center mx-auto mb-3 border border-stone-200 dark:border-stone-800">
+                  <Sparkles className="w-5 h-5 text-stone-400 dark:text-stone-500" />
                 </div>
-                <p className="text-xs text-gray-400 dark:text-zinc-500 font-medium">
+                <p className="text-xs text-[#78716C] dark:text-stone-500 font-medium">
                   {t('notifications.empty')}
                 </p>
               </div>
@@ -171,7 +170,7 @@ export function NotificationBell({ ringSignal = 0 }: NotificationBellProps) {
               notifs.map((n) => {
                 const route = getNotificationRoute(n)
                 const Icon = NOTIF_ICONS[n.type] || Sparkles
-                const color = NOTIF_COLORS[n.type] || { bg: 'bg-gray-100', text: 'text-gray-500' }
+                const color = NOTIF_COLORS[n.type] || { bg: 'bg-stone-100', text: 'text-stone-500' }
 
                 return (
                   <button
@@ -184,33 +183,33 @@ export function NotificationBell({ ringSignal = 0 }: NotificationBellProps) {
                       }
                     }}
                     className={cn(
-                      'w-full text-left p-3.5 flex gap-3 items-start transition-all hover:bg-gray-50/50 dark:hover:bg-zinc-900/30 hover:translate-x-0.5',
-                      !n.is_read ? 'bg-accent/[0.03] dark:bg-accent/[0.01]' : 'opacity-75'
+                      'w-full text-left p-3.5 flex gap-3 items-start transition-all hover:bg-stone-50 dark:hover:bg-stone-900/50',
+                      !n.is_read ? 'bg-[#FFE4E1]/10 dark:bg-stone-900/40' : 'opacity-75'
                     )}
                   >
                     {/* Icon container */}
-                    <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-transparent", color.bg)}>
+                    <div className={cn("w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 border border-stone-200/60 dark:border-stone-700", color.bg)}>
                       <Icon className={cn("w-4.5 h-4.5", color.text)} />
                     </div>
 
                     {/* Content */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1.5">
-                        <p className={cn("text-xs leading-normal truncate", !n.is_read ? "font-bold text-gray-800 dark:text-text" : "font-semibold text-gray-500 dark:text-text-muted")}>
+                        <p className={cn("text-xs leading-normal truncate", !n.is_read ? "font-bold text-[#292524] dark:text-[#FDFCF8]" : "font-medium text-[#78716C] dark:text-stone-400")}>
                           {n.title}
                         </p>
                         {!n.is_read && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0 shadow-[0_0_6px_var(--accent-color)]" />
+                          <span className="w-2 h-2 rounded-full bg-[#FF857F] shrink-0" />
                         )}
                       </div>
                       
                       {n.body && (
-                        <p className="text-[11px] text-gray-400 dark:text-zinc-500 truncate mt-0.5 leading-relaxed font-medium">
+                        <p className="text-[11px] text-[#78716C] dark:text-stone-400 truncate mt-0.5 leading-relaxed font-medium">
                           {n.body}
                         </p>
                       )}
 
-                      <p className="text-[10px] text-gray-400 dark:text-zinc-500 mt-1 font-semibold">
+                      <p className="text-[10px] text-stone-400 dark:text-stone-500 mt-1 font-semibold">
                         {new Date(n.created_at).toLocaleString()}
                       </p>
                     </div>

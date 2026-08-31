@@ -26,22 +26,20 @@ import {
   X, 
   ChefHat, 
   CheckCircle2, 
-  Trash2, 
   ListOrdered,
   AlertCircle
 } from 'lucide-react'
 
 const STATUSES: OrderStatus[] = ['pending', 'confirmed', 'cooking', 'ready', 'completed', 'cancelled']
 
-// Helpers for styling cards by status
 const STATUS_STYLES: Record<OrderStatus, { border: string; bg: string; text: string; glow: string }> = {
-  pending: { border: 'border-blue-500/40 dark:border-blue-500/30', bg: 'bg-blue-500/5 dark:bg-blue-950/20', text: 'text-blue-600 dark:text-blue-400', glow: 'shadow-[0_0_20px_rgba(59,130,246,0.15)]' },
-  confirmed: { border: 'border-indigo-500/40 dark:border-indigo-500/30', bg: 'bg-indigo-500/5 dark:bg-indigo-950/20', text: 'text-indigo-600 dark:text-indigo-400', glow: 'shadow-[0_0_20px_rgba(99,102,241,0.15)]' },
-  cooking: { border: 'border-amber-500/40 dark:border-amber-500/30', bg: 'bg-amber-500/5 dark:bg-amber-950/20', text: 'text-amber-600 dark:text-amber-400', glow: 'shadow-[0_0_20px_rgba(245,158,11,0.15)]' },
-  ready: { border: 'border-emerald-500/40 dark:border-emerald-500/30', bg: 'bg-emerald-500/5 dark:bg-emerald-950/20', text: 'text-emerald-600 dark:text-emerald-400', glow: 'shadow-[0_0_25px_rgba(16,185,129,0.2)]' },
-  completed: { border: 'border-slate-200 dark:border-white/10', bg: 'bg-slate-50/50 dark:bg-zinc-900/40', text: 'text-slate-500 dark:text-zinc-400', glow: '' },
-  cancelled: { border: 'border-rose-500/30 dark:border-rose-500/20 opacity-75', bg: 'bg-rose-500/5 dark:bg-rose-950/20', text: 'text-rose-600 dark:text-rose-400', glow: '' },
-  scheduled: { border: 'border-purple-500/40 dark:border-purple-500/30', bg: 'bg-purple-500/5 dark:bg-purple-950/20', text: 'text-purple-600 dark:text-purple-400', glow: 'shadow-[0_0_20px_rgba(168,85,247,0.15)]' }
+  pending: { border: 'border-[#FFB7B2]/70 dark:border-[#FFB7B2]/40', bg: 'bg-[#FFE4E1]/20 dark:bg-stone-900', text: 'text-[#292524] dark:text-[#FFB7B2]', glow: 'shadow-soft-sm' },
+  confirmed: { border: 'border-stone-200/90 dark:border-stone-800', bg: 'bg-white/95 dark:bg-[#24211E]/95', text: 'text-[#292524] dark:text-[#FDFCF8]', glow: 'shadow-soft-sm' },
+  cooking: { border: 'border-amber-200 dark:border-amber-900/40', bg: 'bg-amber-50/30 dark:bg-amber-950/20', text: 'text-amber-800 dark:text-amber-300', glow: 'shadow-soft-sm' },
+  ready: { border: 'border-[#FFB7B2]/70 dark:border-[#FFB7B2]/40', bg: 'bg-[#FFE4E1]/20 dark:bg-stone-900', text: 'text-[#292524] dark:text-[#FFB7B2]', glow: 'shadow-soft-sm' },
+  completed: { border: 'border-stone-200/90 dark:border-stone-800', bg: 'bg-white/95 dark:bg-[#24211E]/95 opacity-80', text: 'text-[#78716C] dark:text-[#A8A29E]', glow: '' },
+  cancelled: { border: 'border-rose-200 dark:border-rose-900/40 opacity-60', bg: 'bg-rose-50/30 dark:bg-rose-950/20', text: 'text-rose-700 dark:text-rose-300', glow: '' },
+  scheduled: { border: 'border-stone-200 dark:border-stone-800', bg: 'bg-stone-50 dark:bg-stone-900', text: 'text-stone-700 dark:text-stone-300', glow: '' }
 }
 
 export function OrdersPage() {
@@ -68,7 +66,6 @@ export function OrdersPage() {
   }, [filter])
 
   function openDetails(o: Order, e: React.MouseEvent) {
-    // If user clicks a button, do not open details
     const target = e.target as HTMLElement
     if (target.closest('button')) return
 
@@ -107,49 +104,60 @@ export function OrdersPage() {
   const lang = i18n.language as 'uz' | 'ru'
 
   return (
-    <div className="space-y-6">
-      {/* Header and Filter */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2">
-            <ListOrdered className="h-7 w-7 text-accent" />
+    <div className="space-y-6 max-w-6xl mx-auto font-outfit pb-24">
+      {/* Title Header Banner */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE4E1] dark:bg-[#FFB7B2]/15 border border-[#FFB7B2]/40 text-[#292524] dark:text-[#FFB7B2] text-[11px] font-semibold tracking-wide mb-1 shadow-soft-sm">
+            <ListOrdered className="w-3.5 h-3.5" />
+            <span>Jonli Buyurtmalar Oqimi</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#292524] dark:text-[#FDFCF8] tracking-tight">
             {t('orders.title')}
           </h1>
-          <p className="text-sm text-text-muted mt-1">
+          <p className="text-sm text-[#78716C] dark:text-[#A8A29E] font-medium">
             Mijozlardan kelgan barcha buyurtmalarni tezkor boshqarish
           </p>
         </div>
 
         {/* Filter Toolbar */}
-        <div className="flex gap-1.5 flex-wrap bg-surface-elevated/40 p-1 rounded-xl border border-border/20 self-start md:self-center">
-          <Button 
-            variant={filter === 'all' ? 'default' : 'ghost'} 
-            size="sm" 
+        <div className="flex gap-1.5 flex-wrap bg-stone-100 dark:bg-stone-900 p-1.5 rounded-2xl border border-stone-200/80 dark:border-stone-800 self-start md:self-center shadow-soft-sm">
+          <button 
+            type="button"
             onClick={() => setFilter('all')}
-            className={cn(filter !== 'all' && 'text-text-secondary hover:text-text')}
+            className={cn(
+              'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all',
+              filter === 'all'
+                ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2]'
+                : 'text-[#78716C] dark:text-stone-400 hover:text-[#292524] dark:hover:text-white'
+            )}
           >
             {t('orders.all')}
-          </Button>
+          </button>
           {STATUSES.map((s) => (
-            <Button
+            <button
               key={s}
-              variant={filter === s ? 'default' : 'ghost'}
-              size="sm"
+              type="button"
               onClick={() => setFilter(s)}
-              className={cn(filter !== s && 'text-text-secondary hover:text-text')}
+              className={cn(
+                'px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all',
+                filter === s
+                  ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2]'
+                  : 'text-[#78716C] dark:text-stone-400 hover:text-[#292524] dark:hover:text-white'
+              )}
             >
               {t(`status.${s}`)}
-            </Button>
+            </button>
           ))}
         </div>
       </div>
 
       {/* Orders Grid */}
       {orders.length === 0 ? (
-        <Card className="border border-border/40">
-          <CardContent className="py-16 text-center text-text-muted">
-            <AlertCircle className="h-12 w-12 mx-auto mb-3 opacity-30 text-accent" />
-            <p className="font-semibold text-lg">{t('orders.no_orders')}</p>
+        <Card className="rounded-[2rem] border border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm">
+          <CardContent className="py-16 text-center text-[#78716C] dark:text-[#A8A29E]">
+            <AlertCircle className="h-12 w-12 mx-auto mb-3 opacity-30 text-[#FFB7B2]" />
+            <p className="font-bold text-lg text-[#292524] dark:text-[#FDFCF8]">{t('orders.no_orders')}</p>
           </CardContent>
         </Card>
       ) : (
@@ -161,32 +169,31 @@ export function OrdersPage() {
                 key={o.id}
                 data-focus-id={o.id}
                 className={cn(
-                  'cursor-pointer hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-300 border-2 relative overflow-hidden bg-white/95 dark:bg-zinc-900/90 backdrop-blur-xl rounded-2xl sm:rounded-3xl',
+                  'cursor-pointer hover:shadow-soft-md hover:-translate-y-0.5 transition-all duration-300 border relative overflow-hidden bg-white/95 dark:bg-[#24211E]/95 rounded-[2rem] shadow-soft-sm',
                   styles.border,
-                  styles.glow,
                   focusId === o.id && 'focus-highlight'
                 )}
                 onClick={(e) => openDetails(o, e)}
               >
                 {/* Status Bar */}
-                <div className={cn("h-1.5 w-full", o.status === 'pending' ? 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]' : o.status === 'confirmed' ? 'bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.5)]' : o.status === 'cooking' ? 'bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.5)]' : o.status === 'ready' ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : o.status === 'cancelled' ? 'bg-rose-500' : 'bg-muted')} />
+                <div className={cn("h-1.5 w-full", o.status === 'pending' ? 'bg-[#FF857F]' : o.status === 'confirmed' ? 'bg-[#FFE4E1]' : o.status === 'cooking' ? 'bg-amber-400' : o.status === 'ready' ? 'bg-[#FF857F]' : o.status === 'cancelled' ? 'bg-rose-500' : 'bg-stone-200')} />
                 
                 <CardHeader className="pb-3 pt-4 px-4 sm:px-6">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-xl font-extrabold text-slate-900 dark:text-white font-manrope">#{o.order_number}</CardTitle>
+                    <CardTitle className="text-xl font-bold text-[#292524] dark:text-[#FDFCF8]">#{o.order_number}</CardTitle>
                     <Badge variant={o.status as any}>{t(`status.${o.status}`)}</Badge>
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-zinc-400 mt-1">{formatDateTime(o.created_at)}</div>
+                  <div className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-1">{formatDateTime(o.created_at)}</div>
                 </CardHeader>
 
                 <CardContent className="space-y-4 px-4 sm:px-6 pb-5">
                   {/* Customer Info */}
-                  <div className="text-sm bg-slate-100/70 dark:bg-zinc-950/70 p-3 rounded-2xl border border-slate-200/80 dark:border-white/10">
-                    <div className="font-bold text-slate-900 dark:text-white">{o.customer_name || '—'}</div>
+                  <div className="text-sm bg-stone-50 dark:bg-stone-900 p-3 rounded-2xl border border-stone-200/80 dark:border-stone-800">
+                    <div className="font-bold text-[#292524] dark:text-[#FDFCF8]">{o.customer_name || '—'}</div>
                     {o.customer_phone && (
                       <a 
                         href={`tel:${o.customer_phone}`}
-                        className="text-[#10b981] hover:underline text-xs mt-1 inline-flex items-center gap-1.5 font-semibold"
+                        className="text-[#292524] dark:text-[#FFB7B2] hover:underline text-xs mt-1 inline-flex items-center gap-1.5 font-semibold"
                       >
                         <Phone className="h-3.5 w-3.5" />
                         {o.customer_phone}
@@ -195,9 +202,9 @@ export function OrdersPage() {
                   </div>
 
                   {/* Order Meta info */}
-                  <div className="flex items-center gap-4 text-xs text-slate-600 dark:text-zinc-400 font-medium">
-                    <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5 text-[#10b981]" />
+                  <div className="flex items-center gap-4 text-xs text-[#78716C] dark:text-[#A8A29E] font-medium">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-[#292524] dark:text-[#FFB7B2]">
+                      <MapPin className="h-3.5 w-3.5" />
                       {o.table_number ? `${t('orders.table')} #${o.table_number}` : t(`orders.service_${o.service_type}`)}
                     </span>
                     {o.prep_minutes && (
@@ -209,32 +216,32 @@ export function OrdersPage() {
                   </div>
 
                   {/* Order Items */}
-                  <div className="text-sm border-t border-slate-200/60 dark:border-white/10 pt-3 space-y-1.5 bg-slate-50/50 dark:bg-zinc-950/40 p-3 rounded-2xl">
+                  <div className="text-sm border-t border-stone-100 dark:border-stone-800 pt-3 space-y-1.5 bg-stone-50/50 dark:bg-stone-900/50 p-3 rounded-2xl">
                     {o.items.map((it, idx) => (
-                      <div key={idx} className="flex justify-between items-center text-slate-700 dark:text-zinc-300 text-xs">
+                      <div key={idx} className="flex justify-between items-center text-[#78716C] dark:text-stone-300 text-xs">
                         <span className="truncate max-w-[200px]">
                           {(lang === 'ru' ? it.name_ru : it.name_uz)}
-                          <span className="text-[#10b981] font-bold ml-1.5">×{it.qty}</span>
+                          <span className="text-[#292524] dark:text-[#FFB7B2] font-bold ml-1.5">×{it.qty}</span>
                         </span>
-                        <span className="font-bold text-slate-900 dark:text-white">{formatMoney(it.price)}</span>
+                        <span className="font-bold text-[#292524] dark:text-[#FDFCF8]">{formatMoney(it.price)}</span>
                       </div>
                     ))}
                   </div>
 
                   {/* Total amount */}
-                  <div className="flex justify-between items-end border-t border-slate-200/60 dark:border-white/10 pt-2.5">
-                    <span className="text-xs text-slate-500 dark:text-zinc-400 font-bold">{t('orders.total').toUpperCase()}</span>
-                    <div className="font-extrabold text-lg text-[#10b981] font-manrope">{formatMoney(o.total_amount)} so'm</div>
+                  <div className="flex justify-between items-end border-t border-stone-100 dark:border-stone-800 pt-2.5">
+                    <span className="text-xs text-[#78716C] dark:text-[#A8A29E] font-bold">{t('orders.total').toUpperCase()}</span>
+                    <div className="font-bold text-lg text-[#292524] dark:text-[#FFB7B2] font-mono">{formatMoney(o.total_amount)} so'm</div>
                   </div>
 
                   {/* Quick Action Buttons */}
                   {['pending', 'confirmed', 'cooking', 'ready'].includes(o.status) && (
-                    <div className="flex gap-2 pt-3 border-t border-slate-200/60 dark:border-white/10 w-full">
+                    <div className="flex gap-2 pt-3 border-t border-stone-100 dark:border-stone-800 w-full">
                       {o.status === 'pending' && (
                         <>
                           <Button 
                             onClick={() => updateOrderStatus(o.id, 'confirmed')}
-                            className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold text-xs h-9 shadow-[0_0_15px_rgba(59,130,246,0.35)] rounded-xl border border-blue-400/30" 
+                            className="flex-1 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs h-10 rounded-2xl shadow-soft" 
                             size="sm"
                           >
                             <Check className="h-4 w-4 mr-1" />
@@ -243,7 +250,7 @@ export function OrdersPage() {
                           <Button 
                             onClick={() => updateOrderStatus(o.id, 'cancelled')}
                             variant="outline" 
-                            className="text-rose-600 dark:text-rose-400 hover:text-white hover:bg-rose-500 border-rose-500/30 text-xs h-9 rounded-xl font-bold bg-rose-500/5 dark:bg-rose-950/20" 
+                            className="text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200 dark:border-rose-900/40 text-xs h-10 rounded-2xl font-bold" 
                             size="sm"
                           >
                             <X className="h-4 w-4 mr-1" />
@@ -255,7 +262,7 @@ export function OrdersPage() {
                       {o.status === 'confirmed' && (
                         <Button 
                           onClick={() => updateOrderStatus(o.id, 'cooking')}
-                          className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-xs h-9 shadow-[0_0_15px_rgba(99,102,241,0.35)] rounded-xl border border-indigo-400/30"
+                          className="w-full bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs h-10 rounded-2xl shadow-soft"
                           size="sm"
                         >
                           <ChefHat className="h-4 w-4 mr-1.5" />
@@ -266,7 +273,7 @@ export function OrdersPage() {
                       {o.status === 'cooking' && (
                         <Button 
                           onClick={() => updateOrderStatus(o.id, 'ready')}
-                          className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-extrabold text-xs h-9 shadow-[0_0_15px_rgba(245,158,11,0.35)] rounded-xl border border-amber-400/30"
+                          className="w-full bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs h-10 rounded-2xl shadow-soft"
                           size="sm"
                         >
                           <CheckCircle2 className="h-4 w-4 mr-1.5" />
@@ -277,7 +284,7 @@ export function OrdersPage() {
                       {o.status === 'ready' && (
                         <Button 
                           onClick={() => updateOrderStatus(o.id, 'completed')}
-                          className="w-full bg-gradient-to-r from-[#10b981] to-emerald-400 hover:from-emerald-400 hover:to-[#10b981] text-black font-extrabold text-xs h-9 shadow-[0_0_20px_rgba(16,185,129,0.4)] rounded-xl border border-emerald-400/30"
+                          className="w-full bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs h-10 rounded-2xl shadow-soft"
                           size="sm"
                         >
                           <CheckCircle2 className="h-4 w-4 mr-1.5" />
@@ -295,50 +302,50 @@ export function OrdersPage() {
 
       {/* Detail Dialog Modal */}
       <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        <DialogContent>
+        <DialogContent className="rounded-[2.5rem] bg-[#FDFCF8] dark:bg-[#1C1917] border-stone-200 dark:border-stone-800">
           {selected && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-xl font-bold">#{selected.order_number} — {selected.customer_name || '—'}</DialogTitle>
+                <DialogTitle className="text-xl font-bold text-[#292524] dark:text-[#FDFCF8]">#{selected.order_number} — {selected.customer_name || '—'}</DialogTitle>
                 <DialogDescription>{formatDateTime(selected.created_at)}</DialogDescription>
               </DialogHeader>
               <div className="space-y-4 text-sm">
                 {selected.customer_phone && (
                   <div className="flex items-center gap-2">
-                    <Phone className="h-4 w-4 text-accent" />
-                    <a href={`tel:${selected.customer_phone}`} className="text-accent hover:underline">{selected.customer_phone}</a>
+                    <Phone className="h-4 w-4 text-[#292524] dark:text-[#FFB7B2]" />
+                    <a href={`tel:${selected.customer_phone}`} className="text-[#292524] dark:text-[#FFB7B2] font-semibold hover:underline">{selected.customer_phone}</a>
                   </div>
                 )}
-                <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-accent" />
+                <div className="flex items-center gap-2 text-[#78716C] dark:text-[#A8A29E]">
+                  <MapPin className="h-4 w-4 text-[#292524] dark:text-[#FFB7B2]" />
                   {selected.table_number ? `${t('orders.table')} #${selected.table_number}` : t(`orders.service_${selected.service_type}`)}
                 </div>
                 {selected.note && (
-                  <div className="bg-surface-elevated/40 border border-border/20 p-3 rounded-xl">
-                    <div className="text-xs text-text-muted font-bold mb-1">MIJOZ IZOHI:</div>
-                    <p className="text-text-secondary">{selected.note}</p>
+                  <div className="bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-3.5 rounded-2xl">
+                    <div className="text-xs text-[#78716C] dark:text-[#A8A29E] font-bold mb-1">MIJOZ IZOHI:</div>
+                    <p className="text-[#292524] dark:text-stone-300 font-medium">{selected.note}</p>
                   </div>
                 )}
                 
-                <div className="border-t border-border/20 pt-3 space-y-1.5">
+                <div className="border-t border-stone-100 dark:border-stone-800 pt-3 space-y-1.5">
                   {selected.items.map((it, idx) => (
-                    <div key={idx} className="flex justify-between items-center text-text-secondary text-sm">
-                      <span>{(lang === 'ru' ? it.name_ru : it.name_uz)} <span className="text-accent font-bold ml-1">×{it.qty}</span></span>
-                      <span className="font-semibold text-text">{formatMoney(parseFloat(it.price) * it.qty)} so'm</span>
+                    <div key={idx} className="flex justify-between items-center text-[#78716C] dark:text-stone-300 text-sm">
+                      <span>{(lang === 'ru' ? it.name_ru : it.name_uz)} <span className="text-[#292524] dark:text-[#FFB7B2] font-bold ml-1">×{it.qty}</span></span>
+                      <span className="font-bold text-[#292524] dark:text-[#FDFCF8]">{formatMoney(parseFloat(it.price) * it.qty)} so'm</span>
                     </div>
                   ))}
-                  <div className="flex justify-between font-extrabold text-base border-t border-border/20 pt-3 text-text">
+                  <div className="flex justify-between font-bold text-base border-t border-stone-100 dark:border-stone-800 pt-3 text-[#292524] dark:text-[#FDFCF8]">
                     <span>{t('orders.total')}</span>
-                    <span className="text-accent">{formatMoney(selected.total_amount)} so'm</span>
+                    <span className="text-[#292524] dark:text-[#FFB7B2] font-mono">{formatMoney(selected.total_amount)} so'm</span>
                   </div>
                 </div>
 
-                <div className="space-y-3 border-t border-border/20 pt-4">
+                <div className="space-y-3 border-t border-stone-100 dark:border-stone-800 pt-4">
                   <div className="space-y-1.5">
-                    <Label>{t('orders.change_status')}</Label>
+                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('orders.change_status')}</Label>
                     <Select value={newStatus} onValueChange={(v) => setNewStatus(v as OrderStatus)}>
-                      <SelectTrigger className="bg-surface-elevated"><SelectValue /></SelectTrigger>
-                      <SelectContent>
+                      <SelectTrigger className="rounded-2xl border-stone-200 dark:border-stone-800"><SelectValue /></SelectTrigger>
+                      <SelectContent className="rounded-2xl border-stone-200 dark:border-stone-800">
                         {STATUSES.map((s) => (
                           <SelectItem key={s} value={s}>{t(`status.${s}`)}</SelectItem>
                         ))}
@@ -346,23 +353,23 @@ export function OrdersPage() {
                     </Select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label>{t('orders.prep_minutes')}</Label>
+                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('orders.prep_minutes')}</Label>
                     <Input
                       type="number"
                       min={1}
                       max={240}
                       value={prep}
                       onChange={(e) => setPrep(e.target.value)}
-                      className="bg-surface-elevated"
+                      className="rounded-2xl border-stone-200 dark:border-stone-800"
                     />
                   </div>
                 </div>
               </div>
               <DialogFooter className="pt-2">
                 <DialogClose asChild>
-                  <Button variant="outline">{t('common.close')}</Button>
+                  <Button variant="outline" className="rounded-2xl border-stone-200 dark:border-stone-700">{t('common.close')}</Button>
                 </DialogClose>
-                <Button onClick={saveChanges} disabled={saving}>
+                <Button onClick={saveChanges} disabled={saving} className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold rounded-2xl shadow-soft">
                   {saving ? '...' : t('menu.save')}
                 </Button>
               </DialogFooter>

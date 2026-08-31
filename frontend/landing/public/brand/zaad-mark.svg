@@ -1,0 +1,7 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">ZAAD mark</title>
+  <desc id="desc">ZAAD Z monogram app icon.</desc>
+  <rect x="24" y="24" width="464" height="464" rx="136" fill="#292524"/>
+  <path d="M166 163H347C364.9 163 374.6 183.8 363.4 197.8L242.1 351.5H356" stroke="#FFB7B2" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="379" cy="140" r="24" fill="#E8EFE8"/>
+</svg>

@@ -47,35 +47,35 @@ export default function BroadcastPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-outfit">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-3xl bg-white/90 dark:bg-zinc-950/80 border border-slate-200/90 dark:border-white/10 shadow-lg dark:shadow-none backdrop-blur-xl">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[#10b981] text-xs font-mono font-bold uppercase tracking-wider mb-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE4E1] dark:bg-[#FFB7B2]/15 border border-[#FFB7B2]/40 text-[#292524] dark:text-[#FFB7B2] text-[11px] font-semibold tracking-wide mb-1 shadow-soft-sm">
             <Megaphone className="w-3.5 h-3.5" />
-            <span>GLOBAL TELEGRAM BROADCAST</span>
+            <span>Global Telegram Broadcast</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-manrope text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#292524] dark:text-[#FDFCF8] tracking-tight">
             Telegram Broadcast
           </h1>
-          <p className="text-sm text-slate-600 dark:text-zinc-400 font-light">
+          <p className="text-sm text-[#78716C] dark:text-[#A8A29E] font-medium">
             Barcha restoranlarning bot foydalanuvchilariga ommaviy xabar yuborish
           </p>
         </div>
       </div>
 
       {/* Warning Alert */}
-      <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4 text-xs font-medium text-amber-800 dark:text-amber-300 flex items-start gap-3">
-        <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+      <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 rounded-2xl p-4 text-xs font-medium text-amber-900 dark:text-amber-200 flex items-start gap-3 shadow-soft-sm">
+        <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
         <div>
-          <strong className="font-bold font-manrope">Diqqat:</strong> Ushbu xabar tanlangan barcha restoranlarning mijozlar botiga Telegram orqali yuboriladi. Jarayonni bekor qilib bo'lmaydi.
+          <strong className="font-bold">Diqqat:</strong> Ushbu xabar tanlangan barcha restoranlarning mijozlar botiga Telegram orqali yuboriladi. Jarayonni bekor qilib bo'lmaydi.
         </div>
       </div>
 
       {/* Form Container */}
-      <div className="bg-white/90 dark:bg-zinc-950/80 rounded-3xl border border-slate-200/90 dark:border-white/10 p-6 sm:p-8 space-y-5 shadow-sm">
+      <div className="bg-white/95 dark:bg-[#24211E]/95 rounded-[2rem] border border-stone-200/90 dark:border-stone-800 p-6 sm:p-8 space-y-5 shadow-soft-sm">
         <div>
-          <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1.5">
+          <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1.5">
             Xabar Matni (UZ) *
           </label>
           <textarea
@@ -83,16 +83,16 @@ export default function BroadcastPage() {
             onChange={(e) => setTextUz(e.target.value)}
             rows={5}
             placeholder="Hurmatli mijoz, yaqinlashib kelayotgan bayramingiz bilan! ..."
-            className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-[#10b981] transition-all resize-none"
+            className="w-full p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-sm focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all resize-none font-outfit"
           />
-          <div className="flex justify-between items-center text-xs font-mono text-slate-400 dark:text-zinc-500 mt-1">
+          <div className="flex justify-between items-center text-xs text-[#78716C] dark:text-[#A8A29E] mt-1">
             <span>Telegram formati (HTML / Markdown) qo'llab-quvvatlanadi</span>
             <span>{textUz.length} / 4000 belgi</span>
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1.5">
+          <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1.5">
             Rus Tilida (Ixtiyoriy)
           </label>
           <textarea
@@ -100,44 +100,44 @@ export default function BroadcastPage() {
             onChange={(e) => setTextRu(e.target.value)}
             rows={4}
             placeholder="Уважаемый клиент! ..."
-            className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-[#10b981] transition-all resize-none"
+            className="w-full p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-sm focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all resize-none font-outfit"
           />
-          <p className="text-xs text-slate-400 dark:text-zinc-500 mt-1 font-mono">
+          <p className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-1">
             Bo'sh qoldirilsa, barcha mijozlarga UZ matn yuboriladi
           </p>
         </div>
 
         <div className="pt-2">
-          <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-2.5">
+          <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-2.5">
             Qabul Qiluvchi Restoranlar
           </label>
           <div className="space-y-3">
-            <label className="flex items-center gap-2.5 cursor-pointer bg-slate-50 dark:bg-zinc-900/70 p-3.5 rounded-2xl border border-slate-200/80 dark:border-white/5">
+            <label className="flex items-center gap-2.5 cursor-pointer bg-stone-50 dark:bg-stone-900 p-3.5 rounded-2xl border border-stone-200 dark:border-stone-800">
               <input
                 type="checkbox"
                 checked={allRestaurants}
                 onChange={(e) => setAllRestaurants(e.target.checked)}
-                className="w-4 h-4 accent-[#10b981]"
+                className="w-4 h-4 accent-[#FFB7B2]"
               />
-              <span className="text-xs font-bold text-slate-900 dark:text-white">
+              <span className="text-xs font-bold text-[#292524] dark:text-white">
                 Barcha faol restoranlar ({activeRestaurants.length} ta)
               </span>
             </label>
 
             {!allRestaurants && (
-              <div className="border border-slate-200 dark:border-white/10 rounded-2xl p-3.5 space-y-1.5 max-h-56 overflow-y-auto bg-slate-50 dark:bg-zinc-900/40">
+              <div className="border border-stone-200 dark:border-stone-800 rounded-2xl p-3.5 space-y-1.5 max-h-56 overflow-y-auto bg-stone-50 dark:bg-stone-900/60">
                 {activeRestaurants.map((r) => (
                   <label
                     key={r.id}
-                    className="flex items-center gap-2.5 cursor-pointer p-2 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-xl transition-colors"
+                    className="flex items-center gap-2.5 cursor-pointer p-2 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-xl transition-colors"
                   >
                     <input
                       type="checkbox"
                       checked={selectedRids.includes(r.id)}
                       onChange={() => toggleRestaurant(r.id)}
-                      className="w-4 h-4 accent-[#10b981]"
+                      className="w-4 h-4 accent-[#FFB7B2]"
                     />
-                    <span className="text-xs font-medium text-slate-800 dark:text-zinc-200">{r.name}</span>
+                    <span className="text-xs font-medium text-[#292524] dark:text-stone-200">{r.name}</span>
                   </label>
                 ))}
               </div>
@@ -165,7 +165,7 @@ export default function BroadcastPage() {
               !textUz.trim() ||
               (!allRestaurants && selectedRids.length === 0)
             }
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#10b981] hover:bg-emerald-400 text-black font-extrabold text-xs uppercase tracking-wider transition-all disabled:opacity-50 shadow-[0_0_20px_rgba(16,185,129,0.35)]"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs sm:text-sm tracking-wide transition-all disabled:opacity-50 shadow-soft active:scale-95 font-outfit"
           >
             <Send className="w-4 h-4" />
             <span>{send.isPending ? 'Yuborilmoqda...' : 'Xabarni Tarqatish'}</span>
@@ -174,11 +174,11 @@ export default function BroadcastPage() {
       </div>
 
       {result && (
-        <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-5 flex items-start gap-3.5">
-          <CheckCircle2 className="w-5 h-5 text-[#10b981] shrink-0 mt-0.5" />
+        <div className="bg-[#E8EFE8] dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-2xl p-5 flex items-start gap-3.5 shadow-soft-sm">
+          <CheckCircle2 className="w-5 h-5 text-[#292524] dark:text-[#FFB7B2] shrink-0 mt-0.5" />
           <div>
-            <p className="font-extrabold font-manrope text-sm text-slate-900 dark:text-white">Muvaffaqiyatli Yuborildi! 🎉</p>
-            <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5 font-mono">
+            <p className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8]">Muvaffaqiyatli Yuborildi! 🎉</p>
+            <p className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5">
               {result.queued} ta foydalanuvchiga ({result.restaurants} ta restoran botlari orqali) xabar yetkazish navbatiga qo'yildi.
             </p>
           </div>

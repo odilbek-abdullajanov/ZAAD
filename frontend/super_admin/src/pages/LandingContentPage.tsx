@@ -39,25 +39,25 @@ export default function LandingContentPage() {
 
   if (isLoading || !data) {
     return (
-      <div className="flex items-center justify-center p-16 text-slate-500 dark:text-zinc-400 font-mono text-sm">
+      <div className="flex items-center justify-center p-16 text-[#78716C] font-medium text-sm font-outfit">
         Yuklanmoqda...
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-outfit">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-3xl bg-white/90 dark:bg-zinc-950/80 border border-slate-200/90 dark:border-white/10 shadow-lg dark:shadow-none backdrop-blur-xl">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[#10b981] text-xs font-mono font-bold uppercase tracking-wider mb-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE4E1] dark:bg-[#FFB7B2]/15 border border-[#FFB7B2]/40 text-[#292524] dark:text-[#FFB7B2] text-[11px] font-semibold tracking-wide mb-1 shadow-soft-sm">
             <FileText className="w-3.5 h-3.5" />
-            <span>LANDING CMS & KONTENT</span>
+            <span>Landing CMS & Kontent</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-manrope text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#292524] dark:text-[#FDFCF8] tracking-tight">
             Landing Sahifasi Boshqaruvi
           </h1>
-          <p className="text-sm text-slate-600 dark:text-zinc-400 font-light">
+          <p className="text-sm text-[#78716C] dark:text-[#A8A29E] font-medium">
             Bosh sahifadagi barcha matnlar, ijtimoiy havolalar va tarif rejalari
           </p>
         </div>
@@ -66,15 +66,15 @@ export default function LandingContentPage() {
           href={typeof window !== 'undefined' && window.location.hostname.includes('sslip.io') ? `${window.location.protocol}//${window.location.hostname.replace(/^super\./, '')}` : (typeof window !== 'undefined' && window.location.hostname.endsWith('zaad.uz') ? 'https://zaad.uz' : '/')}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 px-4 py-2.5 border border-slate-200 dark:border-white/10 rounded-2xl hover:bg-slate-100 dark:hover:bg-zinc-900 text-xs font-bold text-slate-700 dark:text-zinc-200 transition-all uppercase tracking-wider shadow-sm shrink-0"
+          className="inline-flex items-center gap-2 px-5 py-3 border border-stone-200 dark:border-stone-700 rounded-2xl bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 text-xs font-bold text-[#292524] dark:text-[#FDFCF8] transition-all shadow-soft-sm shrink-0"
         >
           <span>Saytni Ko'rish</span>
-          <ExternalLink className="w-4 h-4 text-[#10b981]" />
+          <ExternalLink className="w-4 h-4 text-[#FF857F]" />
         </a>
       </div>
 
       {/* Tabs Bar */}
-      <div className="flex gap-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-zinc-900/80 border border-slate-200/60 dark:border-white/5 max-w-md">
+      <div className="flex gap-2 p-1.5 rounded-2xl bg-stone-100 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 max-w-md">
         {TABS.map((t) => {
           const Icon = t.icon
           const active = tab === t.id
@@ -85,11 +85,11 @@ export default function LandingContentPage() {
               onClick={() => setTab(t.id)}
               className={`flex-1 py-2.5 px-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 ${
                 active
-                  ? 'bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-sm border border-slate-200/60 dark:border-white/10'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-stone-800 text-[#292524] dark:text-white shadow-soft-sm border border-stone-200 dark:border-stone-700'
+                  : 'text-[#78716C] dark:text-stone-400 hover:text-[#292524] dark:hover:text-white'
               }`}
             >
-              <Icon className="w-4 h-4 text-[#10b981]" />
+              <Icon className={`w-4 h-4 ${active ? 'text-[#292524] dark:text-[#FFB7B2]' : 'text-stone-400'}`} />
               <span>{t.label}</span>
             </button>
           )

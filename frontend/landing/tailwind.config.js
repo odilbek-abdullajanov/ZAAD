@@ -1,70 +1,55 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
-  darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        emerald: {
-          50: '#ecfdf5',
-          100: '#d1fae5',
-          200: '#a7f3d0',
-          300: '#6ee7b7',
-          400: '#34d399',
-          500: '#10b981',
-          600: '#059669',
-          700: '#047857',
-          800: '#065f46',
-          900: '#064e3b',
-          950: '#022c22',
-        },
-        noir: {
-          950: '#000000',
-          900: '#050505',
-          850: '#0a0a0a',
-          800: '#121212',
-          750: '#18181b',
-          700: '#27272a',
-        },
-        brand: {
-          500: '#10b981',
-          600: '#059669',
+        soft: {
+          bg: '#FDFCF8',
+          sage: '#E8EFE8',
+          lavender: '#EFEDF4',
+          coral: '#FFB7B2',
+          peach: '#FFE4E1',
+          stone: '#292524',
+          muted: '#78716C',
         },
       },
       fontFamily: {
-        manrope: ['"Manrope"', '"Plus Jakarta Sans"', 'sans-serif'],
-        inter: ['"Inter"', 'sans-serif'],
-        sans: ['"Inter"', '"Manrope"', 'sans-serif'],
-        display: ['"Manrope"', '"Inter"', 'sans-serif'],
+        outfit: ['"Outfit"', 'sans-serif'],
+        reenie: ['"Reenie Beanie"', 'cursive'],
+        sans: ['"Outfit"', 'sans-serif'],
+      },
+      boxShadow: {
+        'soft-sm': '0 2px 10px -1px rgba(0, 0, 0, 0.04)',
+        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+        'soft-lg': '0 10px 30px -4px rgba(0, 0, 0, 0.06)',
+        'soft-xl': '0 20px 40px -6px rgba(0, 0, 0, 0.07)',
+        'coral-glow': '0 0 25px rgba(255, 183, 178, 0.45)',
+      },
+      borderRadius: {
+        '3xl': '1.5rem',
+        '4xl': '2rem',
+        '5xl': '2.5rem',
+        '6xl': '3rem',
       },
       animation: {
-        'fade-up': 'fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'border-spin': 'borderSpin 2.5s linear infinite',
-        'star-1': 'animStar 50s linear infinite',
-        'star-2': 'animStar 80s linear infinite',
-        'float': 'float 6s ease-in-out infinite',
-        'pulse-glow': 'pulseGlow 4s ease-in-out infinite',
+        'float-slow': 'floatSlow 6s ease-in-out infinite',
+        'float-delayed': 'floatSlow 7s ease-in-out 2s infinite',
+        'pulse-soft': 'pulseSoft 3s ease-in-out infinite',
+        'reveal': 'revealOnScroll 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
       },
       keyframes: {
-        fadeInUp: {
-          '0%': { opacity: '0', transform: 'translateY(20px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-        borderSpin: {
-          '0%': { '--gradient-angle': '0deg' },
-          '100%': { '--gradient-angle': '360deg' },
-        },
-        animStar: {
-          '0%': { transform: 'translateY(0px)' },
-          '100%': { transform: 'translateY(-2000px)' },
-        },
-        float: {
+        floatSlow: {
           '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
+          '50%': { transform: 'translateY(-12px)' },
         },
-        pulseGlow: {
-          '0%, 100%': { opacity: '0.4', transform: 'scale(1)' },
-          '50%': { opacity: '0.75', transform: 'scale(1.06)' },
+        pulseSoft: {
+          '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+          '50%': { transform: 'scale(1.05)', opacity: '0.9' },
+        },
+        revealOnScroll: {
+          '0%': { opacity: '0', transform: 'translateY(30px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
         },
       },
     },

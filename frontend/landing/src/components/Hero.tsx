@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, Bot, QrCode, CreditCard, UtensilsCrossed, ShieldCheck, PlusCircle, BarChart3, Sparkles } from 'lucide-react'
+import { ArrowRight, QrCode, Bot, Sparkles, ShieldCheck } from 'lucide-react'
 import { useLang } from '../lib/i18n'
 
 interface Props {
@@ -10,88 +10,79 @@ export default function Hero({ onOpenRegister }: Props) {
   const { t } = useLang()
 
   return (
-    <section className="min-h-screen flex flex-col items-center justify-center pt-32 pb-20 px-6 relative z-10">
-      <div className="text-center max-w-5xl mx-auto">
+    <section className="relative min-h-[92vh] flex flex-col items-center justify-center pt-36 pb-20 px-4 sm:px-6 overflow-hidden">
+      
+      {/* Two Large Blurred Background Blobs (#FFE4E1 and #E6E6FA at 60% opacity) */}
+      <div
+        className="absolute top-12 left-1/2 -translate-x-[65%] w-[420px] sm:w-[620px] h-[420px] sm:h-[620px] rounded-full bg-[#FFE4E1] opacity-60 blur-[110px] pointer-events-none animate-float-slow"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute top-28 left-1/2 translate-x-[5%] w-[380px] sm:w-[580px] h-[380px] sm:h-[580px] rounded-full bg-[#E6E6FA] opacity-60 blur-[120px] pointer-events-none animate-float-delayed"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center">
         
-        {/* Top Status Pill */}
+        {/* Soft Announcement Pill */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-100/90 dark:bg-white/5 border border-slate-200 dark:border-white/10 backdrop-blur-md mb-8 hover:border-emerald-500/40 transition-colors shadow-sm"
+          transition={{ duration: 0.6 }}
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-stone-200/80 shadow-soft-sm text-xs font-medium text-[#78716C] mb-8 hover:border-[#FFB7B2] transition-colors"
         >
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 dark:bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#10b981]" />
-          </span>
-          <span className="text-xs font-medium text-slate-800 dark:text-emerald-100/90 tracking-wide font-manrope">
-            {t('hero_top_announcement')}
-          </span>
-          <ArrowRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+          <span className="w-2 h-2 rounded-full bg-[#FFB7B2] animate-pulse" />
+          <span>ZAAD Smart QR & Telegram WebApp 2.0</span>
+          <Sparkles className="w-3.5 h-3.5 text-[#FFB7B2]" />
         </motion.div>
 
-        {/* Hero Main Heading with Red Noir style adapted to Emerald & Multi-theme */}
+        {/* 72px Outfit Headline with Reenie Beanie Cursive Accent */}
         <motion.h1
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="text-3xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight sm:tracking-tighter font-manrope leading-[1.12] mb-6 sm:mb-8 text-slate-900 dark:text-white"
+          transition={{ duration: 0.8, delay: 0.1 }}
+          className="font-outfit text-4xl sm:text-6xl md:text-[72px] lg:text-[80px] font-medium text-[#292524] tracking-tight leading-[1.08] mb-6 max-w-3xl"
         >
-          <span className="block text-slate-950 dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-b dark:from-white dark:via-white dark:to-white/40">
-            {t('hero_title_1')}
-          </span>
-          <span className="block text-slate-950 dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-b dark:from-white dark:via-white dark:to-white/40">
-            Aqlli{' '}
-            <span className="text-[#10b981] inline-block relative font-bold">
-              {t('hero_title_2')}
-              <svg
-                className="absolute w-full h-2.5 sm:h-3 -bottom-1.5 sm:-bottom-2 left-0 text-[#10b981] opacity-70"
-                viewBox="0 0 100 10"
-                preserveAspectRatio="none"
-              >
-                <path d="M0 5 Q 50 10 100 5" stroke="currentColor" strokeWidth="2.5" fill="none" />
-              </svg>
-            </span>
-          </span>
+          Restoran boshqaruvi endi{' '}
+          <span className="font-reenie text-6xl sm:text-8xl md:text-[92px] text-[#292524] font-normal inline-block relative -rotate-2 -my-2">
+            xotirjam
+          </span>{' '}
+          va qulay.
         </motion.h1>
 
-        {/* Subtitle */}
+        {/* Sub-headline (max-width 500px) */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-sm sm:text-lg md:text-xl text-slate-600 dark:text-zinc-400 max-w-2xl mx-auto mb-8 sm:mb-12 leading-relaxed font-normal px-2"
+          transition={{ duration: 0.8, delay: 0.2 }}
+          className="text-[#78716C] text-base sm:text-lg md:text-[19px] leading-relaxed max-w-[500px] mx-auto mb-10 font-normal"
         >
-          {t('hero_subtitle')}
+          Smart QR menyu, Telegram bot orqali xona va stol bronlash hamda oshxona boshqaruvi — barchasi bitta osoyishta raqamli dasturxonda.
         </motion.p>
 
-        {/* CTAs */}
+        {/* Dual CTA Buttons */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-5 max-w-sm sm:max-w-none mx-auto w-full px-2"
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto"
         >
-          {/* Iconic Shiny CTA Button with Emerald Conic Glow */}
+          {/* Primary Pill in Coral #FFB7B2 with Soft Shadow */}
           <button
             type="button"
             onClick={onOpenRegister}
-            className="shiny-cta group inline-flex justify-center shadow-xl w-full sm:w-auto"
+            className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#FFB7B2] hover:bg-[#ffa9a3] text-[#292524] font-outfit font-semibold text-[15px] shadow-soft hover:shadow-soft-lg active:scale-95 transition-all flex items-center justify-center gap-2 group"
           >
-            <span className="relative z-10 flex items-center justify-center gap-2 text-white font-semibold text-sm sm:text-base py-1 sm:py-0">
-              <PlusCircle className="w-4 h-4 sm:w-5 sm:h-5 text-[#10b981]" />
-              <span>Yangi Oshxona Qo'shish</span>
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1 text-emerald-400" />
-            </span>
+            <span>Bepul boshlash</span>
+            <ArrowRight className="w-4 h-4 text-[#292524] group-hover:translate-x-1 transition-transform" />
           </button>
 
-          {/* Secondary Button to Financial Analytics */}
+          {/* Secondary Pill in White with 1px stone-200 border */}
           <a
             href="#analytics"
-            className="group px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-white dark:bg-zinc-900/80 border border-slate-200 dark:border-zinc-800 text-slate-800 dark:text-zinc-300 font-medium hover:text-black dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 transition-all flex items-center justify-center gap-2.5 backdrop-blur-md shadow-sm dark:shadow-none text-xs sm:text-sm w-full sm:w-auto"
+            className="w-full sm:w-auto px-7 py-4 rounded-full bg-white hover:bg-stone-50 border border-stone-200 text-[#292524] font-outfit font-medium text-[15px] shadow-soft-sm hover:shadow-soft active:scale-95 transition-all flex items-center justify-center gap-2"
           >
-            <BarChart3 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>Moliyaviy Hisobotlar</span>
+            <span>Hisobotlarni ko‘rish</span>
           </a>
         </motion.div>
 
@@ -99,48 +90,23 @@ export default function Hero({ onOpenRegister }: Props) {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.45 }}
-          className="mt-8 sm:mt-14 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-[11px] sm:text-xs text-slate-600 dark:text-zinc-400 font-medium px-2"
+          transition={{ duration: 1, delay: 0.45 }}
+          className="mt-14 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs text-[#78716C] font-medium"
         >
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100/60 dark:bg-white/5 border border-slate-200/60 dark:border-white/5">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>100% Bepul Sinov</span>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/70 border border-stone-200/70 shadow-soft-sm">
+            <QrCode className="w-3.5 h-3.5 text-[#FFB7B2]" />
+            <span>Ilova o‘rnatish shart emas</span>
           </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100/60 dark:bg-white/5 border border-slate-200/60 dark:border-white/5">
-            <QrCode className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Ilovasiz Ishlaydi</span>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/70 border border-stone-200/70 shadow-soft-sm">
+            <Bot className="w-3.5 h-3.5 text-[#FFB7B2]" />
+            <span>Telegram Bot integratsiyasi</span>
           </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100/60 dark:bg-white/5 border border-slate-200/60 dark:border-white/5">
-            <Bot className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Telegram Bot 2.0</span>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/70 border border-stone-200/70 shadow-soft-sm">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#FFB7B2]" />
+            <span>15 daqiqada sozlash</span>
           </div>
         </motion.div>
-      </div>
 
-      {/* Integration Logos Strip */}
-      <div className="w-full mt-24 border-y border-slate-200/80 dark:border-white/5 bg-white/60 dark:bg-white/[0.02] backdrop-blur-sm py-8 transition-colors">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center gap-6 md:gap-12">
-          <p className="text-xs font-bold tracking-widest text-slate-500 dark:text-zinc-500 uppercase shrink-0">
-            Integratsiya qilingan:
-          </p>
-          <div className="flex flex-wrap justify-center gap-6 sm:gap-10 md:gap-14 items-center w-full text-slate-700 dark:text-zinc-300 text-sm">
-            <div className="flex items-center gap-2 font-manrope font-semibold hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
-              <Bot className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Telegram Bot 2.0
-            </div>
-            <div className="flex items-center gap-2 font-manrope font-semibold hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
-              <CreditCard className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Payme & Click
-            </div>
-            <div className="flex items-center gap-2 font-manrope font-semibold hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
-              <QrCode className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> QR Instant Web
-            </div>
-            <div className="flex items-center gap-2 font-manrope font-semibold hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
-              <UtensilsCrossed className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> KDS Oshxona
-            </div>
-            <div className="flex items-center gap-2 font-manrope font-semibold hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
-              <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Uzum Pay
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   )

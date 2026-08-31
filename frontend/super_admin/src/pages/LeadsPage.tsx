@@ -1,64 +1,56 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  CheckCircle2,
-  Globe,
   Inbox,
-  MessageCircle,
   Phone,
-  Trash2,
-  XCircle,
-  Sparkles,
   Calendar,
+  Trash2,
   X,
+  MessageSquare,
+  Globe,
+  Send,
+  UserCheck,
 } from 'lucide-react'
-import {
-  api,
-  type Lead,
-  type LeadSource,
-  type LeadStatus,
-} from '../lib/api'
+import { api, type Lead, type LeadStatus } from '../lib/api'
 
 const STATUS_LABELS: Record<LeadStatus, string> = {
   new: 'Yangi',
-  contacted: 'Aloqa qilingan',
+  contacted: 'Aloqaga chiqildi',
   converted: 'Mijozga aylandi',
   rejected: 'Rad etildi',
 }
 
 const STATUS_STYLES: Record<LeadStatus, string> = {
-  new: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
-  contacted: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
-  converted: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-  rejected: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
+  new: 'bg-[#FFE4E1] text-[#292524] border-[#FFB7B2]/40',
+  contacted: 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/40',
+  converted: 'bg-[#E8EFE8] text-[#292524] border-stone-200 dark:border-stone-700',
+  rejected: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-900/40',
 }
 
-const SOURCE_LABELS: Record<LeadSource, string> = {
-  landing_form: 'Landing Sayt',
-  telegram_bot: 'Telegram Bot',
-  other: 'Boshqa',
+const SOURCE_LABELS: Record<string, string> = {
+  landing: 'Landing Sahifa',
+  bot: 'Telegram Bot',
+  direct: "To'g'ridan-to'g'ri",
 }
 
-const SOURCE_ICON: Record<LeadSource, JSX.Element> = {
-  landing_form: <Globe className="w-3.5 h-3.5" />,
-  telegram_bot: <MessageCircle className="w-3.5 h-3.5" />,
-  other: <Inbox className="w-3.5 h-3.5" />,
+const SOURCE_ICON: Record<string, React.ReactNode> = {
+  landing: <Globe className="w-3 h-3" />,
+  bot: <Send className="w-3 h-3" />,
+  direct: <UserCheck className="w-3 h-3" />,
 }
 
 export default function LeadsPage() {
   const qc = useQueryClient()
-  const [filter, setFilter] = useState<LeadStatus | 'all'>('all')
+  const [filter, setFilter] = useState<'all' | LeadStatus>('all')
   const [selected, setSelected] = useState<Lead | null>(null)
   const [notes, setNotes] = useState('')
 
   const { data: leads = [] } = useQuery({
     queryKey: ['leads', filter],
-    queryFn: async () =>
-      (
-        await api.get<Lead[]>('/super/leads', {
-          params: filter !== 'all' ? { status_filter: filter } : {},
-        })
-      ).data,
+    queryFn: async () => {
+      const p = filter === 'all' ? {} : { status: filter }
+      return (await api.get<Lead[]>('/super/leads', { params: p })).data
+    },
     refetchInterval: 10000,
   })
 
@@ -72,16 +64,12 @@ export default function LeadsPage() {
       status?: LeadStatus
       notes?: string
     }) => {
-      const body: Record<string, unknown> = {}
-      if (status) body.status = status
-      if (notes !== undefined) body.notes = notes
-      await api.patch(`/super/leads/${id}`, body)
+      await api.patch(`/super/leads/${id}`, { status, notes })
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['leads'] })
       qc.invalidateQueries({ queryKey: ['leads-count-new'] })
       setSelected(null)
-      setNotes('')
     },
   })
 
@@ -96,7 +84,7 @@ export default function LeadsPage() {
     },
   })
 
-  const counts: Record<LeadStatus | 'all', number> = {
+  const counts = {
     all: leads.length,
     new: leads.filter((l) => l.status === 'new').length,
     contacted: leads.filter((l) => l.status === 'contacted').length,
@@ -105,18 +93,18 @@ export default function LeadsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-outfit">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-3xl bg-white/90 dark:bg-zinc-950/80 border border-slate-200/90 dark:border-white/10 shadow-lg dark:shadow-none backdrop-blur-xl">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[#10b981] text-xs font-mono font-bold uppercase tracking-wider mb-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE4E1] dark:bg-[#FFB7B2]/15 border border-[#FFB7B2]/40 text-[#292524] dark:text-[#FFB7B2] text-[11px] font-semibold tracking-wide mb-1 shadow-soft-sm">
             <Inbox className="w-3.5 h-3.5" />
-            <span>MUROJAATLAR BO'LIMI ({leads.length})</span>
+            <span>Murojaatlar Bo'limi ({leads.length})</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-manrope text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#292524] dark:text-[#FDFCF8] tracking-tight">
             Mijoz Murojaatlari (Lidlar)
           </h1>
-          <p className="text-sm text-slate-600 dark:text-zinc-400 font-light">
+          <p className="text-sm text-[#78716C] dark:text-[#A8A29E] font-medium">
             Landing sahifasi va Telegram bot orqali qoldirilgan arizalar
           </p>
         </div>
@@ -132,8 +120,8 @@ export default function LeadsPage() {
               onClick={() => setFilter(key)}
               className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all ${
                 filter === key
-                  ? 'bg-[#10b981] text-black shadow-md shadow-emerald-500/20 font-black'
-                  : 'bg-white/80 dark:bg-zinc-900/80 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-zinc-800'
+                  ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
+                  : 'bg-white/80 dark:bg-stone-900/80 text-[#78716C] dark:text-[#A8A29E] border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800'
               }`}
             >
               {key === 'all' ? 'Barcha Murojaatlar' : STATUS_LABELS[key]} ({counts[key]})
@@ -143,9 +131,9 @@ export default function LeadsPage() {
       </div>
 
       {leads.length === 0 ? (
-        <div className="bg-white/90 dark:bg-zinc-950/80 rounded-3xl border border-slate-200/90 dark:border-white/10 py-16 text-center shadow-sm">
-          <Inbox className="w-12 h-12 mx-auto text-slate-300 dark:text-zinc-700 mb-2" />
-          <p className="text-slate-500 dark:text-zinc-400 text-sm font-medium">
+        <div className="bg-white/90 dark:bg-[#24211E]/90 rounded-[2rem] border border-stone-200/90 dark:border-stone-800 py-16 text-center shadow-soft-sm">
+          <Inbox className="w-12 h-12 mx-auto text-stone-300 dark:text-stone-700 mb-2" />
+          <p className="text-stone-500 dark:text-stone-400 text-sm font-medium">
             Hozircha birorta murojaat mavjud emas
           </p>
         </div>
@@ -158,20 +146,20 @@ export default function LeadsPage() {
                 setSelected(lead)
                 setNotes(lead.notes ?? '')
               }}
-              className="bg-white/90 dark:bg-zinc-950/80 rounded-2xl border border-slate-200/80 dark:border-white/10 p-5 cursor-pointer hover:border-[#10b981]/50 hover:shadow-lg dark:hover:shadow-[0_0_20px_rgba(16,185,129,0.1)] transition-all group"
+              className="bg-white/95 dark:bg-[#24211E]/95 rounded-[1.75rem] border border-stone-200/90 dark:border-stone-800 p-5 cursor-pointer hover:border-[#FFB7B2]/60 hover:shadow-soft-md transition-all group shadow-soft-sm"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                    <span className="font-extrabold font-manrope text-slate-900 dark:text-white text-base group-hover:text-[#10b981] transition-colors">
+                    <span className="font-bold text-[#292524] dark:text-[#FDFCF8] text-base group-hover:text-[#FF857F] transition-colors">
                       {lead.name}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${STATUS_STYLES[lead.status]}`}
+                      className={`inline-flex items-center gap-1 text-[10px] font-semibold px-3 py-0.5 rounded-full border ${STATUS_STYLES[lead.status]}`}
                     >
                       {STATUS_LABELS[lead.status]}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-white/5">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-[#78716C] dark:text-stone-300 border border-stone-200 dark:border-stone-700">
                       {SOURCE_ICON[lead.source]}
                       <span>{SOURCE_LABELS[lead.source]}</span>
                     </span>
@@ -180,27 +168,27 @@ export default function LeadsPage() {
                   <a
                     href={`tel:${lead.phone}`}
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#10b981] hover:underline mt-0.5"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#292524] dark:text-[#FFB7B2] hover:underline mt-0.5"
                   >
-                    <Phone className="w-3.5 h-3.5" />
+                    <Phone className="w-3.5 h-3.5 text-stone-400" />
                     <span>{lead.phone}</span>
                   </a>
 
                   {lead.restaurant_name && (
-                    <p className="text-xs text-slate-700 dark:text-zinc-300 mt-1 font-medium">
+                    <p className="text-xs text-[#78716C] dark:text-stone-300 mt-1 font-medium">
                       🍽 {lead.restaurant_name}
                     </p>
                   )}
 
                   {lead.message && (
-                    <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1.5 line-clamp-2 leading-relaxed bg-slate-50 dark:bg-zinc-900/60 p-2 rounded-xl border border-slate-100 dark:border-white/5">
+                    <p className="text-xs text-[#78716C] dark:text-stone-400 mt-1.5 line-clamp-2 leading-relaxed bg-stone-50 dark:bg-stone-900/60 p-2.5 rounded-2xl border border-stone-100 dark:border-stone-800">
                       "{lead.message}"
                     </p>
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5 text-xs font-mono text-slate-400 dark:text-zinc-500 shrink-0">
-                  <Calendar className="w-3.5 h-3.5" />
+                <div className="flex items-center gap-1.5 text-xs text-[#78716C] dark:text-stone-400 shrink-0">
+                  <Calendar className="w-3.5 h-3.5 text-stone-400" />
                   <span>{new Date(lead.created_at).toLocaleDateString('uz-UZ')}</span>
                 </div>
               </div>
@@ -213,49 +201,49 @@ export default function LeadsPage() {
       {selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="absolute inset-0 bg-black/70 backdrop-blur-md"
+            className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm"
             onClick={() => setSelected(null)}
           />
-          <div className="relative bg-white dark:bg-zinc-950 border border-slate-200 dark:border-white/10 rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto z-10 text-slate-900 dark:text-white">
+          <div className="relative bg-[#FDFCF8] dark:bg-[#1C1917] border border-stone-200 dark:border-stone-800 rounded-[2.5rem] shadow-soft-xl max-w-lg w-full max-h-[90vh] overflow-y-auto z-10 text-[#292524] dark:text-white font-outfit">
             <button
               type="button"
               onClick={() => setSelected(null)}
-              className="absolute top-5 right-5 w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-colors"
+              className="absolute top-5 right-5 w-8 h-8 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-400 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="p-6 sm:p-8 space-y-5">
               <div>
-                <span className="text-[10px] font-mono uppercase text-[#10b981] font-bold">Murojaat Tafsilotlari</span>
-                <h3 className="font-extrabold font-manrope text-2xl text-slate-900 dark:text-white mt-0.5">
+                <span className="text-[11px] uppercase text-[#78716C] dark:text-[#A8A29E] font-semibold">Murojaat Tafsilotlari</span>
+                <h3 className="font-bold text-2xl text-[#292524] dark:text-[#FDFCF8] mt-0.5">
                   {selected.name}
                 </h3>
                 <a
                   href={`tel:${selected.phone}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-mono font-bold text-[#10b981] hover:underline mt-1"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#292524] dark:text-[#FFB7B2] hover:underline mt-1"
                 >
-                  <Phone className="w-4 h-4" />
+                  <Phone className="w-4 h-4 text-stone-400" />
                   <span>{selected.phone}</span>
                 </a>
               </div>
 
               {selected.restaurant_name && (
-                <div className="bg-slate-50 dark:bg-zinc-900/80 p-3 rounded-2xl border border-slate-200/60 dark:border-white/5">
-                  <p className="text-[10px] font-mono text-slate-400 dark:text-zinc-500 uppercase">Restoran</p>
-                  <p className="font-bold text-sm text-slate-900 dark:text-white mt-0.5">{selected.restaurant_name}</p>
+                <div className="bg-stone-50 dark:bg-stone-900 p-3.5 rounded-2xl border border-stone-200 dark:border-stone-800">
+                  <p className="text-[10px] text-stone-400 uppercase font-semibold">Restoran</p>
+                  <p className="font-bold text-sm text-[#292524] dark:text-white mt-0.5">{selected.restaurant_name}</p>
                 </div>
               )}
 
               {selected.message && (
-                <div className="bg-slate-50 dark:bg-zinc-900/80 p-3.5 rounded-2xl border border-slate-200/60 dark:border-white/5">
-                  <p className="text-[10px] font-mono text-slate-400 dark:text-zinc-500 uppercase mb-1">Mijoz Xabari</p>
-                  <p className="text-xs text-slate-700 dark:text-zinc-300 leading-relaxed">{selected.message}</p>
+                <div className="bg-stone-50 dark:bg-stone-900 p-3.5 rounded-2xl border border-stone-200 dark:border-stone-800">
+                  <p className="text-[10px] text-stone-400 uppercase mb-1 font-semibold">Mijoz Xabari</p>
+                  <p className="text-xs text-stone-700 dark:text-stone-300 leading-relaxed font-normal">{selected.message}</p>
                 </div>
               )}
 
               <div>
-                <p className="text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-2">Statusni O'zgartirish</p>
+                <p className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-2">Statusni O'zgartirish</p>
                 <div className="grid grid-cols-2 gap-2">
                   {(['new', 'contacted', 'converted', 'rejected'] as LeadStatus[]).map(
                     (s) => (
@@ -263,10 +251,10 @@ export default function LeadsPage() {
                         key={s}
                         type="button"
                         onClick={() => update.mutate({ id: selected.id, status: s })}
-                        className={`px-3 py-2 rounded-xl text-xs font-bold transition-all border ${
+                        className={`px-3 py-2 rounded-2xl text-xs font-bold transition-all border ${
                           selected.status === s
-                            ? 'bg-[#10b981] text-black border-emerald-400 shadow-sm font-black'
-                            : 'bg-slate-50 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-zinc-800'
+                            ? 'bg-[#FFE4E1] text-[#292524] border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
+                            : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800'
                         }`}
                       >
                         {STATUS_LABELS[s]}
@@ -277,30 +265,30 @@ export default function LeadsPage() {
               </div>
 
               <div>
-                <p className="text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1.5">Ichki Izoh (Notes)</p>
+                <p className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1.5">Ichki Izoh (Notes)</p>
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={3}
                   placeholder="Mijoz bilan gaplashildi, narxlar yuborildi..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-[#10b981] transition-all resize-none"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-xs focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all resize-none font-outfit"
                 />
                 <button
                   type="button"
                   onClick={() => update.mutate({ id: selected.id, notes })}
-                  className="mt-2.5 px-4 py-2 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-black text-xs font-extrabold uppercase tracking-wider transition-all shadow-[0_0_12px_rgba(16,185,129,0.3)]"
+                  className="mt-2.5 px-5 py-2.5 rounded-2xl bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] text-xs font-bold tracking-wide transition-all shadow-soft active:scale-95 font-outfit"
                 >
                   Izohni Saqlash
                 </button>
               </div>
 
-              <div className="flex justify-between items-center pt-4 border-t border-slate-200/80 dark:border-white/10">
+              <div className="flex justify-between items-center pt-4 border-t border-stone-200/80 dark:border-stone-800">
                 <button
                   type="button"
                   onClick={() => {
                     if (confirm("Ushbu murojaatni o'chirmoqchimisiz?")) remove.mutate(selected.id)
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 px-3 py-2 rounded-xl transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 px-3 py-2 rounded-2xl transition-colors font-outfit"
                 >
                   <Trash2 className="w-4 h-4" />
                   <span>O'chirish</span>
@@ -308,7 +296,7 @@ export default function LeadsPage() {
                 <button
                   type="button"
                   onClick={() => setSelected(null)}
-                  className="px-5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-xs font-bold text-slate-700 dark:text-zinc-300 transition-colors"
+                  className="px-5 py-2 rounded-2xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-bold text-stone-700 dark:text-stone-300 transition-colors font-outfit"
                 >
                   Yopish
                 </button>

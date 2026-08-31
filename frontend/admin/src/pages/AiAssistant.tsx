@@ -3,7 +3,7 @@ import { api } from '@/lib/api'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Brain, Send, Bot, User, Trash2 } from 'lucide-react'
+import { Brain, Send, Bot, User, Trash2, Sparkles } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 
 interface Message {
@@ -36,7 +36,6 @@ export function AiAssistantPage() {
   const [loading, setLoading] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
-  // Scroll to bottom when new messages arrive
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
@@ -50,7 +49,6 @@ export function AiAssistantPage() {
     
     const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     
-    // Add user message
     setMessages((prev) => [...prev, { sender: 'admin', text: userText, time: timeNow }])
     setLoading(true)
 
@@ -92,7 +90,6 @@ export function AiAssistantPage() {
           }, 400)
         }
 
-        // Hot-reload all dashboard screens
         qc.invalidateQueries()
       }
     } catch (err) {
@@ -121,33 +118,36 @@ export function AiAssistantPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl h-[calc(100vh-8rem)] flex flex-col">
-      {/* Page Header */}
-      <div className="flex items-center justify-between border-b border-border/20 pb-4 shrink-0">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2">
-            <Brain className="h-7 w-7 text-accent" />
+    <div className="space-y-6 max-w-4xl h-[calc(100vh-8rem)] flex flex-col font-outfit pb-6">
+      {/* Title Header Banner */}
+      <div className="flex items-center justify-between p-6 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl shrink-0">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-[#FFE4E1] dark:bg-[#FFB7B2]/15 border border-[#FFB7B2]/40 text-[#292524] dark:text-[#FFB7B2] text-[11px] font-semibold tracking-wide shadow-soft-sm">
+            <Brain className="w-3.5 h-3.5" />
+            <span>AI Boshqaruv Maslahatchisi</span>
+          </div>
+          <h1 className="text-2xl font-bold text-[#292524] dark:text-[#FDFCF8] tracking-tight">
             AI Biznes Yordamchi
           </h1>
-          <p className="text-sm text-text-muted mt-1">
+          <p className="text-xs text-[#78716C] dark:text-[#A8A29E] font-medium">
             Restoraningiz tahlillari va menyu bo'yicha shaxsiy AI maslahatchi
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={clearChat} className="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20">
+        <Button variant="outline" size="sm" onClick={clearChat} className="rounded-2xl border-stone-200 dark:border-stone-700 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 text-xs font-bold">
           <Trash2 className="h-4 w-4 mr-1.5" />
           Tozalash
         </Button>
       </div>
 
       {/* Chat Area Card */}
-      <Card className="flex-1 flex flex-col border-border/40 overflow-hidden glass">
-        <CardHeader className="py-3 px-4 border-b border-border/20 shrink-0 bg-surface/30">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Bot className="h-4 w-4 text-accent" />
+      <Card className="flex-1 flex flex-col border border-stone-200/90 dark:border-stone-800 overflow-hidden bg-white/95 dark:bg-[#24211E]/95 rounded-[2rem] shadow-soft-md">
+        <CardHeader className="py-3.5 px-6 border-b border-stone-100 dark:border-stone-800 shrink-0 bg-stone-50/50 dark:bg-stone-900/30">
+          <CardTitle className="text-sm font-bold flex items-center gap-2 text-[#292524] dark:text-[#FDFCF8]">
+            <Bot className="h-4 w-4 text-[#292524] dark:text-[#FFB7B2]" />
             Llama-3.3 Biznes Konsultant
           </CardTitle>
         </CardHeader>
-        <CardContent className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0 bg-surface/10">
+        <CardContent className="flex-1 overflow-y-auto p-6 space-y-4 min-h-0 bg-stone-50/30 dark:bg-stone-950/20 custom-scrollbar">
           {messages.map((msg, idx) => (
             <div
               key={idx}
@@ -157,10 +157,10 @@ export function AiAssistantPage() {
             >
               {/* Avatar */}
               <div
-                className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 shadow-sm ${
+                className={`h-9 w-9 rounded-2xl flex items-center justify-center shrink-0 shadow-soft-sm font-bold ${
                   msg.sender === 'admin'
-                    ? 'bg-accent text-white'
-                    : 'bg-surface-elevated border border-border/40 text-accent'
+                    ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524]'
+                    : 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 dark:bg-stone-800 dark:text-[#FFB7B2]'
                 }`}
               >
                 {msg.sender === 'admin' ? (
@@ -173,22 +173,22 @@ export function AiAssistantPage() {
               {/* Message Bubble */}
               <div className="space-y-1">
                 {msg.text.startsWith('🔔') ? (
-                  <div className="rounded-2xl px-4 py-3 text-sm font-semibold leading-relaxed bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 rounded-tl-none shadow-sm flex items-center gap-2">
+                  <div className="rounded-[1.5rem] px-4 py-3 text-xs font-semibold leading-relaxed bg-[#E8EFE8] border border-stone-200 text-[#292524] dark:bg-stone-800 dark:text-[#FDFCF8] rounded-tl-none shadow-soft-sm flex items-center gap-2">
                     <span>{msg.text}</span>
                   </div>
                 ) : (
                   <div
-                    className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm ${
+                    className={`rounded-[1.5rem] px-4 py-3 text-sm leading-relaxed shadow-soft-sm font-medium ${
                       msg.sender === 'admin'
-                        ? 'bg-accent text-white rounded-tr-none'
-                        : 'bg-surface-elevated border border-border/30 text-text rounded-tl-none'
+                        ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] rounded-tr-none'
+                        : 'bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 text-[#292524] dark:text-[#FDFCF8] rounded-tl-none'
                     }`}
                   >
                     <p className="whitespace-pre-line">{msg.text}</p>
                   </div>
                 )}
                 <div
-                  className={`text-[10px] text-text-muted px-1 ${
+                  className={`text-[10px] text-[#78716C] dark:text-stone-500 px-1 font-semibold ${
                     msg.sender === 'admin' ? 'text-right' : 'text-left'
                   }`}
                 >
@@ -201,13 +201,13 @@ export function AiAssistantPage() {
           {/* Loading Indicator */}
           {loading && (
             <div className="flex gap-3 max-w-[85%] mr-auto">
-              <div className="h-8 w-8 rounded-full bg-surface-elevated border border-border/40 text-accent flex items-center justify-center shrink-0 animate-pulse">
+              <div className="h-9 w-9 rounded-2xl bg-[#FFE4E1] border border-[#FFB7B2]/40 text-[#292524] flex items-center justify-center shrink-0 animate-pulse font-bold">
                 <Bot className="h-4 w-4" />
               </div>
-              <div className="bg-surface-elevated border border-border/30 rounded-2xl rounded-tl-none px-4 py-3 shadow-sm flex items-center gap-1">
-                <span className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span className="w-1.5 h-1.5 bg-accent rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+              <div className="bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 rounded-[1.5rem] rounded-tl-none px-4 py-3 shadow-soft-sm flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 bg-[#292524] dark:bg-[#FFB7B2] rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-1.5 h-1.5 bg-[#292524] dark:bg-[#FFB7B2] rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-1.5 h-1.5 bg-[#292524] dark:bg-[#FFB7B2] rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
             </div>
           )}
@@ -215,17 +215,17 @@ export function AiAssistantPage() {
         </CardContent>
 
         {/* Input Bar */}
-        <div className="p-3 border-t border-border/20 shrink-0 bg-surface/30">
+        <div className="p-4 border-t border-stone-100 dark:border-stone-800 shrink-0 bg-white/50 dark:bg-stone-900/40">
           <form onSubmit={handleSendMessage} className="flex gap-2">
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Maslahatchiga savol yozing... (masalan: 'bugungi sotuvlarimizni tahlil qilib ber')"
-              className="flex-1"
+              className="flex-1 rounded-2xl border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900"
               required
               disabled={loading}
             />
-            <Button type="submit" disabled={loading || !input.trim()}>
+            <Button type="submit" disabled={loading || !input.trim()} className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold rounded-2xl shadow-soft px-5">
               <Send className="h-4 w-4" />
             </Button>
           </form>

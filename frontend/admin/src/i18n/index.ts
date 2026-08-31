@@ -27,6 +27,7 @@ const resources = {
         logout: 'Chiqish',
       },
       dashboard: {
+        title: 'Boshqaruv Paneli',
         today_orders: 'Bugungi buyurtmalar',
         today_revenue: 'Bugungi tushum',
         pending: 'Kutilmoqda',
@@ -198,6 +199,7 @@ const resources = {
         logout: 'Выйти',
       },
       dashboard: {
+        title: 'Панель Управления',
         today_orders: 'Заказов сегодня',
         today_revenue: 'Выручка сегодня',
         pending: 'Ожидают',

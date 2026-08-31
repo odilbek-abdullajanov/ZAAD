@@ -16,8 +16,9 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 @router.post("/login", response_model=TokenResponse)
 async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)) -> TokenResponse:
+    username = body.username.strip()
     admin = await db.scalar(
-        select(AdminUser).where(AdminUser.username == body.username)
+        select(AdminUser).where(AdminUser.username == username)
     )
     if not admin or not verify_password(body.password, admin.password_hash):
         raise HTTPException(
@@ -30,10 +31,11 @@ async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)) -> Token
             detail="Foydalanuvchi faol emas",
         )
 
+    role_str = admin.role.value if hasattr(admin.role, "value") else str(admin.role)
     token = create_access_token(
         admin_id=admin.id,
         username=admin.username,
-        role=admin.role.value,
+        role=role_str,
         restaurant_id=admin.restaurant_id,
     )
     return TokenResponse(access_token=token, expires_in_hours=settings.jwt_expire_hours)

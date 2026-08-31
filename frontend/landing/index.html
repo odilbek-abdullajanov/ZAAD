@@ -4,38 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="ZAAD — Restoran biznesini boshqarish uchun zamonaviy SaaS platforma. Smart QR menyu, NFC, bron va analitika." />
-    <title>ZAAD — Restoran Biznesi uchun Raqamli Ekosistema</title>
+    <meta name="description" content="ZAAD — Restoran biznesi uchun osoyishta raqamli ekotizim. Smart QR menyu, NFC, Telegram Bot va oshxona boshqaruvi." />
+    <title>ZAAD — Restoran Biznesi uchun Raqamli Ekotizim</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Manrope:wght@200;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <meta name="color-scheme" content="light dark" />
-    <script>
-      (function () {
-        try {
-          var mode = localStorage.getItem('dasturxon_landing_theme') || 'auto';
-          var isDark = false;
-          if (mode === 'dark') {
-            isDark = true;
-          } else if (mode === 'light') {
-            isDark = false;
-          } else {
-            // Auto / System preference
-            isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          }
-          var root = document.documentElement;
-          if (isDark) {
-            root.classList.add('dark');
-            root.style.setProperty('color-scheme', 'dark');
-          } else {
-            root.classList.remove('dark');
-            root.style.setProperty('color-scheme', 'only light');
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Reenie+Beanie&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-white dark:bg-black text-slate-900 dark:text-white selection-emerald font-inter antialiased overflow-x-hidden transition-colors duration-300">
+  <body class="bg-[#FDFCF8] text-[#292524] font-outfit antialiased overflow-x-hidden selection:bg-[#FFB7B2] selection:text-[#292524]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,0 +1,8 @@
+<svg width="560" height="160" viewBox="0 0 560 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">ZAAD</title>
+  <desc id="desc">ZAAD logo: a refined coral Z monogram inside a rounded dark tile.</desc>
+  <rect x="8" y="8" width="144" height="144" rx="42" fill="#292524"/>
+  <path d="M53 47.5H109.5C115.1 47.5 118.2 54 114.7 58.4L76.8 106.5H112.5" stroke="#FFB7B2" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="119.5" cy="40.5" r="7.5" fill="#E8EFE8"/>
+  <text x="178" y="103" fill="#292524" font-family="Outfit, Avenir Next, Helvetica Neue, Arial, sans-serif" font-size="78" font-weight="650" letter-spacing="-5">ZAAD</text>
+</svg>

@@ -19,9 +19,9 @@ interface CreatedCreds {
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  active: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
-  inactive: 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-white/5',
-  suspended: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
+  active: 'bg-[#E8EFE8] text-[#292524] border-stone-200 dark:border-stone-700',
+  inactive: 'bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300 border-stone-200 dark:border-stone-700',
+  suspended: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-900/40',
 }
 
 export default function RestaurantsPage() {
@@ -114,18 +114,18 @@ export default function RestaurantsPage() {
   )
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-outfit">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-3xl bg-white/90 dark:bg-zinc-950/80 border border-slate-200/90 dark:border-white/10 shadow-lg dark:shadow-none backdrop-blur-xl">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[#10b981] text-xs font-mono font-bold uppercase tracking-wider mb-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE4E1] dark:bg-[#FFB7B2]/15 border border-[#FFB7B2]/40 text-[#292524] dark:text-[#FFB7B2] text-[11px] font-semibold tracking-wide mb-1 shadow-soft-sm">
             <Building2 className="w-3.5 h-3.5" />
-            <span>RESTORANLAR BOSHQARUVI ({restaurants.length})</span>
+            <span>Restoranlar Boshqaruvi ({restaurants.length})</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-manrope text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#292524] dark:text-[#FDFCF8] tracking-tight">
             Barcha Restoranlar
           </h1>
-          <p className="text-sm text-slate-600 dark:text-zinc-400 font-light">
+          <p className="text-sm text-[#78716C] dark:text-[#A8A29E] font-medium">
             Platformaga ulangan barcha restoranlar, botlar va admin hisoblari
           </p>
         </div>
@@ -133,29 +133,29 @@ export default function RestaurantsPage() {
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#10b981] hover:bg-emerald-400 text-black font-extrabold text-xs uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(16,185,129,0.35)] shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs sm:text-sm tracking-wide transition-all shadow-soft active:scale-95 shrink-0"
         >
-          <Plus className="w-4 h-4 text-black stroke-[3]" />
+          <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>Yangi Restoran</span>
         </button>
       </div>
 
       {/* Search Filter Bar */}
       <div className="relative">
-        <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
+        <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 dark:text-stone-500" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Restoran nomi, bot yoki manzil bo'yicha qidirish..."
-          className="w-full pl-11 pr-4 py-3 bg-white/90 dark:bg-zinc-950/80 border border-slate-200/90 dark:border-white/10 rounded-2xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-600 text-sm focus:outline-none focus:border-[#10b981] transition-all shadow-sm"
+          className="w-full pl-11 pr-4 py-3 bg-white/95 dark:bg-[#24211E]/95 border border-stone-200/90 dark:border-stone-800 rounded-2xl text-[#292524] dark:text-white placeholder-stone-400 dark:placeholder-stone-600 text-sm focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all shadow-soft-sm font-outfit"
         />
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-white/90 dark:bg-zinc-950/80 rounded-3xl border border-slate-200/90 dark:border-white/10 py-16 text-center shadow-sm">
-          <Building2 className="w-12 h-12 mx-auto text-slate-300 dark:text-zinc-700 mb-2" />
-          <p className="text-slate-500 dark:text-zinc-400 text-sm font-medium">
+        <div className="bg-white/90 dark:bg-[#24211E]/90 rounded-[2rem] border border-stone-200/90 dark:border-stone-800 py-16 text-center shadow-soft-sm">
+          <Building2 className="w-12 h-12 mx-auto text-stone-300 dark:text-stone-700 mb-2" />
+          <p className="text-stone-500 dark:text-stone-400 text-sm font-medium">
             {restaurants.length === 0 ? "Hozircha restoran mavjud emas" : "Mos restoran topilmadi"}
           </p>
         </div>
@@ -164,7 +164,7 @@ export default function RestaurantsPage() {
           {filtered.map((r) => (
             <div
               key={r.id}
-              className="bg-white/90 dark:bg-zinc-950/80 rounded-3xl border border-slate-200/90 dark:border-white/10 p-5 hover:border-[#10b981]/50 hover:shadow-xl dark:hover:shadow-[0_0_30px_rgba(16,185,129,0.12)] transition-all cursor-pointer flex flex-col justify-between group"
+              className="bg-white/95 dark:bg-[#24211E]/95 rounded-[1.75rem] border border-stone-200/90 dark:border-stone-800 p-5 hover:border-[#FFB7B2]/60 hover:shadow-soft-md transition-all cursor-pointer flex flex-col justify-between group shadow-soft-sm"
               onClick={() => navigate(`/restaurants/${r.id}`)}
             >
               <div>
@@ -173,26 +173,26 @@ export default function RestaurantsPage() {
                     <img
                       src={r.logo_url}
                       alt=""
-                      className="w-12 h-12 rounded-2xl object-cover border border-slate-200 dark:border-white/10 shrink-0"
+                      className="w-12 h-12 rounded-2xl object-cover border border-stone-200 dark:border-stone-700 shrink-0"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-black font-extrabold text-xl shadow-md shrink-0">
+                    <div className="w-12 h-12 rounded-2xl bg-[#FFE4E1] flex items-center justify-center text-[#292524] font-bold text-xl shadow-soft-sm shrink-0">
                       🍽
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-extrabold font-manrope text-slate-900 dark:text-white text-base truncate group-hover:text-[#10b981] transition-colors">
+                    <h3 className="font-bold text-[#292524] dark:text-[#FDFCF8] text-base truncate group-hover:text-[#FF857F] transition-colors">
                       {r.name}
                     </h3>
                     {r.bot_username && (
-                      <p className="text-xs font-mono text-slate-500 dark:text-zinc-400 truncate">
+                      <p className="text-xs text-[#78716C] dark:text-[#A8A29E] truncate">
                         @{r.bot_username}
                       </p>
                     )}
                   </div>
                   <span
-                    className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold uppercase border ${
-                      STATUS_COLOR[r.status] ?? 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'
+                    className={`text-[11px] px-3 py-1 rounded-full font-semibold border ${
+                      STATUS_COLOR[r.status] ?? 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
                     }`}
                   >
                     {r.status === 'active' ? 'Faol' : r.status === 'suspended' ? "To'xtatilgan" : r.status}
@@ -200,22 +200,22 @@ export default function RestaurantsPage() {
                 </div>
 
                 {r.description && (
-                  <p className="text-xs text-slate-600 dark:text-zinc-400 mt-3 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-3 line-clamp-2 leading-relaxed font-normal">
                     {r.description}
                   </p>
                 )}
 
                 {(r.phone || r.address) && (
-                  <div className="mt-3 space-y-1 text-xs text-slate-500 dark:text-zinc-400">
+                  <div className="mt-3 space-y-1 text-xs text-[#78716C] dark:text-[#A8A29E]">
                     {r.phone && (
                       <div className="flex items-center gap-1.5 truncate">
-                        <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <Phone className="w-3.5 h-3.5 text-stone-400 shrink-0" />
                         <span>{r.phone}</span>
                       </div>
                     )}
                     {r.address && (
                       <div className="flex items-center gap-1.5 truncate">
-                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-stone-400 shrink-0" />
                         <span className="truncate">{r.address}</span>
                       </div>
                     )}
@@ -223,7 +223,7 @@ export default function RestaurantsPage() {
                 )}
               </div>
 
-              <div className="flex gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-white/5">
+              <div className="flex gap-2 mt-4 pt-3 border-t border-stone-100 dark:border-stone-800">
                 {r.status === 'active' ? (
                   <button
                     type="button"
@@ -232,7 +232,7 @@ export default function RestaurantsPage() {
                       if (confirm(`"${r.name}" restoranini to'xtatmoqchimisiz?`))
                         toggleStatus.mutate({ id: r.id, status: 'suspended' })
                     }}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 transition-all"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/30 dark:hover:bg-rose-950/50 dark:text-rose-300 border border-rose-200 dark:border-rose-900/40 transition-all font-outfit"
                   >
                     <PowerOff className="w-3.5 h-3.5" />
                     <span>To'xtatish</span>
@@ -244,7 +244,7 @@ export default function RestaurantsPage() {
                       e.stopPropagation()
                       toggleStatus.mutate({ id: r.id, status: 'active' })
                     }}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 transition-all"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#E8EFE8] hover:bg-[#d8e3d8] text-[#292524] dark:bg-stone-800 dark:text-[#FDFCF8] border border-stone-200 dark:border-stone-700 transition-all font-outfit"
                   >
                     <Power className="w-3.5 h-3.5" />
                     <span>Faollashtirish</span>
@@ -260,16 +260,16 @@ export default function RestaurantsPage() {
       {adding && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="absolute inset-0 bg-black/70 backdrop-blur-md"
+            className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm"
             onClick={() => setAdding(false)}
           />
-          <div className="relative bg-white dark:bg-zinc-950 border border-slate-200 dark:border-white/10 rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto z-10 text-slate-900 dark:text-white">
-            <div className="p-6 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between">
+          <div className="relative bg-[#FDFCF8] dark:bg-[#1C1917] border border-stone-200 dark:border-stone-800 rounded-[2.5rem] shadow-soft-xl max-w-lg w-full max-h-[90vh] overflow-y-auto z-10 text-[#292524] dark:text-white font-outfit">
+            <div className="p-6 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between">
               <div>
-                <h2 className="font-extrabold font-manrope text-xl text-slate-900 dark:text-white">
+                <h2 className="font-bold text-xl text-[#292524] dark:text-[#FDFCF8]">
                   Yangi Restoran Qo'shish
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                <p className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5">
                   Restoran parametrlari va admin hisobi
                 </p>
               </div>
@@ -277,7 +277,7 @@ export default function RestaurantsPage() {
 
             <form onSubmit={onSubmit} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+                <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
                   Restoran Nomi *
                 </label>
                 <input
@@ -286,12 +286,12 @@ export default function RestaurantsPage() {
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   required
                   placeholder="Masalan: Sultan Lounge"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-[#10b981] transition-all"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-sm focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all font-outfit"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+                <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
                   Tavsif
                 </label>
                 <textarea
@@ -301,12 +301,12 @@ export default function RestaurantsPage() {
                   }
                   rows={2}
                   placeholder="Restoran haqida qisqacha ma'lumot..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-[#10b981] transition-all resize-none"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-sm focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all resize-none font-outfit"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+                <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
                   Mijozlar Telegram Bot Token *
                 </label>
                 <input
@@ -315,12 +315,12 @@ export default function RestaurantsPage() {
                   onChange={(e) => setForm({ ...form, bot_token: e.target.value })}
                   required
                   placeholder="123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-[#10b981] transition-all"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-xs focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+                <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
                   Ofitsiant Bot Token (Ixtiyoriy)
                 </label>
                 <input
@@ -328,13 +328,13 @@ export default function RestaurantsPage() {
                   value={form.waiter_bot_token}
                   onChange={(e) => setForm({ ...form, waiter_bot_token: e.target.value })}
                   placeholder="8861532345:AAHH2w..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-[#10b981] transition-all"
+                  className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-xs focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all font-mono"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
                     Telefon Raqami
                   </label>
                   <input
@@ -342,11 +342,11 @@ export default function RestaurantsPage() {
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     placeholder="+998 90 123 45 67"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-[#10b981] transition-all"
+                    className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-sm focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all font-outfit"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
                     Manzil
                   </label>
                   <input
@@ -354,18 +354,18 @@ export default function RestaurantsPage() {
                     value={form.address}
                     onChange={(e) => setForm({ ...form, address: e.target.value })}
                     placeholder="Toshkent sh., Amir Temur ko'chasi"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-[#10b981] transition-all"
+                    className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-sm focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all font-outfit"
                   />
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-200/80 dark:border-white/10">
-                <p className="text-xs font-mono uppercase font-bold text-[#10b981] mb-3">
+              <div className="pt-4 border-t border-stone-200/80 dark:border-stone-800">
+                <p className="text-xs font-semibold text-[#292524] dark:text-[#FFB7B2] mb-3">
                   🔐 Restoran Admin Hisobi
                 </p>
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
                       Admin Login *
                     </label>
                     <input
@@ -377,11 +377,11 @@ export default function RestaurantsPage() {
                       required
                       minLength={3}
                       placeholder="admin_sultan"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-mono text-sm focus:outline-none focus:border-[#10b981] transition-all"
+                      className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-sm focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all font-outfit"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
                       Admin Parol *
                     </label>
                     <input
@@ -393,11 +393,11 @@ export default function RestaurantsPage() {
                       required
                       minLength={6}
                       placeholder="••••••••"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-mono text-sm focus:outline-none focus:border-[#10b981] transition-all"
+                      className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-sm focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all font-outfit"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+                    <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
                       Admin To'liq Ismi
                     </label>
                     <input
@@ -407,14 +407,14 @@ export default function RestaurantsPage() {
                         setForm({ ...form, admin_full_name: e.target.value })
                       }
                       placeholder="Anvar Qodirov"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-[#10b981] transition-all"
+                      className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-sm focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all font-outfit"
                     />
                   </div>
                 </div>
               </div>
 
               {error && (
-                <div className="bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs rounded-xl p-3">
+                <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40 text-rose-700 dark:text-rose-300 text-xs rounded-2xl p-3.5 font-medium">
                   {error}
                 </div>
               )}
@@ -423,14 +423,14 @@ export default function RestaurantsPage() {
                 <button
                   type="button"
                   onClick={() => setAdding(false)}
-                  className="flex-1 py-3 rounded-2xl border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-all uppercase"
+                  className="flex-1 py-3 rounded-2xl border border-stone-200 dark:border-stone-800 text-xs font-bold text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-900 transition-all font-outfit"
                 >
                   Bekor Qilish
                 </button>
                 <button
                   type="submit"
                   disabled={create.isPending}
-                  className="flex-1 py-3 rounded-2xl bg-[#10b981] hover:bg-emerald-400 text-black text-xs font-extrabold uppercase tracking-wider transition-all disabled:opacity-50 shadow-[0_0_20px_rgba(16,185,129,0.35)]"
+                  className="flex-1 py-3 rounded-2xl bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] text-xs font-bold tracking-wide transition-all disabled:opacity-50 shadow-soft active:scale-95 font-outfit"
                 >
                   {create.isPending ? 'Yaratilmoqda...' : 'Yaratish'}
                 </button>

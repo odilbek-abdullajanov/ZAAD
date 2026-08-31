@@ -3,41 +3,41 @@
 @tailwind utilities;
 
 /* ============================================
-   Noir Black / White & Emerald Tokens (Admin)
+   Softly Warm Pastel & Stone Tokens (Admin)
    ============================================ */
 
 @layer base {
   :root {
-    --bg: 0 0% 98%;
-    --bg-secondary: 220 14% 96%;
+    --bg: 45 35% 98%; /* #FDFCF8 */
+    --bg-secondary: 40 20% 95%; /* #F7F5EE */
     --surface: 0 0% 100%;
     --surface-elevated: 0 0% 100%;
 
-    --glass-bg: 0 0% 100% / 0.85;
-    --glass-bg-strong: 0 0% 100% / 0.95;
-    --glass-bg-subtle: 0 0% 100% / 0.5;
-    --glass-border: 220 13% 90% / 0.9;
+    --glass-bg: 0 0% 100% / 0.88;
+    --glass-bg-strong: 0 0% 100% / 0.96;
+    --glass-bg-subtle: 45 35% 98% / 0.6;
+    --glass-border: 30 10% 89% / 0.8;
 
-    --accent: 160 84% 39%; /* Emerald #10b981 */
-    --accent-foreground: 0 0% 100%;
-    --accent-2: 38 92% 50%; /* Sunset Gold */
-    --accent-3: 262 83% 58%; /* Royal Violet */
-    --success: 160 84% 39%; /* Emerald */
+    --accent: 5 100% 85%; /* Soft Coral #FFB7B2 */
+    --accent-foreground: 20 14% 17%;
+    --accent-2: 120 16% 92%; /* Sage #E8EFE8 */
+    --accent-3: 257 24% 94%; /* Lavender #EFEDF4 */
+    --success: 120 20% 40%;
     --warning: 38 92% 50%;
-    --danger: 343 89% 59%;
-    --pink: 348 100% 59%;
+    --danger: 5 85% 60%;
+    --pink: 5 100% 85%;
 
-    --text: 240 20% 7%;
-    --text-secondary: 240 10% 30%;
-    --text-muted: 240 10% 48%;
+    --text: 20 14% 17%; /* Dark Stone #292524 */
+    --text-secondary: 25 5% 45%; /* Muted Stone #78716C */
+    --text-muted: 25 5% 65%; /* Stone-400 */
 
-    --border: 220 13% 90%;
-    --border-strong: 220 13% 82%;
+    --border: 30 10% 89%; /* #E7E5E4 */
+    --border-strong: 30 10% 80%;
 
-    --radius-card: 1.25rem;
-    --radius-button: 0.75rem;
+    --radius-card: 1.5rem;
+    --radius-button: 0.875rem;
     --radius-pill: 9999px;
-    --radius: 0.75rem;
+    --radius: 0.875rem;
 
     --background: var(--bg);
     --foreground: var(--text);
@@ -45,8 +45,8 @@
     --card-foreground: var(--text);
     --popover: var(--surface);
     --popover-foreground: var(--text);
-    --primary: var(--accent);
-    --primary-foreground: var(--accent-foreground);
+    --primary: 20 14% 17%; /* Charcoal buttons */
+    --primary-foreground: 0 0% 100%;
     --secondary: var(--bg-secondary);
     --secondary-foreground: var(--text);
     --muted: var(--bg-secondary);
@@ -61,31 +61,34 @@
   :root.dark,
   .dark {
     color-scheme: dark;
-    --bg: 0 0% 0%; /* Noir Pitch Black */
-    --bg-secondary: 240 10% 6%;
-    --surface: 240 10% 5%;
-    --surface-elevated: 240 10% 9%;
+    --bg: 20 14% 10%; /* Soft Dark Stone #1C1917 */
+    --bg-secondary: 20 10% 14%; /* #24211E */
+    --surface: 20 10% 16%; /* #292524 */
+    --surface-elevated: 20 10% 20%;
 
-    --glass-bg: 240 10% 5% / 0.85;
-    --glass-bg-strong: 240 10% 4% / 0.95;
-    --glass-bg-subtle: 0 0% 100% / 0.04;
-    --glass-border: 0 0% 100% / 0.09;
+    --glass-bg: 20 10% 16% / 0.88;
+    --glass-bg-strong: 20 10% 14% / 0.96;
+    --glass-bg-subtle: 20 10% 16% / 0.5;
+    --glass-border: 20 10% 24% / 0.8;
 
-    --accent: 160 84% 45%; /* Vibrant Emerald */
-    --accent-foreground: 0 0% 0%;
-    --accent-2: 38 92% 55%;
-    --accent-3: 262 83% 64%;
-    --success: 160 84% 45%;
+    --accent: 5 100% 85%; /* Soft Coral #FFB7B2 */
+    --accent-foreground: 20 14% 17%;
+    --accent-2: 120 16% 85%;
+    --accent-3: 257 24% 88%;
+    --success: 120 30% 65%;
     --warning: 38 92% 55%;
-    --danger: 343 89% 62%;
-    --pink: 348 100% 60%;
+    --danger: 5 85% 65%;
+    --pink: 5 100% 85%;
 
-    --text: 0 0% 100%;
-    --text-secondary: 240 5% 75%;
-    --text-muted: 240 5% 55%;
+    --text: 45 35% 98%; /* Cream #FDFCF8 */
+    --text-secondary: 25 5% 65%; /* Stone-400 */
+    --text-muted: 25 5% 50%;
 
-    --border: 240 6% 15%;
-    --border-strong: 240 6% 22%;
+    --border: 20 10% 24%;
+    --border-strong: 20 10% 32%;
+
+    --primary: 5 100% 85%;
+    --primary-foreground: 20 14% 17%;
   }
 }
 
@@ -94,7 +97,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased font-inter;
+    @apply bg-background text-foreground antialiased font-outfit;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 }

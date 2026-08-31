@@ -74,28 +74,28 @@ function TariffEditor({
 
   return (
     <div
-      className={`border rounded-3xl p-6 sm:p-7 bg-white/90 dark:bg-zinc-950/80 shadow-sm transition-all ${
+      className={`border rounded-[2rem] p-6 sm:p-7 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm transition-all ${
         tariff.is_highlighted
-          ? 'border-[#10b981] ring-1 ring-[#10b981]/30 dark:shadow-[0_0_30px_rgba(16,185,129,0.1)]'
-          : 'border-slate-200/90 dark:border-white/10'
+          ? 'border-[#FFB7B2] ring-2 ring-[#FFB7B2]/30 shadow-soft-md'
+          : 'border-stone-200/90 dark:border-stone-800'
       } ${tariff.is_active ? '' : 'opacity-50'}`}
     >
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2">
           {tariff.is_highlighted && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-500/10 border border-emerald-500/20 text-[#10b981] px-2.5 py-1 rounded-full">
-              <Sparkles className="w-3 h-3" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-[#FFE4E1] dark:bg-[#292524] text-[#292524] dark:text-[#FFB7B2] border border-[#FFB7B2]/40 px-3 py-1 rounded-full shadow-soft-sm">
+              <Sparkles className="w-3 h-3 text-[#FF857F]" />
               <span>Tavsiya etiladi</span>
             </span>
           )}
-          <code className="text-xs font-mono text-slate-400 dark:text-zinc-500 font-bold">{tariff.id}</code>
+          <code className="text-xs text-[#78716C] dark:text-[#A8A29E] font-semibold">{tariff.id}</code>
         </div>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => onMove(-1)}
             disabled={idx === 0}
-            className="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 transition"
+            className="p-1.5 text-stone-400 hover:text-stone-900 dark:hover:text-white disabled:opacity-30 transition"
             title="Yuqoriga"
           >
             <ArrowUp className="w-4 h-4" />
@@ -104,7 +104,7 @@ function TariffEditor({
             type="button"
             onClick={() => onMove(1)}
             disabled={idx === total - 1}
-            className="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 transition"
+            className="p-1.5 text-stone-400 hover:text-stone-900 dark:hover:text-white disabled:opacity-30 transition"
             title="Pastga"
           >
             <ArrowDown className="w-4 h-4" />
@@ -112,7 +112,7 @@ function TariffEditor({
           <button
             type="button"
             onClick={onDuplicate}
-            className="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
+            className="p-1.5 text-stone-400 hover:text-stone-900 dark:hover:text-white transition"
             title="Nusxa olish"
           >
             <Copy className="w-4 h-4" />
@@ -133,7 +133,7 @@ function TariffEditor({
       {/* Nom + narx */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
         <div>
-          <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
             🇺🇿 Nomi
           </label>
           <input
@@ -141,11 +141,11 @@ function TariffEditor({
             value={tariff.name_uz}
             onChange={(e) => onChange({ name_uz: e.target.value })}
             placeholder="Standard"
-            className="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#10b981]"
+            className="w-full px-3.5 py-2 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-xs text-[#292524] dark:text-white focus:outline-none focus:border-[#FFB7B2]"
           />
         </div>
         <div>
-          <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
             🇷🇺 Nomi
           </label>
           <input
@@ -153,11 +153,11 @@ function TariffEditor({
             value={tariff.name_ru}
             onChange={(e) => onChange({ name_ru: e.target.value })}
             placeholder="Стандарт"
-            className="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#10b981]"
+            className="w-full px-3.5 py-2 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-xs text-[#292524] dark:text-white focus:outline-none focus:border-[#FFB7B2]"
           />
         </div>
         <div>
-          <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
             🇺🇿 Narx
           </label>
           <input
@@ -165,11 +165,11 @@ function TariffEditor({
             value={tariff.price_uz}
             onChange={(e) => onChange({ price_uz: e.target.value })}
             placeholder="299 000 so'm"
-            className="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#10b981]"
+            className="w-full px-3.5 py-2 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-xs text-[#292524] dark:text-white focus:outline-none focus:border-[#FFB7B2]"
           />
         </div>
         <div>
-          <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
             🇷🇺 Narx
           </label>
           <input
@@ -177,11 +177,11 @@ function TariffEditor({
             value={tariff.price_ru}
             onChange={(e) => onChange({ price_ru: e.target.value })}
             placeholder="299 000 сум"
-            className="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#10b981]"
+            className="w-full px-3.5 py-2 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-xs text-[#292524] dark:text-white focus:outline-none focus:border-[#FFB7B2]"
           />
         </div>
         <div>
-          <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
             🇺🇿 Davriylik
           </label>
           <input
@@ -189,11 +189,11 @@ function TariffEditor({
             value={tariff.period_uz}
             onChange={(e) => onChange({ period_uz: e.target.value })}
             placeholder="/oy"
-            className="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#10b981]"
+            className="w-full px-3.5 py-2 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-xs text-[#292524] dark:text-white focus:outline-none focus:border-[#FFB7B2]"
           />
         </div>
         <div>
-          <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
             🇷🇺 Davriylik
           </label>
           <input
@@ -201,11 +201,11 @@ function TariffEditor({
             value={tariff.period_ru}
             onChange={(e) => onChange({ period_ru: e.target.value })}
             placeholder="/мес"
-            className="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#10b981]"
+            className="w-full px-3.5 py-2 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-xs text-[#292524] dark:text-white focus:outline-none focus:border-[#FFB7B2]"
           />
         </div>
         <div>
-          <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
             🇺🇿 Belgisi (badge)
           </label>
           <input
@@ -213,11 +213,11 @@ function TariffEditor({
             value={tariff.badge_uz}
             onChange={(e) => onChange({ badge_uz: e.target.value })}
             placeholder="POPULAR / XIT"
-            className="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#10b981]"
+            className="w-full px-3.5 py-2 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-xs text-[#292524] dark:text-white focus:outline-none focus:border-[#FFB7B2]"
           />
         </div>
         <div>
-          <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
             🇷🇺 Belgisi (badge)
           </label>
           <input
@@ -225,7 +225,7 @@ function TariffEditor({
             value={tariff.badge_ru}
             onChange={(e) => onChange({ badge_ru: e.target.value })}
             placeholder="ХИТ"
-            className="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#10b981]"
+            className="w-full px-3.5 py-2 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-xs text-[#292524] dark:text-white focus:outline-none focus:border-[#FFB7B2]"
           />
         </div>
       </div>
@@ -235,15 +235,15 @@ function TariffEditor({
         {(['uz', 'ru'] as const).map((lang) => {
           const featItems = lang === 'uz' ? tariff.features_uz : tariff.features_ru
           return (
-            <div key={lang} className="bg-slate-50 dark:bg-zinc-900/60 p-4 rounded-2xl border border-slate-200/60 dark:border-white/5">
+            <div key={lang} className="bg-stone-50 dark:bg-stone-900 p-4 rounded-2xl border border-stone-200 dark:border-stone-800">
               <div className="flex items-center justify-between mb-3">
-                <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400">
+                <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
                   {lang === 'uz' ? "🇺🇿 Xususiyatlar Ro'yxati" : '🇷🇺 Xususiyatlar Ro\'yxati'}
                 </label>
                 <button
                   type="button"
                   onClick={() => addFeature(lang)}
-                  className="text-xs font-mono font-bold text-[#10b981] hover:underline flex items-center gap-1"
+                  className="text-xs font-bold text-[#FF857F] hover:underline flex items-center gap-1"
                 >
                   <Plus className="w-3 h-3" />
                   Qo'shish
@@ -251,7 +251,7 @@ function TariffEditor({
               </div>
               <div className="space-y-2">
                 {featItems.length === 0 && (
-                  <div className="text-xs text-slate-400 dark:text-zinc-500 italic py-2">
+                  <div className="text-xs text-stone-400 dark:text-stone-500 italic py-2">
                     Xususiyatlar kiritilmagan
                   </div>
                 )}
@@ -262,12 +262,12 @@ function TariffEditor({
                       value={f}
                       onChange={(e) => updateFeature(lang, i, e.target.value)}
                       placeholder="Cheksiz taomlar, Telegram bot..."
-                      className="flex-1 px-3 py-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#10b981]"
+                      className="flex-1 px-3.5 py-2 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-xs text-[#292524] dark:text-white focus:outline-none focus:border-[#FFB7B2]"
                     />
                     <button
                       type="button"
                       onClick={() => removeFeature(lang, i)}
-                      className="p-1.5 text-slate-400 hover:text-rose-500 transition"
+                      className="p-1.5 text-stone-400 hover:text-rose-500 transition"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -282,29 +282,29 @@ function TariffEditor({
       {/* CTA + flags */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-5">
         <div>
-          <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
             🇺🇿 CTA Tugma Matni
           </label>
           <input
             type="text"
             value={tariff.cta_text_uz}
             onChange={(e) => onChange({ cta_text_uz: e.target.value })}
-            className="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#10b981]"
+            className="w-full px-3.5 py-2 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-xs text-[#292524] dark:text-white focus:outline-none focus:border-[#FFB7B2]"
           />
         </div>
         <div>
-          <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
             🇷🇺 CTA Tugma Matni
           </label>
           <input
             type="text"
             value={tariff.cta_text_ru}
             onChange={(e) => onChange({ cta_text_ru: e.target.value })}
-            className="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#10b981]"
+            className="w-full px-3.5 py-2 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-xs text-[#292524] dark:text-white focus:outline-none focus:border-[#FFB7B2]"
           />
         </div>
         <div>
-          <label className="block text-xs font-mono uppercase text-slate-600 dark:text-zinc-400 mb-1">
+          <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
             CTA Havolasi (URL)
           </label>
           <input
@@ -312,28 +312,28 @@ function TariffEditor({
             value={tariff.cta_url}
             onChange={(e) => onChange({ cta_url: e.target.value })}
             placeholder="#contact"
-            className="w-full px-3 py-2 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-[#10b981]"
+            className="w-full px-3.5 py-2 bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-xs text-[#292524] dark:text-white font-mono focus:outline-none focus:border-[#FFB7B2]"
           />
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-6 mt-5 pt-4 border-t border-slate-100 dark:border-white/5">
-        <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-zinc-300 cursor-pointer">
+      <div className="flex flex-wrap items-center gap-6 mt-5 pt-4 border-t border-stone-100 dark:border-stone-800">
+        <label className="flex items-center gap-2 text-xs font-bold text-[#292524] dark:text-[#FDFCF8] cursor-pointer">
           <input
             type="checkbox"
             checked={tariff.is_highlighted}
             onChange={(e) => onChange({ is_highlighted: e.target.checked })}
-            className="w-4 h-4 accent-[#10b981]"
+            className="w-4 h-4 accent-[#FFB7B2]"
           />
           <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-          <span>Tavsiya etilgan (ramkali va yashil ajratilgan)</span>
+          <span>Tavsiya etilgan (ramkali va yorqin ajratilgan)</span>
         </label>
-        <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-zinc-300 cursor-pointer">
+        <label className="flex items-center gap-2 text-xs font-bold text-[#292524] dark:text-[#FDFCF8] cursor-pointer">
           <input
             type="checkbox"
             checked={tariff.is_active}
             onChange={(e) => onChange({ is_active: e.target.checked })}
-            className="w-4 h-4 accent-[#10b981]"
+            className="w-4 h-4 accent-[#FFB7B2]"
           />
           <span>Faol (Saytda ko'rsatiladi)</span>
         </label>
@@ -403,48 +403,48 @@ export default function TariffsTab({ initial, defaults }: Props) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 font-outfit">
       {/* Top Action Bar */}
-      <div className="flex items-center justify-between flex-wrap gap-3 bg-white/90 dark:bg-zinc-950/80 p-4 sm:p-5 rounded-3xl border border-slate-200/90 dark:border-white/10 shadow-sm">
-        <p className="text-xs text-slate-600 dark:text-zinc-400">
+      <div className="flex items-center justify-between flex-wrap gap-3 bg-white/95 dark:bg-[#24211E]/95 p-4 sm:p-5 rounded-[2rem] border border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
+        <p className="text-xs text-[#78716C] dark:text-[#A8A29E] font-medium">
           Landing'dagi narxlar va tarif paketlari. Faqat <b>faol</b> tariflar saytda koʻrinadi.
         </p>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={resetToDefaults}
-            className="px-3.5 py-2 border border-slate-200 dark:border-white/10 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-900 text-xs font-bold text-slate-700 dark:text-zinc-300 transition"
+            className="px-4 py-2.5 border border-stone-200 dark:border-stone-700 rounded-2xl hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-bold text-[#292524] dark:text-[#FDFCF8] transition"
           >
             Default'ga Qaytarish
           </button>
           <button
             type="button"
             onClick={add}
-            className="px-3.5 py-2 border border-slate-200 dark:border-white/10 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-900 text-xs font-bold text-slate-700 dark:text-zinc-300 transition flex items-center gap-1.5"
+            className="px-4 py-2.5 border border-stone-200 dark:border-stone-700 rounded-2xl bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 text-xs font-bold text-[#292524] dark:text-[#FDFCF8] transition flex items-center gap-1.5 shadow-soft-sm"
           >
-            <Plus className="w-4 h-4 text-[#10b981]" />
+            <Plus className="w-4 h-4 text-[#FF857F]" />
             Yangi Tarif
           </button>
           <button
             type="button"
             onClick={() => save.mutate()}
             disabled={save.isPending}
-            className="px-5 py-2 bg-[#10b981] hover:bg-emerald-400 text-black rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 shadow-[0_0_15px_rgba(16,185,129,0.35)] transition-all disabled:opacity-50"
+            className="px-5 py-2.5 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] rounded-2xl text-xs font-bold tracking-wide flex items-center gap-2 shadow-soft active:scale-95 transition-all disabled:opacity-50"
           >
-            <Save className="w-4 h-4 text-black" />
+            <Save className="w-4 h-4" />
             {save.isPending ? 'Saqlanmoqda...' : 'Saqlash'}
           </button>
         </div>
       </div>
 
       {savedMsg && (
-        <div className="px-3.5 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-xs font-bold text-emerald-600 dark:text-emerald-400 inline-block">
+        <div className="px-3.5 py-2 bg-[#E8EFE8] border border-stone-200 dark:border-stone-700 rounded-2xl text-xs font-bold text-[#292524] dark:text-stone-300 inline-block">
           ✓ {savedMsg}
         </div>
       )}
 
       {items.length === 0 ? (
-        <div className="text-center py-16 bg-white/90 dark:bg-zinc-950/80 rounded-3xl border border-dashed border-slate-200 dark:border-white/10 text-slate-400 dark:text-zinc-500 text-xs font-mono">
+        <div className="text-center py-16 bg-white/90 dark:bg-[#24211E]/90 rounded-[2rem] border border-dashed border-stone-200 dark:border-stone-800 text-stone-400 text-xs font-medium">
           Tarif mavjud emas. "Yangi tarif" tugmasini bosing.
         </div>
       ) : (

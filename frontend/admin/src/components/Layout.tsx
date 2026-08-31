@@ -121,25 +121,24 @@ export function Layout() {
           onClick={() => setSidebarOpen(false)}
         />
       )}
-
       {/* Sidebar / Mobile Drawer */}
       <aside
         className={cn(
-          'fixed lg:sticky lg:top-0 inset-y-0 left-0 w-[82vw] max-w-[290px] sm:w-64 h-screen flex flex-col z-50 transform transition-all duration-300 lg:transform-none bg-white dark:bg-zinc-950 backdrop-blur-2xl border-r border-slate-200/90 dark:border-white/10 shadow-2xl dark:shadow-none',
+          'fixed lg:sticky lg:top-0 inset-y-0 left-0 w-[82vw] max-w-[290px] sm:w-64 h-screen flex flex-col z-50 transform transition-all duration-300 lg:transform-none bg-[#FDFCF8] dark:bg-[#1C1917] backdrop-blur-2xl border-r border-stone-200/90 dark:border-stone-800 shadow-soft-xl lg:shadow-none',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
       >
         {/* Sidebar Brand Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#10b981] flex items-center justify-center text-black shadow-[0_0_15px_rgba(16,185,129,0.5)] shrink-0">
-              <Store className="w-4 h-4 text-black" />
+            <div className="w-8 h-8 rounded-xl bg-[#FFB7B2] flex items-center justify-center text-[#292524] shadow-soft-sm shrink-0">
+              <span className="w-2 h-2 rounded-full bg-white block" />
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="font-manrope font-extrabold text-sm tracking-wider text-slate-900 dark:text-white uppercase">
+              <span className="font-outfit font-bold text-sm tracking-wider text-[#292524] dark:text-[#FDFCF8] uppercase">
                 ZAAD
               </span>
-              <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold truncate">
+              <span className="text-[11px] font-outfit text-[#78716C] dark:text-[#A8A29E] font-medium truncate">
                 {me?.full_name || 'Restoran Admin'}
               </span>
             </div>
@@ -147,7 +146,7 @@ export function Layout() {
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden text-slate-500 hover:text-slate-900 dark:hover:text-white rounded-xl"
+            className="lg:hidden text-stone-500 hover:text-stone-900 dark:hover:text-white rounded-xl"
             onClick={() => setSidebarOpen(false)}
           >
             <X className="h-5 w-5" />
@@ -155,7 +154,7 @@ export function Layout() {
         </div>
 
         {/* Sidebar Navigation Links */}
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">
           {nav.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -164,10 +163,10 @@ export function Layout() {
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all duration-200',
+                  'flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs font-semibold transition-all duration-200 font-outfit',
                   isActive
-                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.12)] font-bold'
-                    : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-900 hover:text-slate-950 dark:hover:text-white'
+                    ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
+                    : 'text-[#78716C] dark:text-[#A8A29E] hover:bg-stone-100/80 dark:hover:bg-stone-800 hover:text-[#292524] dark:hover:text-white'
                 )
               }
             >
@@ -178,16 +177,16 @@ export function Layout() {
         </nav>
 
         {/* Sidebar Footer Controls */}
-        <div className="p-3.5 border-t border-slate-200/80 dark:border-white/10 space-y-2.5">
-          <div className="flex gap-1 bg-slate-100 dark:bg-zinc-900 p-1 rounded-xl border border-slate-200 dark:border-white/10">
+        <div className="p-3.5 border-t border-stone-200/80 dark:border-stone-800 space-y-2.5">
+          <div className="flex gap-1 bg-stone-100 dark:bg-stone-900 p-1 rounded-2xl border border-stone-200/80 dark:border-stone-800">
             <button
               type="button"
               onClick={() => setLang('uz')}
               className={cn(
-                'flex-1 py-1.5 rounded-lg text-xs font-bold transition-all',
+                'flex-1 py-1.5 rounded-xl text-xs font-bold transition-all font-outfit',
                 i18n.language === 'uz'
-                  ? 'bg-[#10b981] text-black shadow-sm'
-                  : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-[#FFB7B2] text-[#292524] shadow-soft-sm'
+                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
               )}
             >
               UZ
@@ -196,10 +195,10 @@ export function Layout() {
               type="button"
               onClick={() => setLang('ru')}
               className={cn(
-                'flex-1 py-1.5 rounded-lg text-xs font-bold transition-all',
+                'flex-1 py-1.5 rounded-xl text-xs font-bold transition-all font-outfit',
                 i18n.language === 'ru'
-                  ? 'bg-[#10b981] text-black shadow-sm'
-                  : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-[#FFB7B2] text-[#292524] shadow-soft-sm'
+                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
               )}
             >
               RU
@@ -209,7 +208,7 @@ export function Layout() {
           <Button
             variant="outline"
             size="sm"
-            className="w-full justify-center gap-2 rounded-xl border-slate-200 dark:border-white/10 text-rose-500 hover:bg-rose-500/10 hover:text-rose-600 text-xs font-bold"
+            className="w-full justify-center gap-2 rounded-2xl border-stone-200 dark:border-stone-800 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/40 text-xs font-bold font-outfit"
             onClick={logout}
           >
             <LogOut className="h-4 w-4" />
@@ -219,9 +218,9 @@ export function Layout() {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0">
+      <main className="flex-1 min-w-0 bg-[#FDFCF8] dark:bg-[#1C1917]">
         {/* Sticky Header */}
-        <header className="sticky top-0 z-30 flex items-center justify-between p-4 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/10">
+        <header className="sticky top-0 z-30 flex items-center justify-between p-4 bg-[#FDFCF8]/90 dark:bg-[#1C1917]/90 backdrop-blur-xl border-b border-stone-200/80 dark:border-stone-800">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"
@@ -232,8 +231,8 @@ export function Layout() {
               <MenuIcon className="h-5 w-5" />
             </Button>
 
-            <div className="flex items-center gap-2 font-manrope font-extrabold text-sm text-slate-900 dark:text-white lg:hidden">
-              <div className="w-4 h-4 bg-[#10b981] rounded-sm rotate-45" />
+            <div className="flex items-center gap-2 font-outfit font-bold text-sm text-[#292524] dark:text-white lg:hidden">
+              <div className="w-3.5 h-3.5 bg-[#FFB7B2] rounded-full" />
               <span className="uppercase tracking-wider">ZAAD</span>
             </div>
           </div>
@@ -243,13 +242,13 @@ export function Layout() {
             {/* Realtime WS Status Badge */}
             <div
               className={cn(
-                'hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold border transition-all',
+                'hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-outfit font-semibold border transition-all',
                 connected
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+                  ? 'bg-[#E8EFE8] text-[#292524] border-stone-200'
+                  : 'bg-amber-50 text-amber-800 border-amber-200'
               )}
             >
-              <span className={cn('w-2 h-2 rounded-full', connected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500')} />
+              <span className={cn('w-2 h-2 rounded-full', connected ? 'bg-[#FF857F] animate-pulse' : 'bg-amber-500')} />
               <span>{connected ? 'Jonli Sinxron' : 'Ulanmoqda...'}</span>
             </div>
 
@@ -259,7 +258,7 @@ export function Layout() {
         </header>
 
         {/* Page Body Viewport */}
-        <div className="p-3.5 sm:p-6 lg:p-8 space-y-6 pb-28 lg:pb-8 max-w-7xl mx-auto">
+        <div className="p-3.5 sm:p-6 lg:p-8 space-y-6 pb-28 lg:pb-8 max-w-7xl mx-auto font-outfit">
           <Outlet />
         </div>
 
@@ -272,16 +271,16 @@ export function Layout() {
             sidebarOpen ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'
           )}
         >
-          <nav className="flex items-center justify-around bg-white/95 dark:bg-zinc-950/95 backdrop-blur-2xl border border-slate-200/90 dark:border-white/10 rounded-2xl py-2 px-1.5 shadow-[0_-4px_25px_rgba(0,0,0,0.15)] pointer-events-auto">
+          <nav className="flex items-center justify-around bg-white/95 dark:bg-[#292524]/95 backdrop-blur-2xl border border-stone-200/90 dark:border-stone-800 rounded-3xl py-2 px-1.5 shadow-soft-xl pointer-events-auto">
             <NavLink
               to="/"
               end
               className={({ isActive }) =>
                 cn(
-                  'flex flex-col items-center justify-center gap-0.5 flex-1 py-1 px-0.5 rounded-xl text-[10px] font-bold transition-all',
+                  'flex flex-col items-center justify-center gap-0.5 flex-1 py-1 px-0.5 rounded-2xl text-[10px] font-bold transition-all font-outfit',
                   isActive
-                    ? 'text-emerald-600 dark:text-emerald-400 font-extrabold'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'text-[#292524] dark:text-[#FFB7B2] font-bold'
+                    : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                 )
               }
             >
@@ -289,7 +288,7 @@ export function Layout() {
                 <>
                   <LayoutDashboard className={cn('w-5 h-5 transition-transform', isActive && 'scale-110')} />
                   <span className="truncate">Asosiy</span>
-                  {isActive && <span className="w-1 h-1 bg-emerald-500 rounded-full" />}
+                  {isActive && <span className="w-1.5 h-1.5 bg-[#FFB7B2] rounded-full" />}
                 </>
               )}
             </NavLink>
@@ -298,10 +297,10 @@ export function Layout() {
               to="/orders"
               className={({ isActive }) =>
                 cn(
-                  'flex flex-col items-center justify-center gap-0.5 flex-1 py-1 px-0.5 rounded-xl text-[10px] font-bold transition-all',
+                  'flex flex-col items-center justify-center gap-0.5 flex-1 py-1 px-0.5 rounded-2xl text-[10px] font-bold transition-all font-outfit',
                   isActive
-                    ? 'text-emerald-600 dark:text-emerald-400 font-extrabold'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'text-[#292524] dark:text-[#FFB7B2] font-bold'
+                    : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                 )
               }
             >
@@ -309,7 +308,7 @@ export function Layout() {
                 <>
                   <ListOrdered className={cn('w-5 h-5 transition-transform', isActive && 'scale-110')} />
                   <span className="truncate">Buyurtma</span>
-                  {isActive && <span className="w-1 h-1 bg-emerald-500 rounded-full" />}
+                  {isActive && <span className="w-1.5 h-1.5 bg-[#FFB7B2] rounded-full" />}
                 </>
               )}
             </NavLink>
@@ -318,10 +317,10 @@ export function Layout() {
               to="/menu"
               className={({ isActive }) =>
                 cn(
-                  'flex flex-col items-center justify-center gap-0.5 flex-1 py-1 px-0.5 rounded-xl text-[10px] font-bold transition-all',
+                  'flex flex-col items-center justify-center gap-0.5 flex-1 py-1 px-0.5 rounded-2xl text-[10px] font-bold transition-all font-outfit',
                   isActive
-                    ? 'text-emerald-600 dark:text-emerald-400 font-extrabold'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'text-[#292524] dark:text-[#FFB7B2] font-bold'
+                    : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                 )
               }
             >
@@ -329,7 +328,7 @@ export function Layout() {
                 <>
                   <BookOpen className={cn('w-5 h-5 transition-transform', isActive && 'scale-110')} />
                   <span className="truncate">Menyu</span>
-                  {isActive && <span className="w-1 h-1 bg-emerald-500 rounded-full" />}
+                  {isActive && <span className="w-1.5 h-1.5 bg-[#FFB7B2] rounded-full" />}
                 </>
               )}
             </NavLink>
@@ -338,10 +337,10 @@ export function Layout() {
               to="/reservations"
               className={({ isActive }) =>
                 cn(
-                  'flex flex-col items-center justify-center gap-0.5 flex-1 py-1 px-0.5 rounded-xl text-[10px] font-bold transition-all',
+                  'flex flex-col items-center justify-center gap-0.5 flex-1 py-1 px-0.5 rounded-2xl text-[10px] font-bold transition-all font-outfit',
                   isActive
-                    ? 'text-emerald-600 dark:text-emerald-400 font-extrabold'
-                    : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'text-[#292524] dark:text-[#FFB7B2] font-bold'
+                    : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                 )
               }
             >
@@ -349,7 +348,7 @@ export function Layout() {
                 <>
                   <CalendarClock className={cn('w-5 h-5 transition-transform', isActive && 'scale-110')} />
                   <span className="truncate">Bronlar</span>
-                  {isActive && <span className="w-1 h-1 bg-emerald-500 rounded-full" />}
+                  {isActive && <span className="w-1.5 h-1.5 bg-[#FFB7B2] rounded-full" />}
                 </>
               )}
             </NavLink>
@@ -357,10 +356,10 @@ export function Layout() {
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="flex flex-col items-center justify-center gap-0.5 flex-1 py-1 px-0.5 rounded-xl text-[10px] font-bold text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-all"
+              className="flex flex-col items-center justify-center gap-0.5 flex-1 py-1 px-0.5 rounded-2xl text-[10px] font-bold text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-all font-outfit"
             >
               <MenuIcon className="w-5 h-5" />
-              <span>Yana</span>
+              <span className="truncate">Barchasi</span>
             </button>
           </nav>
         </div>

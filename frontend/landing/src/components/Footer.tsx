@@ -1,5 +1,6 @@
-import { Send, Instagram, Youtube } from 'lucide-react'
+import { Send, Instagram, ArrowUpRight } from 'lucide-react'
 import { useLang } from '../lib/i18n'
+import { getAdminUrl, getSuperAdminUrl } from '../lib/urls'
 
 interface Props {
   onOpenRegister?: () => void
@@ -7,128 +8,119 @@ interface Props {
 
 export default function Footer({ onOpenRegister }: Props) {
   const { t } = useLang()
+  const adminUrl = getAdminUrl()
+  const superAdminUrl = getSuperAdminUrl()
 
   return (
-    <footer className="bg-slate-100 dark:bg-black border-t border-slate-200 dark:border-zinc-900 pt-20 pb-10 relative overflow-hidden z-10 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-20 relative z-10">
+    <footer className="bg-white border-t border-stone-200/80 pt-20 pb-12 relative overflow-hidden z-10">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
         
-        {/* Brand info */}
-        <div className="md:col-span-2 space-y-5">
-          <div className="flex items-center gap-3">
-            <div className="w-5 h-5 bg-[#10b981] rounded-sm rotate-45 shadow-[0_0_15px_rgba(16,185,129,0.5)]" />
-            <span className="text-2xl font-extrabold font-manrope tracking-wider text-slate-900 dark:text-white uppercase">
-              ZAAD
-            </span>
-          </div>
-          <p className="text-slate-600 dark:text-zinc-500 max-w-sm leading-relaxed text-sm">
-            Restoran, kafe va choyxonalar uchun avtomatlashtirilgan raqamli boshqaruv, Smart QR menyu va Telegram Web App ekotizimi.
-          </p>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-16">
           
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-mono">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Tizim normal holatda ishlamoqda</span>
+          {/* Brand Info */}
+          <div className="md:col-span-2 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-6 h-6 rounded-full bg-[#FFB7B2] flex items-center justify-center shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-white block" />
+              </div>
+              <span className="font-outfit font-bold text-xl tracking-tight text-[#292524]">
+                ZAAD
+              </span>
+            </div>
+
+            <p className="text-sm font-outfit text-[#78716C] max-w-sm leading-relaxed">
+              {t('footer_desc') || "O'zbekistondagi zamonaviy restoranlar, kafelar va choyxonalar uchun eng qulay raqamli boshqaruv platformasi."}
+            </p>
+          </div>
+
+          {/* Quick Links */}
+          <div>
+            <h4 className="text-xs font-semibold text-stone-400 uppercase tracking-widest mb-4">
+              Havolalar
+            </h4>
+            <ul className="space-y-2.5 text-sm text-[#78716C]">
+              <li><a href="#features" className="hover:text-[#292524] transition-colors">{t('nav_features') || 'Imkoniyatlar'}</a></li>
+              <li><a href="#analytics" className="hover:text-[#292524] transition-colors">Hisobotlar</a></li>
+              <li><a href="#how" className="hover:text-[#292524] transition-colors">{t('nav_how') || 'Qanday ishlaydi'}</a></li>
+              <li><a href="#testimonials" className="hover:text-[#292524] transition-colors">Sharhlar</a></li>
+              <li><a href="#pricing" className="hover:text-[#292524] transition-colors">{t('nav_pricing') || 'Tariflar'}</a></li>
+              <li><a href="#faq" className="hover:text-[#292524] transition-colors">FAQ</a></li>
+            </ul>
+          </div>
+
+          {/* Management Links */}
+          <div>
+            <h4 className="text-xs font-semibold text-stone-400 uppercase tracking-widest mb-4">
+              Boshqaruv
+            </h4>
+            <ul className="space-y-2.5 text-sm text-[#78716C]">
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenRegister}
+                  className="text-stone-800 font-semibold hover:text-[#FF857F] transition-colors flex items-center gap-1 text-left"
+                >
+                  <span>+ Oshxona qo‘shish</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
+              </li>
+              <li>
+                <a href={adminUrl} className="hover:text-[#292524] transition-colors">
+                  Restoran Admin Paneli
+                </a>
+              </li>
+              <li>
+                <a href={superAdminUrl} className="hover:text-[#292524] transition-colors">
+                  Super Admin
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://t.me/zaad_admin"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#292524] transition-colors flex items-center gap-1"
+                >
+                  <Send className="w-3 h-3 text-[#FFB7B2]" />
+                  <span>Telegram Yordam</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+
+        {/* Minimal Outlined Watermark */}
+        <div className="flex justify-center items-center py-6 opacity-10 pointer-events-none select-none">
+          <h1 className="text-[15vw] leading-none font-bold font-outfit tracking-tighter text-stone-300">
+            ZAAD
+          </h1>
+        </div>
+
+        {/* Bottom copyright */}
+        <div className="pt-8 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-4">
+          <p>© 2026 ZAAD. Barcha huquqlar himoyalangan.</p>
+
+          <div className="flex items-center gap-6">
+            <a
+              href="https://t.me/zaad_admin"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#292524] transition-colors flex items-center gap-1.5"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>Telegram</span>
+            </a>
+            <a
+              href="#"
+              className="hover:text-[#292524] transition-colors flex items-center gap-1.5"
+            >
+              <Instagram className="w-3.5 h-3.5" />
+              <span>Instagram</span>
+            </a>
           </div>
         </div>
 
-        {/* Column 1: Platform */}
-        <div>
-          <h4 className="text-xs font-bold text-[#10b981] uppercase tracking-widest mb-6 font-mono">
-            {t('footer_product')}
-          </h4>
-          <ul className="space-y-4 text-slate-600 dark:text-zinc-400 text-sm">
-            <li>
-              <a href="#features" className="hover:text-black dark:hover:text-white transition-colors">
-                {t('nav_features')}
-              </a>
-            </li>
-            <li>
-              <a href="#analytics" className="hover:text-black dark:hover:text-white transition-colors">
-                Moliyaviy Analitika
-              </a>
-            </li>
-            <li>
-              <a href="#how" className="hover:text-black dark:hover:text-white transition-colors">
-                {t('nav_how')}
-              </a>
-            </li>
-            <li>
-              <a href="#pricing" className="hover:text-black dark:hover:text-white transition-colors">
-                {t('nav_pricing')}
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        {/* Column 2: Administration & Onboarding */}
-        <div>
-          <h4 className="text-xs font-bold text-[#10b981] uppercase tracking-widest mb-6 font-mono">
-            Boshqaruv
-          </h4>
-          <ul className="space-y-4 text-slate-600 dark:text-zinc-400 text-sm">
-            <li>
-              <button
-                type="button"
-                onClick={onOpenRegister}
-                className="hover:text-emerald-600 dark:hover:text-emerald-400 text-left transition-colors font-semibold text-emerald-600 dark:text-emerald-500"
-              >
-                + Oshxona Qo'shish
-              </button>
-            </li>
-            <li>
-              <a href="/admin" className="hover:text-black dark:hover:text-white transition-colors">
-                Restoran Admin
-              </a>
-            </li>
-            <li>
-              <a href="/super_admin" className="hover:text-black dark:hover:text-white transition-colors">
-                Super Admin
-              </a>
-            </li>
-            <li>
-              <a href="https://t.me/zaad_admin" target="_blank" rel="noopener noreferrer" className="hover:text-black dark:hover:text-white transition-colors">
-                Telegram Yordam
-              </a>
-            </li>
-            <li>
-              <a href="#faq" className="hover:text-black dark:hover:text-white transition-colors">
-                Savol-Javob (FAQ)
-              </a>
-            </li>
-          </ul>
-        </div>
-
-      </div>
-
-      {/* Massive Outlined Watermark Title */}
-      <div className="flex justify-center items-center py-6 opacity-10 dark:opacity-20 pointer-events-none overflow-hidden">
-        <h1 className="text-[14vw] leading-none font-extrabold font-manrope tracking-tighter text-stroke-dark dark:text-stroke select-none whitespace-nowrap text-slate-300 dark:text-transparent uppercase">
-          ZAAD
-        </h1>
-      </div>
-
-      {/* Bottom Bar */}
-      <div className="max-w-7xl mx-auto px-6 border-t border-slate-200 dark:border-zinc-900 pt-8 flex flex-col md:flex-row items-center justify-between text-slate-500 dark:text-zinc-500 text-xs gap-4">
-        <p>© 2026 ZAAD. Barcha huquqlar himoyalangan.</p>
-        
-        <div className="flex items-center gap-6">
-          <a
-            href="https://t.me/zaad_admin"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
-          >
-            <Send className="w-3.5 h-3.5" />
-            <span>Telegram</span>
-          </a>
-          <a href="#" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-            <Instagram className="w-3.5 h-3.5" />
-            <span>Instagram</span>
-          </a>
-          <a href="#" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-            <Youtube className="w-3.5 h-3.5" />
-            <span>YouTube</span>
-          </a>
-        </div>
       </div>
     </footer>
   )

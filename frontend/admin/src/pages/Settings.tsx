@@ -171,7 +171,7 @@ export function SettingsPage() {
       QRCode.toDataURL(waiterBotLink, {
         width: 512,
         margin: 2,
-        color: { dark: '#111111', light: '#FFFFFF' },
+        color: { dark: '#1C1917', light: '#FDFCF8' },
       })
         .then(setWaiterQrUrl)
         .catch((err) => console.error('Waiter QR generate error:', err))
@@ -235,7 +235,6 @@ export function SettingsPage() {
       setSaved(true)
       setTimeout(() => setSaved(false), 2000)
       
-      // Yangilangan ma'lumotlarni olish
       const res = await api.get<Restaurant>('/admin/restaurant')
       setR(res.data)
     } catch (err: any) {
@@ -304,35 +303,36 @@ export function SettingsPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['gallery'] }),
   })
 
-  if (!r) return <div>{t('common.loading')}</div>
+  if (!r) return <div className="p-8 text-stone-500 font-medium">{t('common.loading')}</div>
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      {/* Title Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-border/20 pb-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-2.5 text-slate-900 dark:text-white">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <Settings className="h-6 w-6" />
-            </div>
+    <div className="space-y-6 max-w-4xl font-outfit">
+      {/* Title Header Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE4E1] dark:bg-[#FFB7B2]/15 border border-[#FFB7B2]/40 text-[#292524] dark:text-[#FFB7B2] text-[11px] font-semibold tracking-wide mb-1 shadow-soft-sm">
+            <Settings className="w-3.5 h-3.5" />
+            <span>Restoran Konfiguratsiyasi</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#292524] dark:text-[#FDFCF8] tracking-tight">
             {t('settings.title')}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1">
+          <p className="text-sm text-[#78716C] dark:text-[#A8A29E] font-medium">
             Restoran ma'lumotlari, terminallar va qo'shimcha havolalarni boshqarish
           </p>
         </div>
       </div>
 
       {/* Segmented Modern Tab Bar (Full-Width Responsive Pill Bar) */}
-      <div className="bg-slate-200/80 dark:bg-zinc-900/80 p-1.5 rounded-2xl border border-slate-300/60 dark:border-zinc-800 grid grid-cols-2 sm:grid-cols-5 gap-1.5 shadow-sm">
+      <div className="bg-stone-100 dark:bg-stone-900 p-1.5 rounded-2xl border border-stone-200/80 dark:border-stone-800 grid grid-cols-2 sm:grid-cols-5 gap-1.5 shadow-soft-sm">
         <button
           type="button"
           onClick={() => setActiveTab('general')}
           className={cn(
-            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm font-bold rounded-xl transition-all',
+            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm rounded-xl transition-all font-outfit',
             activeTab === 'general'
-              ? 'bg-white dark:bg-zinc-800 text-emerald-600 dark:text-emerald-400 shadow-md font-extrabold'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
+              : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
           )}
         >
           <Settings className="h-4 w-4" />
@@ -343,10 +343,10 @@ export function SettingsPage() {
           type="button"
           onClick={() => setActiveTab('portals')}
           className={cn(
-            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm font-bold rounded-xl transition-all',
+            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm rounded-xl transition-all font-outfit',
             activeTab === 'portals'
-              ? 'bg-white dark:bg-zinc-800 text-emerald-600 dark:text-emerald-400 shadow-md font-extrabold'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
+              : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
           )}
         >
           <Monitor className="h-4 w-4" />
@@ -357,10 +357,10 @@ export function SettingsPage() {
           type="button"
           onClick={() => setActiveTab('gallery')}
           className={cn(
-            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm font-bold rounded-xl transition-all',
+            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm rounded-xl transition-all font-outfit',
             activeTab === 'gallery'
-              ? 'bg-white dark:bg-zinc-800 text-emerald-600 dark:text-emerald-400 shadow-md font-extrabold'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
+              : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
           )}
         >
           <Images className="h-4 w-4" />
@@ -371,10 +371,10 @@ export function SettingsPage() {
           type="button"
           onClick={() => setActiveTab('waiters')}
           className={cn(
-            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm font-bold rounded-xl transition-all',
+            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm rounded-xl transition-all font-outfit',
             activeTab === 'waiters'
-              ? 'bg-white dark:bg-zinc-800 text-emerald-600 dark:text-emerald-400 shadow-md font-extrabold'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
+              : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
           )}
         >
           <Users className="h-4 w-4" />
@@ -385,10 +385,10 @@ export function SettingsPage() {
           type="button"
           onClick={() => setActiveTab('payments')}
           className={cn(
-            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm font-bold rounded-xl transition-all',
+            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm rounded-xl transition-all font-outfit',
             activeTab === 'payments'
-              ? 'bg-white dark:bg-zinc-800 text-emerald-600 dark:text-emerald-400 shadow-md font-extrabold'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
+              : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
           )}
         >
           <CreditCard className="h-4 w-4" />
@@ -400,37 +400,37 @@ export function SettingsPage() {
           TAB 1: GENERAL SETTINGS
           ======================================================== */}
       {activeTab === 'general' && (
-        <Card className="max-w-2xl border-border/40">
+        <Card className="max-w-2xl rounded-[2rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
           <CardHeader>
-            <CardTitle className="text-xl font-bold">{r.name}</CardTitle>
-            {r.bot_username && <div className="text-sm text-text-muted">@{r.bot_username}</div>}
+            <CardTitle className="text-xl font-bold text-[#292524] dark:text-[#FDFCF8]">{r.name}</CardTitle>
+            {r.bot_username && <div className="text-sm text-[#78716C] dark:text-[#A8A29E]">@{r.bot_username}</div>}
           </CardHeader>
           <CardContent>
             <form onSubmit={saveGeneralSettings} className="space-y-4">
               {errorMsg && (
-                <div className="p-3 bg-red-500/10 border border-red-500/25 rounded-button text-sm text-red-500">
+                <div className="p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40 rounded-2xl text-xs font-medium text-rose-700 dark:text-rose-300">
                   {errorMsg}
                 </div>
               )}
 
               <div className="space-y-1.5">
-                <Label>{t('settings.name')}</Label>
-                <Input value={r.name} onChange={(e) => setR({ ...r, name: e.target.value })} required />
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.name')}</Label>
+                <Input value={r.name} onChange={(e) => setR({ ...r, name: e.target.value })} required className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
               </div>
               <div className="space-y-1.5">
-                <Label>{t('settings.description')}</Label>
-                <Textarea value={r.description || ''} onChange={(e) => setR({ ...r, description: e.target.value })} rows={3} />
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.description')}</Label>
+                <Textarea value={r.description || ''} onChange={(e) => setR({ ...r, description: e.target.value })} rows={3} className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label>{t('settings.phone')}</Label>
-                  <Input value={r.phone || ''} onChange={(e) => setR({ ...r, phone: e.target.value })} />
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.phone')}</Label>
+                  <Input value={r.phone || ''} onChange={(e) => setR({ ...r, phone: e.target.value })} className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>{t('settings.default_language')}</Label>
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.default_language')}</Label>
                   <Select value={r.default_language} onValueChange={(v) => setR({ ...r, default_language: v as 'uz' | 'ru' })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
+                    <SelectTrigger className="rounded-2xl border-stone-200 dark:border-stone-800"><SelectValue /></SelectTrigger>
+                    <SelectContent className="rounded-2xl border-stone-200 dark:border-stone-800 bg-white dark:bg-[#1C1917]">
                       <SelectItem value="uz">O'zbek</SelectItem>
                       <SelectItem value="ru">Русский</SelectItem>
                     </SelectContent>
@@ -438,40 +438,42 @@ export function SettingsPage() {
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label>{t('settings.address')}</Label>
-                <Input value={r.address || ''} onChange={(e) => setR({ ...r, address: e.target.value })} />
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.address')}</Label>
+                <Input value={r.address || ''} onChange={(e) => setR({ ...r, address: e.target.value })} className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
               </div>
               <div className="space-y-1.5">
-                <Label>{t('settings.logo_url')}</Label>
-                <Input value={r.logo_url || ''} onChange={(e) => setR({ ...r, logo_url: e.target.value })} placeholder="https://..." />
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.logo_url')}</Label>
+                <Input value={r.logo_url || ''} onChange={(e) => setR({ ...r, logo_url: e.target.value })} placeholder="https://..." className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
               </div>
 
               {/* Working Hours & Reservation Config */}
-              <div className="border-t border-border/20 pt-4 mt-4 space-y-4">
-                <h3 className="font-semibold text-sm text-text-secondary">Ish vaqti va Bron sozlamalari</h3>
+              <div className="border-t border-stone-100 dark:border-stone-800 pt-4 mt-4 space-y-4">
+                <h3 className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8]">Ish vaqti va Bron sozlamalari</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-1.5">
-                    <Label>Ochilish vaqti (HH:MM)</Label>
+                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Ochilish vaqti (HH:MM)</Label>
                     <Input 
                       value={r.working_hours_open || '09:00'} 
                       onChange={(e) => setR({ ...r, working_hours_open: e.target.value })} 
                       placeholder="09:00" 
                       pattern="^\d{2}:\d{2}$"
                       required
+                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Yopilish vaqti (HH:MM)</Label>
+                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Yopilish vaqti (HH:MM)</Label>
                     <Input 
                       value={r.working_hours_close || '22:00'} 
                       onChange={(e) => setR({ ...r, working_hours_close: e.target.value })} 
                       placeholder="22:00" 
                       pattern="^\d{2}:\d{2}$"
                       required
+                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Bron oldindan (soat)</Label>
+                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Bron oldindan (soat)</Label>
                     <Input 
                       type="number" 
                       min="0" 
@@ -479,39 +481,42 @@ export function SettingsPage() {
                       value={r.reservation_advance_min_hours ?? 2} 
                       onChange={(e) => setR({ ...r, reservation_advance_min_hours: Number(e.target.value) })} 
                       required
+                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Bot Tokens Configurations */}
-              <div className="border-t border-border/20 pt-4 mt-4 space-y-4">
-                <h3 className="font-semibold text-sm text-text-secondary">Telegram Bot Sozlamalari</h3>
+              <div className="border-t border-stone-100 dark:border-stone-800 pt-4 mt-4 space-y-4">
+                <h3 className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8]">Telegram Bot Sozlamalari</h3>
                 <div className="space-y-4">
                   <div className="space-y-1.5">
-                    <Label>Mijozlar (Bron qilish) boti tokeni</Label>
+                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Mijozlar (Bron qilish) boti tokeni</Label>
                     <Input 
                       type="password"
                       value={r.bot_token || ''} 
                       onChange={(e) => setR({ ...r, bot_token: e.target.value })} 
                       placeholder="Telegram BotToken (masalan, 123456:ABC...)"
+                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] font-mono text-xs"
                     />
                     {r.bot_username && (
-                      <div className="text-xs text-emerald-500 font-medium">
+                      <div className="text-xs text-[#292524] dark:text-[#FFB7B2] font-semibold">
                         Bot ulandi: <a href={`https://t.me/${r.bot_username}`} target="_blank" rel="noreferrer" className="underline">@{r.bot_username}</a>
                       </div>
                     )}
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Ofitsiantlar boti tokeni</Label>
+                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Ofitsiantlar boti tokeni</Label>
                     <Input 
                       type="password"
                       value={r.waiter_bot_token || ''} 
                       onChange={(e) => setR({ ...r, waiter_bot_token: e.target.value })} 
                       placeholder="Waiter BotToken (masalan, 987654:XYZ...)"
+                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] font-mono text-xs"
                     />
                     {r.waiter_bot_username && (
-                      <div className="text-xs text-emerald-500 font-medium">
+                      <div className="text-xs text-[#292524] dark:text-[#FFB7B2] font-semibold">
                         Ofitsiantlar boti ulandi: <a href={`https://t.me/${r.waiter_bot_username}`} target="_blank" rel="noreferrer" className="underline">@{r.waiter_bot_username}</a>
                       </div>
                     )}
@@ -519,9 +524,11 @@ export function SettingsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 pt-4 border-t border-border/20">
-                <Button type="submit" disabled={saving}>{saving ? '...' : t('settings.save')}</Button>
-                {saved && <span className="text-sm text-emerald-500 font-medium">✓ {t('settings.saved')}</span>}
+              <div className="flex items-center gap-3 pt-4 border-t border-stone-100 dark:border-stone-800">
+                <Button type="submit" disabled={saving} className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold rounded-2xl shadow-soft">
+                  {saving ? '...' : t('settings.save')}
+                </Button>
+                {saved && <span className="text-sm text-stone-700 dark:text-stone-300 font-semibold">✓ {t('settings.saved')}</span>}
               </div>
             </form>
           </CardContent>
@@ -534,85 +541,85 @@ export function SettingsPage() {
       {activeTab === 'portals' && (
         <div className="space-y-6 max-w-3xl">
           {/* Intro Card */}
-          <Card className="border-border/40 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent">
+          <Card className="rounded-[2rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg font-bold flex items-center gap-2">
-                <Monitor className="h-5 w-5 text-emerald-500" />
+              <CardTitle className="text-lg font-bold flex items-center gap-2 text-[#292524] dark:text-[#FDFCF8]">
+                <Monitor className="h-5 w-5 text-[#292524] dark:text-[#FFB7B2]" />
                 Oshxona (KDS) va Ofitsiant Alohida Havolalari
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-sm text-text-muted space-y-1">
+            <CardContent className="text-sm text-[#78716C] dark:text-[#A8A29E] space-y-1">
               <p>
                 Ushbu havolalarni oshxona monitori (yoki plansheti) hamda ofitsiantlarning telefonlarida alohida ochib berishingiz mumkin.
               </p>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+              <p className="text-xs text-[#292524] dark:text-[#FFB7B2] font-semibold mt-2">
                 💡 Alohida havolada ochilganda admin menyulari (kassa, hisobotlar, sozlamalar) ko'rinmaydi va to'liq ekranli (Fullscreen) maxsus rejimda ishlaydi.
               </p>
             </CardContent>
           </Card>
 
           {/* 1. KDS (Oshxona Ekrani) */}
-          <Card className="border-border/40">
+          <Card className="rounded-[2rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-2xl bg-[#FFE4E1] text-[#292524] flex items-center justify-center font-bold shadow-soft-sm">
                     <ChefHat className="w-5 h-5" />
                   </div>
                   <div>
-                    <CardTitle className="text-base font-bold">Oshxona Ekrani (KDS)</CardTitle>
-                    <p className="text-xs text-text-muted">Oshpazlar uchun pishirish navbati va tayyor taomlar nazorati</p>
+                    <CardTitle className="text-base font-bold text-[#292524] dark:text-[#FDFCF8]">Oshxona Ekrani (KDS)</CardTitle>
+                    <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Oshpazlar uchun pishirish navbati va tayyor taomlar nazorati</p>
                   </div>
                 </div>
 
-                <Badge variant={showKdsNav ? 'default' : 'outline'}>
+                <span className={`text-[11px] px-3 py-1 rounded-full font-semibold border ${showKdsNav ? 'bg-[#E8EFE8] text-[#292524] border-stone-200' : 'bg-stone-100 text-stone-600 border-stone-200'}`}>
                   {showKdsNav ? "Admin Menyu: Faol" : "Admin Menyu: Yashirilgan"}
-                </Badge>
+                </span>
               </div>
             </CardHeader>
             <CardContent className="space-y-4 pt-2">
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-text-muted">Alohida Oynada Ochish Havolasi (Planshet/Monitor):</Label>
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Alohida Oynada Ochish Havolasi (Planshet/Monitor):</Label>
                 <div className="flex items-center gap-2">
                   <Input
                     readOnly
                     value={`${window.location.origin}/standalone/kitchen`}
-                    className="font-mono text-xs bg-surface-elevated/40"
+                    className="font-mono text-xs bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800 rounded-2xl"
                   />
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => copyPortalLink(`${window.location.origin}/standalone/kitchen`, 'kds')}
-                    className="shrink-0"
+                    className="shrink-0 rounded-2xl border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-[#292524] dark:text-[#FDFCF8]"
                   >
-                    {copiedKds ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                    {copiedKds ? <Check className="w-4 h-4 text-[#292524] dark:text-[#FFB7B2]" /> : <Copy className="w-4 h-4" />}
                   </Button>
                   <Button
                     size="sm"
                     onClick={() => window.open(`${window.location.origin}/standalone/kitchen`, '_blank')}
-                    className="shrink-0 bg-amber-500 hover:bg-amber-600 text-black font-bold text-xs"
+                    className="shrink-0 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-2xl shadow-soft"
                   >
                     <ExternalLink className="w-3.5 h-3.5 mr-1" /> Ochish
                   </Button>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-elevated/30 border border-border/20">
+              <div className="flex items-center justify-between p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
                 <div>
-                  <div className="text-sm font-semibold">Admin Panel Yon Menyusida Ko'rsatish</div>
-                  <div className="text-xs text-text-muted">Agar o'chirsangiz, chapdagi menyudan yo'qoladi va faqat yuqoridagi alohida havola orqali ochiladi.</div>
+                  <div className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Admin Panel Yon Menyusida Ko'rsatish</div>
+                  <div className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5">Agar o'chirsangiz, chapdagi menyudan yo'qoladi va faqat yuqoridagi alohida havola orqali ochiladi.</div>
                 </div>
                 <button
                   type="button"
                   onClick={toggleKdsNav}
                   className={cn(
                     "w-12 h-6 rounded-full transition-colors relative p-0.5",
-                    showKdsNav ? "bg-emerald-500" : "bg-slate-300 dark:bg-zinc-800"
+                    showKdsNav ? "bg-[#292524] dark:bg-[#FFB7B2]" : "bg-stone-300 dark:bg-stone-700"
                   )}
                 >
                   <div
                     className={cn(
-                      "w-5 h-5 rounded-full bg-white transition-transform shadow-md",
+                      "w-5 h-5 rounded-full bg-white dark:bg-[#1C1917] transition-transform shadow-md",
                       showKdsNav ? "translate-x-6" : "translate-x-0"
                     )}
                   />
@@ -622,67 +629,67 @@ export function SettingsPage() {
           </Card>
 
           {/* 2. Waiter Terminal (Ofitsiant Terminali) */}
-          <Card className="border-border/40">
+          <Card className="rounded-[2rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-2xl bg-[#EFEDF4] text-[#292524] flex items-center justify-center font-bold shadow-soft-sm">
                     <Smartphone className="w-5 h-5" />
                   </div>
                   <div>
-                    <CardTitle className="text-base font-bold">Ofitsiant Mobil Terminali</CardTitle>
-                    <p className="text-xs text-text-muted">Smartfonlar uchun jonli stollar, chaqiruvlar va tayyor taomlar feedi</p>
+                    <CardTitle className="text-base font-bold text-[#292524] dark:text-[#FDFCF8]">Ofitsiant Mobil Terminali</CardTitle>
+                    <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Smartfonlar uchun jonli stollar, chaqiruvlar va tayyor taomlar feedi</p>
                   </div>
                 </div>
 
-                <Badge variant={showWaiterNav ? 'default' : 'outline'}>
+                <span className={`text-[11px] px-3 py-1 rounded-full font-semibold border ${showWaiterNav ? 'bg-[#E8EFE8] text-[#292524] border-stone-200' : 'bg-stone-100 text-stone-600 border-stone-200'}`}>
                   {showWaiterNav ? "Admin Menyu: Faol" : "Admin Menyu: Yashirilgan"}
-                </Badge>
+                </span>
               </div>
             </CardHeader>
             <CardContent className="space-y-4 pt-2">
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-text-muted">Alohida Oynada Ochish Havolasi (Ofitsiant Telefoni):</Label>
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Alohida Oynada Ochish Havolasi (Ofitsiant Telefoni):</Label>
                 <div className="flex items-center gap-2">
                   <Input
                     readOnly
                     value={`${window.location.origin}/standalone/waiter`}
-                    className="font-mono text-xs bg-surface-elevated/40"
+                    className="font-mono text-xs bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800 rounded-2xl"
                   />
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => copyPortalLink(`${window.location.origin}/standalone/waiter`, 'waiter')}
-                    className="shrink-0"
+                    className="shrink-0 rounded-2xl border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-[#292524] dark:text-[#FDFCF8]"
                   >
-                    {copiedWaiter ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                    {copiedWaiter ? <Check className="w-4 h-4 text-[#292524] dark:text-[#FFB7B2]" /> : <Copy className="w-4 h-4" />}
                   </Button>
                   <Button
                     size="sm"
                     onClick={() => window.open(`${window.location.origin}/standalone/waiter`, '_blank')}
-                    className="shrink-0 bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs"
+                    className="shrink-0 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-2xl shadow-soft"
                   >
                     <ExternalLink className="w-3.5 h-3.5 mr-1" /> Ochish
                   </Button>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-elevated/30 border border-border/20">
+              <div className="flex items-center justify-between p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
                 <div>
-                  <div className="text-sm font-semibold">Admin Panel Yon Menyusida Ko'rsatish</div>
-                  <div className="text-xs text-text-muted">Agar o'chirsangiz, chapdagi menyudan yo'qoladi va faqat yuqoridagi alohida havola orqali ochiladi.</div>
+                  <div className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Admin Panel Yon Menyusida Ko'rsatish</div>
+                  <div className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5">Agar o'chirsangiz, chapdagi menyudan yo'qoladi va faqat yuqoridagi alohida havola orqali ochiladi.</div>
                 </div>
                 <button
                   type="button"
                   onClick={toggleWaiterNav}
                   className={cn(
                     "w-12 h-6 rounded-full transition-colors relative p-0.5",
-                    showWaiterNav ? "bg-emerald-500" : "bg-slate-300 dark:bg-zinc-800"
+                    showWaiterNav ? "bg-[#292524] dark:bg-[#FFB7B2]" : "bg-stone-300 dark:bg-stone-700"
                   )}
                 >
                   <div
                     className={cn(
-                      "w-5 h-5 rounded-full bg-white transition-transform shadow-md",
+                      "w-5 h-5 rounded-full bg-white dark:bg-[#1C1917] transition-transform shadow-md",
                       showWaiterNav ? "translate-x-6" : "translate-x-0"
                     )}
                   />
@@ -699,23 +706,23 @@ export function SettingsPage() {
       {activeTab === 'gallery' && (
         <div className="space-y-4">
           <div className="flex justify-between items-center">
-            <div className="text-sm text-text-muted">
+            <div className="text-sm text-[#78716C] dark:text-[#A8A29E]">
               Galereyadagi rasmlar: {images.length} ta (Mijozlar menyusi sahifasida ko'rinadi)
             </div>
-            <Button onClick={() => setAddingImage(true)} size="sm">
+            <Button onClick={() => setAddingImage(true)} size="sm" className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold rounded-2xl shadow-soft">
               <Plus className="h-4 w-4 mr-1" />
               Rasm qo‘shish
             </Button>
           </div>
 
           {images.length === 0 ? (
-            <Card className="border border-border/40">
-              <CardContent className="py-12 text-center text-text-muted">
-                <ImagePlus className="h-12 w-12 mx-auto mb-3 opacity-30 text-accent" />
-                <p className="font-medium text-base">Hozircha rasmlar yo‘q</p>
-                <p className="text-xs mt-1 text-text-muted max-w-sm mx-auto">Restoraningiz ichki va tashqi ko'rinishi, taomlar va jamoangiz rasmlarini yuklang.</p>
+            <Card className="rounded-[2rem] border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm">
+              <CardContent className="py-12 text-center text-[#78716C] dark:text-[#A8A29E]">
+                <ImagePlus className="h-12 w-12 mx-auto mb-3 opacity-30 text-[#FFB7B2]" />
+                <p className="font-bold text-base text-[#292524] dark:text-[#FDFCF8]">Hozircha rasmlar yo‘q</p>
+                <p className="text-xs mt-1 text-[#78716C] dark:text-[#A8A29E] max-w-sm mx-auto">Restoraningiz ichki va tashqi ko'rinishi, taomlar va jamoangiz rasmlarini yuklang.</p>
                 <Button
-                  className="mt-4"
+                  className="mt-4 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold rounded-2xl shadow-soft"
                   size="sm"
                   onClick={() => setAddingImage(true)}
                 >
@@ -726,25 +733,25 @@ export function SettingsPage() {
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
               {images.map((img) => (
-                <Card key={img.id} className="overflow-hidden border border-border/40 hover:shadow-md transition-shadow relative group">
-                  <div className="aspect-square bg-surface-elevated relative">
+                <Card key={img.id} className="overflow-hidden rounded-[1.75rem] border border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm hover:shadow-soft-md transition-shadow relative group">
+                  <div className="aspect-square bg-stone-100 dark:bg-stone-900 relative">
                     <img
                       src={img.url}
                       alt={img.caption ?? ''}
                       className="w-full h-full object-cover"
                     />
-                    <span className="absolute top-2 left-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-white font-medium">
+                    <span className="absolute top-2 left-2 text-[10px] px-2.5 py-0.5 rounded-full bg-stone-900/80 text-white font-medium">
                       {TYPE_LABELS[img.image_type] ?? img.image_type}
                     </span>
                   </div>
                   <CardContent className="p-3 space-y-2">
                     {img.caption && (
-                      <p className="text-sm font-medium line-clamp-1 text-text">{img.caption}</p>
+                      <p className="text-sm font-semibold line-clamp-1 text-[#292524] dark:text-white">{img.caption}</p>
                     )}
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="w-full text-red-500 hover:text-red-600 hover:bg-red-50/10 h-8"
+                      className="w-full text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl h-8 text-xs font-bold"
                       onClick={() => {
                         if (confirm('Rasmni o‘chirish?')) removeImage.mutate(img.id)
                       }}
@@ -760,9 +767,9 @@ export function SettingsPage() {
 
           {/* Add Image Dialog */}
           <Dialog open={addingImage} onOpenChange={setAddingImage}>
-            <DialogContent>
+            <DialogContent className="rounded-[2.5rem] bg-[#FDFCF8] dark:bg-[#1C1917] border-stone-200 dark:border-stone-800">
               <DialogHeader>
-                <DialogTitle>Yangi rasm qo‘shish</DialogTitle>
+                <DialogTitle className="text-lg font-bold text-[#292524] dark:text-[#FDFCF8]">Yangi rasm qo‘shish</DialogTitle>
               </DialogHeader>
               <div className="space-y-4">
                 <ImageUpload
@@ -772,20 +779,21 @@ export function SettingsPage() {
                   aspect="square"
                 />
                 <div className="space-y-1.5">
-                  <Label>Izoh (ixtiyoriy)</Label>
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Izoh (ixtiyoriy)</Label>
                   <Input
                     value={newCaption}
                     onChange={(e) => setNewCaption(e.target.value)}
                     placeholder="Masalan: Bosh zal"
                     maxLength={200}
+                    className="rounded-2xl border-stone-200 dark:border-stone-800"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Turi</Label>
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Turi</Label>
                   <select
                     value={newType}
                     onChange={(e) => setNewType(e.target.value)}
-                    className="flex h-10 w-full rounded-md border border-input bg-surface-elevated px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-accent"
+                    className="flex h-11 w-full rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-4 py-2 text-sm focus:outline-none focus:border-[#FFB7B2]"
                   >
                     <option value="interior">Ichkari ko‘rinish</option>
                     <option value="exterior">Tashqi ko‘rinish</option>
@@ -796,10 +804,10 @@ export function SettingsPage() {
                 </div>
               </div>
               <DialogFooter className="pt-2">
-                <Button variant="outline" onClick={() => setAddingImage(false)}>
+                <Button variant="outline" onClick={() => setAddingImage(false)} className="rounded-2xl border-stone-200 dark:border-stone-700">
                   Bekor qilish
                 </Button>
-                <Button onClick={() => addImage.mutate()} disabled={!newImageUrl || addImage.isPending}>
+                <Button onClick={() => addImage.mutate()} disabled={!newImageUrl || addImage.isPending} className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold rounded-2xl shadow-soft">
                   {addImage.isPending ? 'Saqlanmoqda...' : 'Saqlash'}
                 </Button>
               </DialogFooter>
@@ -813,25 +821,25 @@ export function SettingsPage() {
           ======================================================== */}
       {activeTab === 'waiters' && (
         <div className="space-y-6">
-          <Card className="border border-border/40">
+          <Card className="rounded-[2rem] border border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm">
             <CardHeader>
-              <CardTitle className="text-xl font-bold flex items-center gap-2">
-                <Users className="h-5 w-5 text-accent" />
+              <CardTitle className="text-xl font-bold flex items-center gap-2 text-[#292524] dark:text-[#FDFCF8]">
+                <Users className="h-5 w-5 text-[#292524] dark:text-[#FFB7B2]" />
                 Ofitsiantlarni ulash
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
                 <div className="space-y-4">
-                  <p className="text-sm text-text-secondary leading-relaxed">
+                  <p className="text-sm text-[#78716C] dark:text-[#A8A29E] leading-relaxed">
                     Yangi ofitsiantlarni botga ulanishlari uchun ularga bot havolasini yuboring va quyidagi <b>Oshxona ulanish kodi</b>ni kiriting.
                   </p>
                   
                   {waiterBotLink ? (
                     <div className="space-y-2">
-                      <Label className="text-xs text-text-muted">Ofitsiantlar Telegram Boti</Label>
+                      <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Ofitsiantlar Telegram Boti</Label>
                       <div className="flex gap-2">
-                        <Input value={waiterBotLink} readOnly className="font-mono text-xs select-all" />
+                        <Input value={waiterBotLink} readOnly className="font-mono text-xs select-all rounded-2xl border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900" />
                         <Button 
                           onClick={() => {
                             navigator.clipboard.writeText(waiterBotLink)
@@ -839,6 +847,7 @@ export function SettingsPage() {
                           }}
                           variant="secondary"
                           size="sm"
+                          className="rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-[#292524] dark:text-[#FDFCF8]"
                         >
                           Nusxalash
                         </Button>
@@ -847,20 +856,20 @@ export function SettingsPage() {
                         href={waiterBotLink} 
                         target="_blank" 
                         rel="noreferrer"
-                        className="inline-block text-xs font-semibold text-accent hover:underline"
+                        className="inline-block text-xs font-bold text-[#292524] dark:text-[#FFB7B2] hover:underline"
                       >
                         Botni Telegram'da ochish ↗
                       </a>
                     </div>
                   ) : (
-                    <div className="text-sm text-text-muted">Ofitsiant bot tokenini sozlang (WAITER_BOT_TOKEN va WAITER_BOT_USERNAME)</div>
+                    <div className="text-sm text-[#78716C] dark:text-[#A8A29E]">Ofitsiant bot tokenini sozlang (WAITER_BOT_TOKEN va WAITER_BOT_USERNAME)</div>
                   )}
 
                   {waiterConfig?.join_code && (
-                    <div className="space-y-2 pt-3 border-t border-border/10">
-                      <Label className="text-xs text-text-muted">Oshxona ulanish kodi</Label>
+                    <div className="space-y-2 pt-3 border-t border-stone-100 dark:border-stone-800">
+                      <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Oshxona ulanish kodi</Label>
                       <div className="flex gap-2 items-center">
-                        <span className="font-mono text-2xl font-extrabold tracking-wider bg-accent/10 text-accent px-4 py-1.5 rounded-lg border border-accent/20">
+                        <span className="font-mono text-2xl font-bold tracking-wider bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2] px-4 py-1.5 rounded-2xl border border-[#FFB7B2]/40 shadow-soft-sm">
                           {waiterConfig.join_code}
                         </span>
                         <Button
@@ -870,6 +879,7 @@ export function SettingsPage() {
                           }}
                           variant="outline"
                           size="sm"
+                          className="rounded-2xl border-stone-200 dark:border-stone-700"
                         >
                           Nusxalash
                         </Button>
@@ -881,7 +891,7 @@ export function SettingsPage() {
                           }}
                           variant="ghost"
                           size="sm"
-                          className="text-text-secondary hover:text-accent font-semibold"
+                          className="text-[#78716C] hover:text-[#292524] dark:hover:text-[#FFB7B2] font-semibold"
                           disabled={regenerateJoinCode.isPending}
                         >
                           {regenerateJoinCode.isPending ? '...' : 'Yangilash'}
@@ -891,14 +901,14 @@ export function SettingsPage() {
                   )}
                 </div>
 
-                <div className="flex flex-col items-center justify-center p-4 border border-dashed rounded-xl bg-surface-elevated/20">
+                <div className="flex flex-col items-center justify-center p-4 border border-stone-200 dark:border-stone-800 rounded-3xl bg-stone-50 dark:bg-stone-900">
                   {waiterQrUrl ? (
                     <div className="text-center space-y-2">
-                      <img src={waiterQrUrl} alt="QR Code" className="w-44 h-44 rounded-lg border bg-white shadow-sm" />
-                      <p className="text-xs text-text-muted">Telefon kamerasi orqali skanerlang</p>
+                      <img src={waiterQrUrl} alt="QR Code" className="w-44 h-44 rounded-2xl border border-stone-200 dark:border-stone-700 bg-white p-2 shadow-soft-sm" />
+                      <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Telefon kamerasi orqali skanerlang</p>
                     </div>
                   ) : (
-                    <div className="w-44 h-44 rounded-lg bg-surface-elevated animate-pulse flex items-center justify-center text-xs text-text-muted">
+                    <div className="w-44 h-44 rounded-2xl bg-stone-200 dark:bg-stone-800 animate-pulse flex items-center justify-center text-xs text-stone-400">
                       QR kod...
                     </div>
                   )}
@@ -908,41 +918,41 @@ export function SettingsPage() {
           </Card>
 
           <div className="space-y-4">
-            <h2 className="text-lg font-bold text-text">Ulangan ofitsiantlar ({waiters.length})</h2>
+            <h2 className="text-lg font-bold text-[#292524] dark:text-[#FDFCF8]">Ulangan ofitsiantlar ({waiters.length})</h2>
             
             {waiters.length === 0 ? (
-              <Card className="border border-border/40">
-                <CardContent className="py-12 text-center text-text-muted">
-                  <Users className="h-12 w-12 mx-auto mb-3 opacity-30 text-accent" />
-                  <p className="font-medium text-base">Hozircha ofitsiantlar ulanmagan</p>
-                  <p className="text-xs mt-1 text-text-muted">Ofitsiantlar botni faollashtirgach ro'yxatda paydo bo'ladi.</p>
+              <Card className="rounded-[2rem] border border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm">
+                <CardContent className="py-12 text-center text-[#78716C] dark:text-[#A8A29E]">
+                  <Users className="h-12 w-12 mx-auto mb-3 opacity-30 text-[#FFB7B2]" />
+                  <p className="font-bold text-base text-[#292524] dark:text-[#FDFCF8]">Hozircha ofitsiantlar ulanmagan</p>
+                  <p className="text-xs mt-1 text-[#78716C] dark:text-[#A8A29E]">Ofitsiantlar botni faollashtirgach ro'yxatda paydo bo'ladi.</p>
                 </CardContent>
               </Card>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {waiters.map((waiter) => (
-                  <Card key={waiter.id} className="border border-border/40 hover:shadow-sm transition-shadow">
+                  <Card key={waiter.id} className="rounded-[1.75rem] border border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm hover:shadow-soft-md transition-shadow">
                     <CardContent className="p-4 flex items-center justify-between gap-4">
                       <div className="space-y-1">
-                        <p className="font-bold text-sm text-text">{waiter.full_name}</p>
+                        <p className="font-bold text-sm text-[#292524] dark:text-white">{waiter.full_name}</p>
                         {waiter.phone && (
-                          <p className="text-xs text-emerald-500 font-medium">📞 {waiter.phone}</p>
+                          <p className="text-xs text-[#78716C] dark:text-[#A8A29E] font-medium">📞 {waiter.phone}</p>
                         )}
                         {waiter.username && (
-                          <p className="text-xs text-text-muted">@{waiter.username}</p>
+                          <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">@{waiter.username}</p>
                         )}
                         <div className="flex items-center gap-2 mt-1">
-                          <span className={`w-2 h-2 rounded-full ${waiter.is_active ? 'bg-emerald-500' : 'bg-gray-400'}`} />
-                          <span className="text-[10px] font-medium text-text-secondary uppercase">
+                          <span className={`w-2 h-2 rounded-full ${waiter.is_active ? 'bg-[#FF857F]' : 'bg-stone-400'}`} />
+                          <span className="text-[10px] font-semibold text-[#78716C] dark:text-[#A8A29E] uppercase">
                             {waiter.is_active ? 'Faol' : 'Nofaol'}
                           </span>
-                          <span className="text-[10px] text-text-muted">• {waiter.language.toUpperCase()}</span>
+                          <span className="text-[10px] text-[#78716C] dark:text-[#A8A29E]">• {waiter.language.toUpperCase()}</span>
                         </div>
                       </div>
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="text-red-500 hover:text-red-600 hover:bg-red-50/10 shrink-0"
+                        className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl shrink-0"
                         onClick={() => {
                           if (confirm('Ushbu ofitsiantni oʻchirish (tizimdan uzish) ni tasdiqlaysizmi?')) {
                             removeWaiter.mutate(waiter.id)
@@ -964,37 +974,37 @@ export function SettingsPage() {
           TAB 5: PAYMENT GATEWAYS (PAYME, CLICK, UZUM PAY)
           ======================================================== */}
       {activeTab === 'payments' && (
-        <form onSubmit={savePaymentSettings} className="space-y-6">
+        <form onSubmit={savePaymentSettings} className="space-y-6 font-outfit">
           {errorMsg && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-500 p-4 rounded-xl text-sm font-medium">
+            <div className="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40 text-rose-700 dark:text-rose-300 p-4 rounded-2xl text-sm font-medium">
               {errorMsg}
             </div>
           )}
 
           {/* Payme Merchant Settings */}
-          <Card className="border-border/40 overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-[#00CCCC]/10 to-transparent border-b border-border/30">
+          <Card className="rounded-[2rem] border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm overflow-hidden">
+            <CardHeader className="bg-stone-50 dark:bg-stone-900/80 border-b border-stone-200/80 dark:border-stone-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#00CCCC] text-white flex items-center justify-center font-black text-lg shadow-sm">
+                  <div className="w-10 h-10 rounded-2xl bg-[#00CCCC] text-white flex items-center justify-center font-bold text-lg shadow-soft-sm">
                     P
                   </div>
                   <div>
-                    <CardTitle className="text-lg flex items-center gap-2">
+                    <CardTitle className="text-lg flex items-center gap-2 text-[#292524] dark:text-[#FDFCF8] font-bold">
                       Payme
                       {payments.payme.is_active ? (
-                        <Badge className="bg-[#00CCCC] text-white text-[10px]">FAOL</Badge>
+                        <Badge className="bg-[#E8EFE8] text-[#292524] border-stone-200 text-[10px] font-semibold">FAOL</Badge>
                       ) : (
-                        <Badge variant="outline" className="text-[10px]">O'CHIRILGAN</Badge>
+                        <Badge variant="outline" className="text-[10px] text-stone-500">O'CHIRILGAN</Badge>
                       )}
                     </CardTitle>
-                    <p className="text-xs text-text-muted mt-0.5">
+                    <p className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5 font-medium">
                       Payme ilovasi va kartalar orqali onlayn to'lov (JSON-RPC 2.0)
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <label className="text-xs font-semibold text-text-secondary cursor-pointer">
+                  <label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] cursor-pointer">
                     {payments.payme.is_active ? 'Yoqilgan' : 'O\'chirilgan'}
                   </label>
                   <input
@@ -1006,16 +1016,16 @@ export function SettingsPage() {
                         payme: { ...prev.payme, is_active: e.target.checked },
                       }))
                     }
-                    className="w-5 h-5 rounded accent-[#00CCCC] cursor-pointer"
+                    className="w-5 h-5 rounded-lg accent-[#FFB7B2] cursor-pointer"
                   />
                 </div>
               </div>
             </CardHeader>
             <CardContent className="p-6 space-y-4">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated/30 border border-border/30">
+              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
                 <div>
-                  <p className="text-sm font-semibold text-text">Test (Sandbox) rejimi</p>
-                  <p className="text-xs text-text-muted">Test.paycom.uz orqali to'lovlarni tekshirish</p>
+                  <p className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Test (Sandbox) rejimi</p>
+                  <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Test.paycom.uz orqali to'lovlarni tekshirish</p>
                 </div>
                 <input
                   type="checkbox"
@@ -1026,13 +1036,13 @@ export function SettingsPage() {
                       payme: { ...prev.payme, is_test: e.target.checked },
                     }))
                   }
-                  className="w-4 h-4 rounded accent-[#00CCCC] cursor-pointer"
+                  className="w-4 h-4 rounded-lg accent-[#FFB7B2] cursor-pointer"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label>Payme Merchant ID</Label>
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Payme Merchant ID</Label>
                   <Input
                     type="text"
                     placeholder="Masalan: 65123abc456..."
@@ -1043,10 +1053,11 @@ export function SettingsPage() {
                         payme: { ...prev.payme, merchant_id: e.target.value },
                       }))
                     }
+                    className="rounded-2xl border-stone-200 dark:border-stone-800"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Payme Secret Key (Parol / Kalit)</Label>
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Payme Secret Key (Parol / Kalit)</Label>
                   <Input
                     type="password"
                     placeholder="••••••••••••••••"
@@ -1057,13 +1068,14 @@ export function SettingsPage() {
                         payme: { ...prev.payme, secret_key: e.target.value },
                       }))
                     }
+                    className="rounded-2xl border-stone-200 dark:border-stone-800"
                   />
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-border/30 text-xs space-y-1">
-                <p className="font-semibold text-text-secondary">Payme Merchant kabinetingiz uchun Webhook URL (Endpoint):</p>
-                <code className="text-[#00CCCC] font-mono select-all break-all">
+              <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-xs space-y-1">
+                <p className="font-semibold text-[#78716C] dark:text-[#A8A29E]">Payme Merchant kabinetingiz uchun Webhook URL (Endpoint):</p>
+                <code className="text-[#292524] dark:text-[#FFB7B2] font-mono select-all break-all font-semibold">
                   https://api.zaad.uz/api/payments/payme
                 </code>
               </div>
@@ -1071,29 +1083,29 @@ export function SettingsPage() {
           </Card>
 
           {/* Click Merchant Settings */}
-          <Card className="border-border/40 overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-[#008AE6]/10 to-transparent border-b border-border/30">
+          <Card className="rounded-[2rem] border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm overflow-hidden">
+            <CardHeader className="bg-stone-50 dark:bg-stone-900/80 border-b border-stone-200/80 dark:border-stone-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#008AE6] text-white flex items-center justify-center font-black text-lg shadow-sm">
+                  <div className="w-10 h-10 rounded-2xl bg-[#008AE6] text-white flex items-center justify-center font-bold text-lg shadow-soft-sm">
                     C
                   </div>
                   <div>
-                    <CardTitle className="text-lg flex items-center gap-2">
+                    <CardTitle className="text-lg flex items-center gap-2 text-[#292524] dark:text-[#FDFCF8] font-bold">
                       Click
                       {payments.click.is_active ? (
-                        <Badge className="bg-[#008AE6] text-white text-[10px]">FAOL</Badge>
+                        <Badge className="bg-[#E8EFE8] text-[#292524] border-stone-200 text-[10px] font-semibold">FAOL</Badge>
                       ) : (
-                        <Badge variant="outline" className="text-[10px]">O'CHIRILGAN</Badge>
+                        <Badge variant="outline" className="text-[10px] text-stone-500">O'CHIRILGAN</Badge>
                       )}
                     </CardTitle>
-                    <p className="text-xs text-text-muted mt-0.5">
+                    <p className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5 font-medium">
                       Click Evolution va Click UP orqali to'lov (Click Shop API)
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <label className="text-xs font-semibold text-text-secondary cursor-pointer">
+                  <label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] cursor-pointer">
                     {payments.click.is_active ? 'Yoqilgan' : 'O\'chirilgan'}
                   </label>
                   <input
@@ -1105,16 +1117,16 @@ export function SettingsPage() {
                         click: { ...prev.click, is_active: e.target.checked },
                       }))
                     }
-                    className="w-5 h-5 rounded accent-[#008AE6] cursor-pointer"
+                    className="w-5 h-5 rounded-lg accent-[#FFB7B2] cursor-pointer"
                   />
                 </div>
               </div>
             </CardHeader>
             <CardContent className="p-6 space-y-4">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated/30 border border-border/30">
+              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
                 <div>
-                  <p className="text-sm font-semibold text-text">Test (Sandbox) rejimi</p>
-                  <p className="text-xs text-text-muted">Test tranzaksiyalarini o'tkazish</p>
+                  <p className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Test (Sandbox) rejimi</p>
+                  <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Test tranzaksiyalarini o'tkazish</p>
                 </div>
                 <input
                   type="checkbox"
@@ -1125,13 +1137,13 @@ export function SettingsPage() {
                       click: { ...prev.click, is_test: e.target.checked },
                     }))
                   }
-                  className="w-4 h-4 rounded accent-[#008AE6] cursor-pointer"
+                  className="w-4 h-4 rounded-lg accent-[#FFB7B2] cursor-pointer"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1.5">
-                  <Label>Click Service ID</Label>
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Click Service ID</Label>
                   <Input
                     type="text"
                     placeholder="Masalan: 12345"
@@ -1142,10 +1154,11 @@ export function SettingsPage() {
                         click: { ...prev.click, service_id: e.target.value },
                       }))
                     }
+                    className="rounded-2xl border-stone-200 dark:border-stone-800"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Click Merchant ID</Label>
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Click Merchant ID</Label>
                   <Input
                     type="text"
                     placeholder="Masalan: 10203"
@@ -1156,10 +1169,11 @@ export function SettingsPage() {
                         click: { ...prev.click, merchant_id: e.target.value },
                       }))
                     }
+                    className="rounded-2xl border-stone-200 dark:border-stone-800"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Click Secret Key</Label>
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Click Secret Key</Label>
                   <Input
                     type="password"
                     placeholder="••••••••••••••••"
@@ -1170,21 +1184,22 @@ export function SettingsPage() {
                         click: { ...prev.click, secret_key: e.target.value },
                       }))
                     }
+                    className="rounded-2xl border-stone-200 dark:border-stone-800"
                   />
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-border/30 text-xs space-y-1.5">
-                <p className="font-semibold text-text-secondary">Click Merchant kabinetingiz uchun Webhook URL manzillari:</p>
+              <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-xs space-y-1.5">
+                <p className="font-semibold text-[#78716C] dark:text-[#A8A29E]">Click Merchant kabinetingiz uchun Webhook URL manzillari:</p>
                 <div>
-                  <span className="text-text-muted">Prepare URL: </span>
-                  <code className="text-[#008AE6] font-mono select-all break-all">
+                  <span className="text-stone-400">Prepare URL: </span>
+                  <code className="text-[#292524] dark:text-[#FFB7B2] font-mono select-all break-all font-semibold">
                     https://api.zaad.uz/api/payments/click/prepare
                   </code>
                 </div>
                 <div>
-                  <span className="text-text-muted">Complete URL: </span>
-                  <code className="text-[#008AE6] font-mono select-all break-all">
+                  <span className="text-stone-400">Complete URL: </span>
+                  <code className="text-[#292524] dark:text-[#FFB7B2] font-mono select-all break-all font-semibold">
                     https://api.zaad.uz/api/payments/click/complete
                   </code>
                 </div>
@@ -1193,29 +1208,29 @@ export function SettingsPage() {
           </Card>
 
           {/* Uzum Pay Merchant Settings */}
-          <Card className="border-border/40 overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-[#7000FF]/10 to-transparent border-b border-border/30">
+          <Card className="rounded-[2rem] border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm overflow-hidden">
+            <CardHeader className="bg-stone-50 dark:bg-stone-900/80 border-b border-stone-200/80 dark:border-stone-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#7000FF] text-white flex items-center justify-center font-black text-lg shadow-sm">
+                  <div className="w-10 h-10 rounded-2xl bg-[#7000FF] text-white flex items-center justify-center font-bold text-lg shadow-soft-sm">
                     U
                   </div>
                   <div>
-                    <CardTitle className="text-lg flex items-center gap-2">
+                    <CardTitle className="text-lg flex items-center gap-2 text-[#292524] dark:text-[#FDFCF8] font-bold">
                       Uzum Pay
                       {payments.uzum.is_active ? (
-                        <Badge className="bg-[#7000FF] text-white text-[10px]">FAOL</Badge>
+                        <Badge className="bg-[#E8EFE8] text-[#292524] border-stone-200 text-[10px] font-semibold">FAOL</Badge>
                       ) : (
-                        <Badge variant="outline" className="text-[10px]">O'CHIRILGAN</Badge>
+                        <Badge variant="outline" className="text-[10px] text-stone-500">O'CHIRILGAN</Badge>
                       )}
                     </CardTitle>
-                    <p className="text-xs text-text-muted mt-0.5">
+                    <p className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5 font-medium">
                       Uzum Bank va Uzum Nasiya orqali to'lov integratsiyasi
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <label className="text-xs font-semibold text-text-secondary cursor-pointer">
+                  <label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] cursor-pointer">
                     {payments.uzum.is_active ? 'Yoqilgan' : 'O\'chirilgan'}
                   </label>
                   <input
@@ -1227,16 +1242,16 @@ export function SettingsPage() {
                         uzum: { ...prev.uzum, is_active: e.target.checked },
                       }))
                     }
-                    className="w-5 h-5 rounded accent-[#7000FF] cursor-pointer"
+                    className="w-5 h-5 rounded-lg accent-[#FFB7B2] cursor-pointer"
                   />
                 </div>
               </div>
             </CardHeader>
             <CardContent className="p-6 space-y-4">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated/30 border border-border/30">
+              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
                 <div>
-                  <p className="text-sm font-semibold text-text">Test (Sandbox) rejimi</p>
-                  <p className="text-xs text-text-muted">Test to'lovlarini tekshirish</p>
+                  <p className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Test (Sandbox) rejimi</p>
+                  <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Test to'lovlarini tekshirish</p>
                 </div>
                 <input
                   type="checkbox"
@@ -1247,13 +1262,13 @@ export function SettingsPage() {
                       uzum: { ...prev.uzum, is_test: e.target.checked },
                     }))
                   }
-                  className="w-4 h-4 rounded accent-[#7000FF] cursor-pointer"
+                  className="w-4 h-4 rounded-lg accent-[#FFB7B2] cursor-pointer"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label>Uzum Terminal ID / Service ID</Label>
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Uzum Terminal ID / Service ID</Label>
                   <Input
                     type="text"
                     placeholder="Masalan: uzum_term_123"
@@ -1264,10 +1279,11 @@ export function SettingsPage() {
                         uzum: { ...prev.uzum, terminal_id: e.target.value },
                       }))
                     }
+                    className="rounded-2xl border-stone-200 dark:border-stone-800"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Uzum API Key / Secret</Label>
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Uzum API Key / Secret</Label>
                   <Input
                     type="password"
                     placeholder="••••••••••••••••"
@@ -1278,13 +1294,14 @@ export function SettingsPage() {
                         uzum: { ...prev.uzum, api_key: e.target.value },
                       }))
                     }
+                    className="rounded-2xl border-stone-200 dark:border-stone-800"
                   />
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-border/30 text-xs space-y-1">
-                <p className="font-semibold text-text-secondary">Uzum Pay Webhook Callback URL:</p>
-                <code className="text-[#7000FF] font-mono select-all break-all">
+              <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-xs space-y-1">
+                <p className="font-semibold text-[#78716C] dark:text-[#A8A29E]">Uzum Pay Webhook Callback URL:</p>
+                <code className="text-[#292524] dark:text-[#FFB7B2] font-mono select-all break-all font-semibold">
                   https://api.zaad.uz/api/payments/uzum/callback
                 </code>
               </div>
@@ -1292,18 +1309,18 @@ export function SettingsPage() {
           </Card>
 
           {/* Offline Payment Methods (Cash & Terminal) */}
-          <Card className="border-border/40">
+          <Card className="rounded-[2rem] border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm">
             <CardHeader>
-              <CardTitle className="text-base">An'anaviy To'lov Turlari</CardTitle>
-              <p className="text-xs text-text-muted">Mijozlar buyurtma berishda naqd pul yoki terminal tanlash imkoniyati</p>
+              <CardTitle className="text-base font-bold text-[#292524] dark:text-[#FDFCF8]">An'anaviy To'lov Turlari</CardTitle>
+              <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Mijozlar buyurtma berishda naqd pul yoki terminal tanlash imkoniyati</p>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated/30 border border-border/30">
+              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
                 <div className="flex items-center gap-3">
                   <span className="text-xl">💵</span>
                   <div>
-                    <p className="text-sm font-semibold text-text">Naqd pul orqali to'lov</p>
-                    <p className="text-xs text-text-muted">Ofitsiant buyurtmani qabul qilib naqd hisob-kitob qiladi</p>
+                    <p className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Naqd pul orqali to'lov</p>
+                    <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Ofitsiant buyurtmani qabul qilib naqd hisob-kitob qiladi</p>
                   </div>
                 </div>
                 <input
@@ -1315,16 +1332,16 @@ export function SettingsPage() {
                       cash: { is_active: e.target.checked },
                     }))
                   }
-                  className="w-5 h-5 rounded accent-emerald-500 cursor-pointer"
+                  className="w-5 h-5 rounded-lg accent-[#FFB7B2] cursor-pointer"
                 />
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated/30 border border-border/30">
+              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
                 <div className="flex items-center gap-3">
                   <span className="text-xl">💳</span>
                   <div>
-                    <p className="text-sm font-semibold text-text">Karta / Terminal orqali to'lov</p>
-                    <p className="text-xs text-text-muted">Ofitsiant stolga terminal olib keladi (Humo / Uzcard)</p>
+                    <p className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Karta / Terminal orqali to'lov</p>
+                    <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Ofitsiant stolga terminal olib keladi (Humo / Uzcard)</p>
                   </div>
                 </div>
                 <input
@@ -1336,7 +1353,7 @@ export function SettingsPage() {
                       card_terminal: { is_active: e.target.checked },
                     }))
                   }
-                  className="w-5 h-5 rounded accent-amber-500 cursor-pointer"
+                  className="w-5 h-5 rounded-lg accent-[#FFB7B2] cursor-pointer"
                 />
               </div>
             </CardContent>
@@ -1347,11 +1364,11 @@ export function SettingsPage() {
             <Button
               type="submit"
               disabled={saving}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-2.5 rounded-xl shadow-md"
+              className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold px-8 py-3 rounded-2xl shadow-soft"
             >
               {saving ? 'Saqlanmoqda...' : saved ? 'Saqlandi! ✓' : 'To\'lov Sozlamalarini Saqlash'}
             </Button>
-            {saved && <span className="text-sm text-emerald-500 font-semibold animate-fade-in">✓ Muvaffaqiyatli saqlandi!</span>}
+            {saved && <span className="text-sm text-stone-700 dark:text-stone-300 font-semibold animate-fade-in">✓ Muvaffaqiyatli saqlandi!</span>}
           </div>
         </form>
       )}

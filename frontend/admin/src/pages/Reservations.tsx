@@ -239,17 +239,18 @@ export function ReservationsPage() {
   })
 
   return (
-    <div className="space-y-6 max-w-5xl font-inter">
+    <div className="space-y-6 max-w-5xl mx-auto font-outfit pb-24">
       {/* Title Header and Action Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/20 pb-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-2.5 text-slate-900 dark:text-white">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-              <Calendar className="h-6 w-6" />
-            </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE4E1] dark:bg-[#FFB7B2]/15 border border-[#FFB7B2]/40 text-[#292524] dark:text-[#FFB7B2] text-[11px] font-semibold tracking-wide mb-1 shadow-soft-sm">
+            <Calendar className="w-3.5 h-3.5" />
+            <span>Mijozlar Bronlari</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#292524] dark:text-[#FDFCF8] tracking-tight">
             Bronlar Boshqaruvi
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1">
+          <p className="text-sm text-[#78716C] dark:text-[#A8A29E] font-medium">
             Mijozlar tomonidan band qilingan stollar va VIP xonalar bronlarini boshqarish
           </p>
         </div>
@@ -262,7 +263,7 @@ export function ReservationsPage() {
             setForm({ ...EMPTY_FORM, reserved_for: localIso, table_id: tables[0]?.id || '', room_id: rooms[0]?.id || '' })
             setIsCreating(true)
           }}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md shadow-indigo-600/20 self-start sm:self-center"
+          className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-2xl shadow-soft self-start sm:self-center px-5 py-2.5"
         >
           <Plus className="w-4 h-4 mr-1.5" />
           Yangi Bron Qo'shish
@@ -270,19 +271,19 @@ export function ReservationsPage() {
       </div>
 
       {/* Segmented Filter Toolbar */}
-      <div className="bg-slate-200/80 dark:bg-zinc-900/80 p-1.5 rounded-2xl border border-slate-300/60 dark:border-zinc-800 grid grid-cols-2 sm:grid-cols-5 gap-1.5 shadow-sm">
+      <div className="bg-stone-100 dark:bg-stone-900 p-1.5 rounded-2xl border border-stone-200/80 dark:border-stone-800 grid grid-cols-2 sm:grid-cols-5 gap-1.5 shadow-soft-sm">
         <button
           type="button"
           onClick={() => setFilter('all')}
           className={cn(
-            'flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold rounded-xl transition-all',
+            'flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold rounded-xl transition-all font-outfit',
             filter === 'all'
-              ? 'bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 shadow-md font-extrabold'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2]'
+              : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white'
           )}
         >
           <span>Barchasi</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-zinc-700 font-black">
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-white dark:bg-stone-800 font-bold border border-stone-200 dark:border-stone-700">
             {counts.all}
           </span>
         </button>
@@ -291,15 +292,15 @@ export function ReservationsPage() {
           type="button"
           onClick={() => setFilter('pending')}
           className={cn(
-            'flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold rounded-xl transition-all',
+            'flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold rounded-xl transition-all font-outfit',
             filter === 'pending'
-              ? 'bg-white dark:bg-zinc-800 text-amber-600 dark:text-amber-400 shadow-md font-extrabold'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2]'
+              : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white'
           )}
         >
           <span>Kutilmoqda</span>
           {counts.pending > 0 && (
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-500 text-white font-black animate-pulse">
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FF857F] text-white font-bold animate-pulse">
               {counts.pending}
             </span>
           )}
@@ -309,14 +310,14 @@ export function ReservationsPage() {
           type="button"
           onClick={() => setFilter('confirmed')}
           className={cn(
-            'flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold rounded-xl transition-all',
+            'flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold rounded-xl transition-all font-outfit',
             filter === 'confirmed'
-              ? 'bg-white dark:bg-zinc-800 text-emerald-600 dark:text-emerald-400 shadow-md font-extrabold'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2]'
+              : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white'
           )}
         >
           <span>Tasdiqlangan</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-black">
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-white dark:bg-stone-800 text-[#292524] dark:text-stone-300 font-bold border border-stone-200 dark:border-stone-700">
             {counts.confirmed}
           </span>
         </button>
@@ -325,14 +326,14 @@ export function ReservationsPage() {
           type="button"
           onClick={() => setFilter('completed')}
           className={cn(
-            'flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold rounded-xl transition-all',
+            'flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold rounded-xl transition-all font-outfit',
             filter === 'completed'
-              ? 'bg-white dark:bg-zinc-800 text-slate-800 dark:text-zinc-200 shadow-md font-extrabold'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2]'
+              : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white'
           )}
         >
           <span>Yakunlangan</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-zinc-700 font-black">
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-white dark:bg-stone-800 font-bold border border-stone-200 dark:border-stone-700">
             {counts.completed}
           </span>
         </button>
@@ -341,14 +342,14 @@ export function ReservationsPage() {
           type="button"
           onClick={() => setFilter('cancelled')}
           className={cn(
-            'flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold rounded-xl transition-all',
+            'flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold rounded-xl transition-all font-outfit',
             filter === 'cancelled'
-              ? 'bg-white dark:bg-zinc-800 text-red-600 dark:text-red-400 shadow-md font-extrabold'
-              : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2]'
+              : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white'
           )}
         >
           <span>Bekor qilingan</span>
-          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-zinc-700 font-black">
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-white dark:bg-stone-800 font-bold border border-stone-200 dark:border-stone-700">
             {counts.cancelled}
           </span>
         </button>
@@ -356,13 +357,13 @@ export function ReservationsPage() {
 
       {/* Reservations Grid */}
       {reservations.length === 0 ? (
-        <Card className="border border-border/40">
-          <CardContent className="py-16 text-center text-slate-500 dark:text-zinc-400 space-y-2">
-            <Calendar className="w-12 h-12 mx-auto mb-2 opacity-30 text-indigo-500" />
-            <p className="font-bold text-base text-slate-800 dark:text-zinc-200">
+        <Card className="rounded-[2rem] border border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm">
+          <CardContent className="py-16 text-center text-[#78716C] dark:text-[#A8A29E] space-y-2">
+            <Calendar className="w-12 h-12 mx-auto mb-2 opacity-30 text-[#FFB7B2]" />
+            <p className="font-bold text-base text-[#292524] dark:text-[#FDFCF8]">
               Ushbu holatda bronlar topilmadi
             </p>
-            <p className="text-xs max-w-sm mx-auto">
+            <p className="text-xs max-w-sm mx-auto font-medium">
               Telegram bot orqali mijozlar buyurtma berganda yoki tepada "+ Yangi Bron" tugmasi orqali qo'shganda paydo bo'ladi.
             </p>
           </CardContent>
@@ -375,149 +376,149 @@ export function ReservationsPage() {
             const isCompleted = r.status === 'completed'
             const isCancelled = r.status === 'cancelled'
 
-return (
-                <Card
-                  key={r.id}
-                  data-focus-id={r.id}
-                  className={cn(
-                    'border-2 transition-all duration-300 shadow-sm hover:shadow-2xl hover:-translate-y-0.5 bg-white/95 dark:bg-zinc-900/90 backdrop-blur-xl rounded-2xl sm:rounded-3xl relative overflow-hidden',
-                    isPending
-                      ? 'border-amber-400/60 dark:border-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.1)]'
-                      : isConfirmed
-                      ? 'border-emerald-400/60 dark:border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.15)]'
-                      : isCompleted
-                      ? 'border-slate-200 dark:border-white/10 opacity-80'
-                      : 'border-rose-300 dark:border-rose-900/40 opacity-60',
-                    focusId === r.id && 'focus-highlight'
-                  )}
-                >
-                  <CardContent className="pt-4 p-4 sm:p-6 space-y-3.5">
-                    {/* Top: Name & Status Badge */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white truncate font-manrope">
-                        {r.customer_name}
-                      </div>
-                      <Badge
-                        variant={r.status as any}
-                      >
-                        {t(`reservations.${r.status}`, { defaultValue: r.status })}
-                      </Badge>
+            return (
+              <Card
+                key={r.id}
+                data-focus-id={r.id}
+                className={cn(
+                  'border transition-all duration-300 shadow-soft-sm hover:shadow-soft-md hover:-translate-y-0.5 bg-white/95 dark:bg-[#24211E]/95 rounded-[2rem] relative overflow-hidden',
+                  isPending
+                    ? 'border-[#FFB7B2]/70 dark:border-[#FFB7B2]/50'
+                    : isConfirmed
+                    ? 'border-stone-200/90 dark:border-stone-800'
+                    : isCompleted
+                    ? 'border-stone-200/90 dark:border-stone-800 opacity-80'
+                    : 'border-rose-200 dark:border-rose-900/40 opacity-60',
+                  focusId === r.id && 'focus-highlight'
+                )}
+              >
+                <CardContent className="pt-4 p-4 sm:p-6 space-y-3.5">
+                  {/* Top: Name & Status Badge */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="font-bold text-base sm:text-lg text-[#292524] dark:text-[#FDFCF8] truncate">
+                      {r.customer_name}
                     </div>
+                    <Badge
+                      variant={r.status as any}
+                    >
+                      {t(`reservations.${r.status}`, { defaultValue: r.status })}
+                    </Badge>
+                  </div>
 
-                    {/* Customer Phone */}
-                    {r.customer_phone && (
-                      <a
-                        href={`tel:${r.customer_phone}`}
-                        className="text-xs font-bold text-[#10b981] hover:underline inline-flex items-center gap-1.5"
-                      >
-                        <Phone className="h-3.5 w-3.5" />
-                        {r.customer_phone}
-                      </a>
-                    )}
+                  {/* Customer Phone */}
+                  {r.customer_phone && (
+                    <a
+                      href={`tel:${r.customer_phone}`}
+                      className="text-xs font-bold text-[#292524] dark:text-[#FFB7B2] hover:underline inline-flex items-center gap-1.5"
+                    >
+                      <Phone className="h-3.5 w-3.5" />
+                      {r.customer_phone}
+                    </a>
+                  )}
 
-                    {/* Booking Details Grid */}
-                    <div className="grid grid-cols-2 gap-2 text-xs bg-slate-100/70 dark:bg-zinc-950/70 p-3 rounded-2xl border border-slate-200/80 dark:border-white/10 font-medium">
-                      <div className="inline-flex items-center gap-1.5 text-slate-700 dark:text-zinc-300">
-                        <Calendar className="h-3.5 w-3.5 text-indigo-500" />
-                        <span>{formatDateTime(r.reserved_for)}</span>
-                      </div>
-                      <div className="inline-flex items-center gap-1.5 text-slate-700 dark:text-zinc-300">
-                        <Clock className="h-3.5 w-3.5 text-amber-500" />
-                        <span>{r.duration_minutes} daqiqa</span>
-                      </div>
-                      <div className="inline-flex items-center gap-1.5 text-slate-700 dark:text-zinc-300">
-                        <Users className="h-3.5 w-3.5 text-blue-500" />
-                        <span>{r.people_count} kishilik</span>
-                      </div>
-                      <div className="inline-flex items-center gap-1.5 font-bold text-[#10b981]">
-                        {r.room_name ? (
-                          <>
-                            <DoorOpen className="h-3.5 w-3.5" />
-                            <span className="truncate">{r.room_name}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Grid3X3 className="h-3.5 w-3.5" />
-                            <span>Stol #{r.table_number || '—'}</span>
-                          </>
+                  {/* Booking Details Grid */}
+                  <div className="grid grid-cols-2 gap-2 text-xs bg-stone-50 dark:bg-stone-900 p-3 rounded-2xl border border-stone-200/80 dark:border-stone-800 font-medium">
+                    <div className="inline-flex items-center gap-1.5 text-[#78716C] dark:text-[#A8A29E]">
+                      <Calendar className="h-3.5 w-3.5 text-[#292524] dark:text-[#FFB7B2]" />
+                      <span>{formatDateTime(r.reserved_for)}</span>
+                    </div>
+                    <div className="inline-flex items-center gap-1.5 text-[#78716C] dark:text-[#A8A29E]">
+                      <Clock className="h-3.5 w-3.5 text-amber-500" />
+                      <span>{r.duration_minutes} daqiqa</span>
+                    </div>
+                    <div className="inline-flex items-center gap-1.5 text-[#78716C] dark:text-[#A8A29E]">
+                      <Users className="h-3.5 w-3.5 text-stone-500" />
+                      <span>{r.people_count} kishilik</span>
+                    </div>
+                    <div className="inline-flex items-center gap-1.5 font-bold text-[#292524] dark:text-[#FFB7B2]">
+                      {r.room_name ? (
+                        <>
+                          <DoorOpen className="h-3.5 w-3.5" />
+                          <span className="truncate">{r.room_name}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Grid3X3 className="h-3.5 w-3.5" />
+                          <span>Stol #{r.table_number || '—'}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Pre-order food details */}
+                  {r.pre_order_items && r.pre_order_items.length > 0 && (
+                    <div className="bg-[#FFE4E1]/30 dark:bg-stone-900 border border-[#FFB7B2]/40 p-3.5 rounded-2xl space-y-2 text-xs">
+                      <div className="flex items-center justify-between text-[#292524] dark:text-[#FFB7B2] font-bold border-b border-stone-200/60 dark:border-stone-800 pb-1.5">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Utensils className="w-3.5 h-3.5" />
+                          Oldindan Buyurtma ({r.pre_order_items.length} xil taom)
+                        </span>
+                        {r.pre_order_total && Number(r.pre_order_total) > 0 && (
+                          <span className="font-mono font-bold">{Number(r.pre_order_total).toLocaleString()} so'm</span>
                         )}
                       </div>
+                      <div className="space-y-1 divide-y divide-stone-100 dark:divide-stone-800 text-[#78716C] dark:text-stone-300">
+                        {r.pre_order_items.map((item: any, idx: number) => (
+                          <div key={idx} className="flex justify-between items-center pt-1 text-[11px]">
+                            <span className="font-medium">{item.name_uz || item.name_ru || 'Taom'}</span>
+                            <span className="font-bold text-[#292524] dark:text-[#FFB7B2]">x{item.qty}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
+                  )}
 
-                    {/* Pre-order food details */}
-                    {r.pre_order_items && r.pre_order_items.length > 0 && (
-                      <div className="bg-emerald-500/10 dark:bg-emerald-950/30 border border-emerald-500/25 p-3 rounded-2xl space-y-2 text-xs">
-                        <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-300 font-bold border-b border-emerald-500/20 pb-1.5">
-                          <span className="inline-flex items-center gap-1.5">
-                            <Utensils className="w-3.5 h-3.5" />
-                            Oldindan Buyurtma ({r.pre_order_items.length} xil taom)
-                          </span>
-                          {r.pre_order_total && Number(r.pre_order_total) > 0 && (
-                            <span className="font-mono font-extrabold">{Number(r.pre_order_total).toLocaleString()} so'm</span>
-                          )}
-                        </div>
-                        <div className="space-y-1 divide-y divide-emerald-500/10 text-slate-700 dark:text-zinc-300">
-                          {r.pre_order_items.map((item: any, idx: number) => (
-                            <div key={idx} className="flex justify-between items-center pt-1 text-[11px]">
-                              <span className="font-medium">{item.name_uz || item.name_ru || 'Taom'}</span>
-                              <span className="font-bold text-[#10b981]">x{item.qty}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                  {/* Note / Rejection Reason */}
+                  {r.note && (
+                    <div className="text-xs bg-stone-50 dark:bg-stone-900 p-2.5 rounded-2xl border border-stone-200/80 dark:border-stone-800 text-[#78716C] dark:text-stone-300 font-medium">
+                      💬 <b>Izoh:</b> {r.note}
+                    </div>
+                  )}
+                  {r.rejection_reason && (
+                    <div className="text-xs bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 p-2.5 rounded-2xl border border-rose-200 dark:border-rose-900/40 font-medium">
+                      ❌ <b>Bekor qilish sababi:</b> {r.rejection_reason}
+                    </div>
+                  )}
 
-                    {/* Note / Rejection Reason */}
-                    {r.note && (
-                      <div className="text-xs bg-slate-100 dark:bg-zinc-950/70 p-2.5 rounded-xl border border-slate-200/60 dark:border-white/10 text-slate-600 dark:text-zinc-300">
-                        💬 <b>Izoh:</b> {r.note}
-                      </div>
-                    )}
-                    {r.rejection_reason && (
-                      <div className="text-xs bg-rose-500/10 text-rose-600 dark:text-rose-400 p-2.5 rounded-xl border border-rose-500/30">
-                        ❌ <b>Bekor qilish sababi:</b> {r.rejection_reason}
-                      </div>
-                    )}
+                  {/* ACTION BUTTONS: Pending state */}
+                  {isPending && (
+                    <div className="flex gap-2 pt-3 border-t border-stone-100 dark:border-stone-800">
+                      <Button
+                        size="sm"
+                        className="flex-1 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-2xl shadow-soft active:scale-95"
+                        onClick={() => handleOpenApprove(r)}
+                      >
+                        <Check className="w-3.5 h-3.5 mr-1" />
+                        Tasdiqlash
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex-1 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200 dark:border-rose-900/40 text-xs font-bold rounded-2xl active:scale-95"
+                        onClick={() => setRejectTarget(r)}
+                      >
+                        <X className="w-3.5 h-3.5 mr-1" />
+                        Rad etish
+                      </Button>
+                    </div>
+                  )}
 
-                    {/* ACTION BUTTONS: Pending state */}
-                    {isPending && (
-                      <div className="flex gap-2 pt-3 border-t border-slate-200/60 dark:border-white/10">
-                        <Button
-                          size="sm"
-                          className="flex-1 bg-gradient-to-r from-[#10b981] to-emerald-400 hover:from-emerald-400 hover:to-[#10b981] text-black font-extrabold text-xs rounded-xl shadow-[0_0_15px_rgba(16,185,129,0.3)] border border-emerald-400/30 active:scale-95"
-                          onClick={() => handleOpenApprove(r)}
-                        >
-                          <Check className="w-3.5 h-3.5 mr-1" />
-                          Tasdiqlash
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="flex-1 text-rose-600 dark:text-rose-400 hover:text-white hover:bg-rose-500 border-rose-500/30 bg-rose-500/10 text-xs font-bold rounded-xl active:scale-95"
-                          onClick={() => setRejectTarget(r)}
-                        >
-                          <X className="w-3.5 h-3.5 mr-1" />
-                          Rad etish
-                        </Button>
-                      </div>
-                    )}
-
-                    {/* ACTION BUTTONS: Confirmed state */}
-                    {isConfirmed && (
-                      <div className="flex gap-2 pt-3 border-t border-slate-200/60 dark:border-white/10">
-                        <Button
-                          size="sm"
-                          className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-xs rounded-xl shadow-[0_0_15px_rgba(99,102,241,0.35)] border border-indigo-400/30 active:scale-95"
-                          onClick={() => completeReservation.mutate(r.id)}
-                          disabled={completeReservation.isPending}
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                          Mijoz Keldi / Yopish ✓
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="text-rose-600 dark:text-rose-400 hover:text-white hover:bg-rose-500 border-rose-500/30 bg-rose-500/10 text-xs font-bold rounded-xl active:scale-95"
+                  {/* ACTION BUTTONS: Confirmed state */}
+                  {isConfirmed && (
+                    <div className="flex gap-2 pt-3 border-t border-stone-100 dark:border-stone-800">
+                      <Button
+                        size="sm"
+                        className="flex-1 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-2xl shadow-soft active:scale-95"
+                        onClick={() => completeReservation.mutate(r.id)}
+                        disabled={completeReservation.isPending}
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
+                        Mijoz Keldi / Yopish ✓
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200 dark:border-rose-900/40 text-xs font-bold rounded-2xl active:scale-95"
                           onClick={() => {
                             if (confirm("Ushbu bronni bekor qilmoqchimisiz?")) {
                               cancelReservation.mutate(r.id)
@@ -549,36 +550,36 @@ return (
           }
         }}
       >
-        <DialogContent className="max-w-md bg-white dark:bg-zinc-950 text-slate-900 dark:text-white p-6 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-2xl">
+        <DialogContent className="max-w-md bg-[#FDFCF8] dark:bg-[#1C1917] text-[#292524] dark:text-[#FDFCF8] p-6 rounded-[2.5rem] border border-stone-200 dark:border-stone-800 shadow-soft-xl font-outfit">
           <DialogHeader>
-            <DialogTitle className="text-lg font-black font-manrope flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+            <DialogTitle className="text-lg font-bold flex items-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-[#292524] dark:text-[#FFB7B2]" />
               <span>Bronni Tasdiqlash</span>
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-500 dark:text-zinc-400">
+            <DialogDescription className="text-xs text-[#78716C] dark:text-[#A8A29E]">
               Mijoz uchun stol yoki VIP xonani biriktiring va PIN kod hosil qiling.
             </DialogDescription>
           </DialogHeader>
 
           {approveTarget && (
             <div className="text-sm space-y-4 py-2">
-              <div className="p-3 bg-slate-50 dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800 space-y-1">
-                <div className="font-extrabold text-slate-900 dark:text-white flex items-center justify-between">
+              <div className="p-3.5 bg-stone-50 dark:bg-stone-900 rounded-2xl border border-stone-200/80 dark:border-stone-800 space-y-1">
+                <div className="font-bold text-[#292524] dark:text-[#FDFCF8] flex items-center justify-between">
                   <span>{approveTarget.customer_name}</span>
-                  <span className="text-xs text-indigo-600 dark:text-indigo-400 font-bold">{approveTarget.people_count} kishilik</span>
+                  <span className="text-xs text-[#292524] dark:text-[#FFB7B2] font-bold">{approveTarget.people_count} kishilik</span>
                 </div>
-                <div className="text-xs text-slate-500 dark:text-zinc-400">
+                <div className="text-xs text-[#78716C] dark:text-stone-400 font-medium">
                   📅 {formatDateTime(approveTarget.reserved_for)} ({approveTarget.duration_minutes} daqiqa)
                 </div>
                 {approveTarget.customer_phone && (
-                  <div className="text-xs text-indigo-500 font-semibold">
+                  <div className="text-xs text-[#292524] dark:text-[#FFB7B2] font-semibold">
                     📞 {approveTarget.customer_phone}
                   </div>
                 )}
               </div>
 
               {/* Type Switcher: Table vs VIP Room */}
-              <div className="grid grid-cols-2 gap-2 bg-slate-100 dark:bg-zinc-900 p-1 rounded-xl border border-slate-200 dark:border-zinc-800">
+              <div className="grid grid-cols-2 gap-2 bg-stone-100 dark:bg-stone-900 p-1.5 rounded-2xl border border-stone-200/80 dark:border-stone-800">
                 <button
                   type="button"
                   onClick={() => {
@@ -587,10 +588,10 @@ return (
                     if (!approveTableId && tables.length > 0) setApproveTableId(tables[0].id)
                   }}
                   className={cn(
-                    'py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5',
+                    'py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5',
                     approveKind === 'table'
-                      ? 'bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 shadow-sm font-extrabold'
-                      : 'text-slate-600 dark:text-zinc-400'
+                      ? 'bg-[#FFE4E1] text-[#292524] dark:bg-[#292524] dark:text-[#FFB7B2] shadow-soft-sm font-bold'
+                      : 'text-[#78716C] dark:text-stone-400'
                   )}
                 >
                   <Grid3X3 className="w-3.5 h-3.5" />
@@ -605,10 +606,10 @@ return (
                     if (!approveRoomId && rooms.length > 0) setApproveRoomId(rooms[0].id)
                   }}
                   className={cn(
-                    'py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5',
+                    'py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5',
                     approveKind === 'room'
-                      ? 'bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 shadow-sm font-extrabold'
-                      : 'text-slate-600 dark:text-zinc-400'
+                      ? 'bg-[#FFE4E1] text-[#292524] dark:bg-[#292524] dark:text-[#FFB7B2] shadow-soft-sm font-bold'
+                      : 'text-[#78716C] dark:text-stone-400'
                   )}
                 >
                   <DoorOpen className="w-3.5 h-3.5" />
@@ -619,12 +620,12 @@ return (
               {/* Dropdown for Selection */}
               {approveKind === 'table' ? (
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-slate-700 dark:text-zinc-300">Stol tanlang:</Label>
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Stol tanlang:</Label>
                   <Select value={approveTableId} onValueChange={setApproveTableId}>
-                    <SelectTrigger className="bg-slate-50 dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 rounded-xl">
+                    <SelectTrigger className="bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800 rounded-2xl">
                       <SelectValue placeholder="Stol tanlang" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="rounded-2xl border-stone-200 dark:border-stone-800">
                       {tables.map((tbl) => (
                         <SelectItem key={tbl.id} value={tbl.id}>
                           Stol #{tbl.number} ({tbl.capacity} kishilik) {tbl.status === 'available' ? '🟢 Bo\'sh' : tbl.status === 'occupied' ? '🔴 Band' : '🟡 Bron'}
@@ -635,12 +636,12 @@ return (
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-slate-700 dark:text-zinc-300">VIP Xona tanlang:</Label>
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">VIP Xona tanlang:</Label>
                   <Select value={approveRoomId} onValueChange={setApproveRoomId}>
-                    <SelectTrigger className="bg-slate-50 dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 rounded-xl">
+                    <SelectTrigger className="bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800 rounded-2xl">
                       <SelectValue placeholder="VIP Xona tanlang" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="rounded-2xl border-stone-200 dark:border-stone-800">
                       {rooms.map((r) => (
                         <SelectItem key={r.id} value={r.id}>
                           {r.name} ({r.capacity} kishilik) {r.status === 'available' ? '🟢 Bo\'sh' : '🔴 Band'}
@@ -661,7 +662,7 @@ return (
                 setApproveTableId('')
                 setApproveRoomId('')
               }}
-              className="rounded-xl font-bold text-xs"
+              className="rounded-2xl font-semibold text-xs border-stone-200 dark:border-stone-700"
             >
               Bekor qilish
             </Button>
@@ -679,7 +680,7 @@ return (
                 approve.isPending ||
                 (approveKind === 'room' ? !approveRoomId : !approveTableId)
               }
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-md"
+              className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-2xl shadow-soft"
             >
               {approve.isPending ? 'Tasdiqlanmoqda...' : 'Tasdiqlash va PIN berish ✓'}
             </Button>
@@ -699,23 +700,23 @@ return (
           }
         }}
       >
-        <DialogContent className="max-w-md bg-white dark:bg-zinc-950 text-slate-900 dark:text-white p-6 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-2xl">
+        <DialogContent className="max-w-md bg-[#FDFCF8] dark:bg-[#1C1917] text-[#292524] dark:text-[#FDFCF8] p-6 rounded-[2.5rem] border border-stone-200 dark:border-stone-800 shadow-soft-xl font-outfit">
           <DialogHeader>
-            <DialogTitle className="text-lg font-black text-red-600 flex items-center gap-2">
+            <DialogTitle className="text-lg font-bold text-rose-600 flex items-center gap-2">
               <AlertCircle className="w-5 h-5" />
               <span>Bronni Rad Etish</span>
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-500">
+            <DialogDescription className="text-xs text-[#78716C] dark:text-[#A8A29E]">
               Mijozga sababini bildirish uchun izoh kiriting.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2 py-2">
-            <Label className="text-xs font-bold text-slate-700 dark:text-zinc-300">Rad etish sababi:</Label>
+            <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Rad etish sababi:</Label>
             <Input
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="Masalan: Ushbu vaqtda barcha stollar band..."
-              className="rounded-xl text-sm bg-slate-50 dark:bg-zinc-900 border-slate-200 dark:border-zinc-800"
+              className="rounded-2xl text-sm bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800"
               required
             />
           </div>
@@ -726,7 +727,7 @@ return (
                 setRejectTarget(null)
                 setRejectReason('')
               }}
-              className="rounded-xl font-bold text-xs"
+              className="rounded-2xl font-semibold text-xs border-stone-200 dark:border-stone-700"
             >
               Bekor qilish
             </Button>
@@ -738,7 +739,7 @@ return (
                 reject.mutate({ id: rejectTarget.id, reason: rejectReason.trim() })
               }
               disabled={reject.isPending || !rejectReason.trim()}
-              className="rounded-xl font-black text-xs"
+              className="rounded-2xl font-bold text-xs"
             >
               {reject.isPending ? 'Rad etilmoqda...' : 'Rad etish'}
             </Button>
@@ -750,13 +751,13 @@ return (
           DIALOG 3: NEW RESERVATION (YANGI BRON YARATISH)
           ======================================================== */}
       <Dialog open={isCreating} onOpenChange={setIsCreating}>
-        <DialogContent className="max-w-lg bg-white dark:bg-zinc-950 text-slate-900 dark:text-white p-6 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-2xl">
+        <DialogContent className="max-w-lg bg-[#FDFCF8] dark:bg-[#1C1917] text-[#292524] dark:text-[#FDFCF8] p-6 rounded-[2.5rem] border border-stone-200 dark:border-stone-800 shadow-soft-xl font-outfit">
           <DialogHeader>
-            <DialogTitle className="text-lg font-black font-manrope flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-indigo-600" />
+            <DialogTitle className="text-lg font-bold flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-[#292524] dark:text-[#FFB7B2]" />
               <span>Yangi Bron Qo'shish</span>
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-500">
+            <DialogDescription className="text-xs text-[#78716C] dark:text-[#A8A29E]">
               Telefon orqali yoki to'g'ridan-to'g'ri kelgan bronni ro'yxatga olish.
             </DialogDescription>
           </DialogHeader>
@@ -764,22 +765,22 @@ return (
           <div className="space-y-4 py-2 text-sm">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs font-bold text-slate-700 dark:text-zinc-300">Mijoz Ismi *</Label>
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Mijoz Ismi *</Label>
                 <Input
                   value={form.customer_name}
                   onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
                   placeholder="Azizbek Karimov"
-                  className="rounded-xl text-sm"
+                  className="rounded-2xl text-sm border-stone-200 dark:border-stone-800"
                   required
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs font-bold text-slate-700 dark:text-zinc-300">Telefon Raqami *</Label>
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Telefon Raqami *</Label>
                 <Input
                   value={form.customer_phone}
                   onChange={(e) => setForm({ ...form, customer_phone: e.target.value })}
                   placeholder="+998901234567"
-                  className="rounded-xl text-sm"
+                  className="rounded-2xl text-sm border-stone-200 dark:border-stone-800"
                   required
                 />
               </div>
@@ -787,24 +788,24 @@ return (
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1 sm:col-span-2">
-                <Label className="text-xs font-bold text-slate-700 dark:text-zinc-300">Bron Sanasi & Vaqti *</Label>
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Bron Sanasi & Vaqti *</Label>
                 <Input
                   type="datetime-local"
                   value={form.reserved_for}
                   onChange={(e) => setForm({ ...form, reserved_for: e.target.value })}
-                  className="rounded-xl text-xs font-semibold"
+                  className="rounded-2xl text-xs font-semibold border-stone-200 dark:border-stone-800"
                   required
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs font-bold text-slate-700 dark:text-zinc-300">Kishi Soni *</Label>
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Kishi Soni *</Label>
                 <Input
                   type="number"
                   min="1"
                   max="50"
                   value={form.people_count}
                   onChange={(e) => setForm({ ...form, people_count: Number(e.target.value) })}
-                  className="rounded-xl text-sm font-bold"
+                  className="rounded-2xl text-sm font-bold border-stone-200 dark:border-stone-800"
                   required
                 />
               </div>
@@ -812,16 +813,16 @@ return (
 
             {/* Place Selection */}
             <div className="space-y-2">
-              <Label className="text-xs font-bold text-slate-700 dark:text-zinc-300">Joy turi va raqami:</Label>
-              <div className="grid grid-cols-2 gap-2 bg-slate-100 dark:bg-zinc-900 p-1 rounded-xl">
+              <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Joy turi va raqami:</Label>
+              <div className="grid grid-cols-2 gap-2 bg-stone-100 dark:bg-stone-900 p-1.5 rounded-2xl border border-stone-200/80 dark:border-stone-800">
                 <button
                   type="button"
                   onClick={() => setForm({ ...form, place_type: 'table' })}
                   className={cn(
-                    'py-2 rounded-lg text-xs font-bold transition-all',
+                    'py-2 rounded-xl text-xs font-bold transition-all',
                     form.place_type === 'table'
-                      ? 'bg-white dark:bg-zinc-800 text-indigo-600 font-extrabold shadow-sm'
-                      : 'text-slate-600 dark:text-zinc-400'
+                      ? 'bg-[#FFE4E1] text-[#292524] dark:bg-[#292524] dark:text-[#FFB7B2] shadow-soft-sm font-bold'
+                      : 'text-[#78716C] dark:text-stone-400'
                   )}
                 >
                   Stol
@@ -830,10 +831,10 @@ return (
                   type="button"
                   onClick={() => setForm({ ...form, place_type: 'room' })}
                   className={cn(
-                    'py-2 rounded-lg text-xs font-bold transition-all',
+                    'py-2 rounded-xl text-xs font-bold transition-all',
                     form.place_type === 'room'
-                      ? 'bg-white dark:bg-zinc-800 text-indigo-600 font-extrabold shadow-sm'
-                      : 'text-slate-600 dark:text-zinc-400'
+                      ? 'bg-[#FFE4E1] text-[#292524] dark:bg-[#292524] dark:text-[#FFB7B2] shadow-soft-sm font-bold'
+                      : 'text-[#78716C] dark:text-stone-400'
                   )}
                 >
                   VIP Xona
@@ -845,10 +846,10 @@ return (
                   value={form.table_id}
                   onValueChange={(v) => setForm({ ...form, table_id: v })}
                 >
-                  <SelectTrigger className="rounded-xl">
+                  <SelectTrigger className="rounded-2xl border-stone-200 dark:border-stone-800">
                     <SelectValue placeholder="Stolni tanlang" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="rounded-2xl border-stone-200 dark:border-stone-800">
                     {tables.map((t) => (
                       <SelectItem key={t.id} value={t.id}>
                         Stol #{t.number} ({t.capacity} kishilik)
@@ -861,10 +862,10 @@ return (
                   value={form.room_id}
                   onValueChange={(v) => setForm({ ...form, room_id: v })}
                 >
-                  <SelectTrigger className="rounded-xl">
+                  <SelectTrigger className="rounded-2xl border-stone-200 dark:border-stone-800">
                     <SelectValue placeholder="VIP Xonani tanlang" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="rounded-2xl border-stone-200 dark:border-stone-800">
                     {rooms.map((r) => (
                       <SelectItem key={r.id} value={r.id}>
                         {r.name} ({r.capacity} kishilik)
@@ -876,12 +877,12 @@ return (
             </div>
 
             <div className="space-y-1">
-              <Label className="text-xs font-bold text-slate-700 dark:text-zinc-300">Izoh (ixtiyoriy)</Label>
+              <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Izoh (ixtiyoriy)</Label>
               <Input
                 value={form.note}
                 onChange={(e) => setForm({ ...form, note: e.target.value })}
                 placeholder="Masalan: Deraza oldidagi joy, tug'ilgan kun..."
-                className="rounded-xl text-sm"
+                className="rounded-2xl text-sm border-stone-200 dark:border-stone-800"
               />
             </div>
           </div>
@@ -890,7 +891,7 @@ return (
             <Button
               variant="outline"
               onClick={() => setIsCreating(false)}
-              className="rounded-xl font-bold text-xs"
+              className="rounded-2xl font-semibold text-xs border-stone-200 dark:border-stone-700"
             >
               Bekor qilish
             </Button>
@@ -902,7 +903,7 @@ return (
                 !form.customer_phone.trim() ||
                 !form.reserved_for
               }
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs rounded-xl shadow-md"
+              className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-2xl shadow-soft"
             >
               {createReservation.isPending ? 'Saqlanmoqda...' : 'Bronni Saqlash ✓'}
             </Button>
@@ -914,29 +915,29 @@ return (
           DIALOG 4: PIN DISPLAY MODAL
           ======================================================== */}
       <Dialog open={!!pinShown} onOpenChange={(o) => !o && setPinShown(null)}>
-        <DialogContent className="max-w-sm bg-white dark:bg-zinc-950 text-slate-900 dark:text-white p-6 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-2xl text-center">
+        <DialogContent className="max-w-sm bg-[#FDFCF8] dark:bg-[#1C1917] text-[#292524] dark:text-[#FDFCF8] p-6 rounded-[2.5rem] border border-stone-200 dark:border-stone-800 shadow-soft-xl text-center font-outfit">
           <DialogHeader>
-            <DialogTitle className="text-lg font-black font-manrope text-center">
+            <DialogTitle className="text-lg font-bold text-center">
               🎉 Bron Tasdiqlandi!
             </DialogTitle>
           </DialogHeader>
           <div className="py-4 space-y-3">
-            <p className="text-xs text-slate-500 dark:text-zinc-400">
+            <p className="text-xs text-[#78716C] dark:text-[#A8A29E] font-medium">
               {pinShown?.roomName ? `VIP Xona: ${pinShown.roomName}` : `Stol #${pinShown?.tableNumber || '—'}`} uchun PIN Kod:
             </p>
-            <div className="py-3 px-4 bg-indigo-50 dark:bg-indigo-950/60 rounded-2xl border border-indigo-200 dark:border-indigo-800 inline-block">
-              <span className="text-4xl font-mono font-black tracking-widest text-indigo-600 dark:text-indigo-400">
+            <div className="py-3 px-6 bg-[#FFE4E1] dark:bg-stone-900 rounded-2xl border border-[#FFB7B2]/40 dark:border-stone-800 inline-block shadow-soft-sm">
+              <span className="text-4xl font-mono font-bold tracking-widest text-[#292524] dark:text-[#FFB7B2]">
                 {pinShown?.pin}
               </span>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[#78716C] dark:text-stone-400 font-medium">
               Mijoz kelganda ushbu PIN orqali stol menyusiga ulanishi mumkin.
             </p>
           </div>
           <DialogFooter>
             <Button
               onClick={() => setPinShown(null)}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl"
+              className="w-full bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-2xl shadow-soft"
             >
               Yopish
             </Button>

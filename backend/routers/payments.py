@@ -8,9 +8,9 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Header, Request, st
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.database import get_db
-from backend.services.events import publish_ws_event
+from backend.deps import get_db
 from backend.services.payment_service import get_order_payment_link
+from shared.services.notification_service import publish_ws_event
 from shared.enums import OrderStatus, PaymentMethod
 from shared.models.order import Order
 from shared.models.restaurant import Restaurant
