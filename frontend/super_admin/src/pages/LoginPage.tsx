@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Shield, Lock, User, ArrowRight, AlertCircle, Sparkles } from 'lucide-react'
+import { Lock, User, ArrowRight, AlertCircle } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import ThemeToggle from '../components/ThemeToggle'
+import { ZaadBadge } from '../components/ZaadLogo'
 
 export default function LoginPage() {
   const { login } = useAuth()
@@ -51,9 +52,7 @@ export default function LoginPage() {
         
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="w-14 h-14 rounded-2xl bg-[#FFB7B2] mx-auto flex items-center justify-center shadow-soft mb-4">
-            <Shield className="w-7 h-7 text-[#292524]" />
-          </div>
+          <ZaadBadge size="xl" variant="coral-dark" className="mx-auto mb-4" />
 
           <h1 className="text-2xl sm:text-3xl font-bold font-outfit text-[#292524] dark:text-[#FDFCF8] tracking-tight">
             ZAAD Super Admin

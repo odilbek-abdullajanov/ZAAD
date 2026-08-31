@@ -29,6 +29,7 @@ import { NotificationBell } from '@/components/NotificationBell'
 import ThemeToggle from '@/components/ThemeToggle'
 import { useWebSocket, WSEvent } from '@/lib/useWebSocket'
 import { cn } from '@/lib/utils'
+import { ZaadBadge } from '@/components/ZaadLogo'
 
 export function Layout() {
   const { me, logout } = useAuth()
@@ -131,9 +132,7 @@ export function Layout() {
         {/* Sidebar Brand Header */}
         <div className="p-4 sm:p-5 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-[#FFB7B2] flex items-center justify-center text-[#292524] shadow-soft-sm shrink-0">
-              <span className="w-2 h-2 rounded-full bg-white block" />
-            </div>
+            <ZaadBadge size="md" variant="coral-dark" />
             <div className="flex flex-col min-w-0">
               <span className="font-outfit font-bold text-sm tracking-wider text-[#292524] dark:text-[#FDFCF8] uppercase">
                 ZAAD

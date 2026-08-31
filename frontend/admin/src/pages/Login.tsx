@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Store, Lock, User, ArrowRight, AlertCircle, Sparkles } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import ThemeToggle from '@/components/ThemeToggle'
+import { ZaadBadge } from '@/components/ZaadLogo'
 
 export function LoginPage() {
   const { me, login, loading } = useAuth()
@@ -56,9 +57,7 @@ export function LoginPage() {
         
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="w-14 h-14 rounded-2xl bg-[#FFB7B2] mx-auto flex items-center justify-center shadow-soft mb-4">
-            <span className="w-3 h-3 rounded-full bg-white block" />
-          </div>
+          <ZaadBadge size="xl" variant="coral-dark" className="mx-auto mb-4" />
 
           <h2 className="text-2xl sm:text-3xl font-bold font-outfit text-[#292524] dark:text-[#FDFCF8] tracking-tight">
             ZAAD

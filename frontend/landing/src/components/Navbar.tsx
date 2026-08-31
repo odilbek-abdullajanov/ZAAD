@@ -5,6 +5,8 @@ import { useLang } from '../lib/i18n'
 import type { Lang } from '../lib/types'
 import { getAdminUrl } from '../lib/urls'
 
+import { ZaadBadge } from './ZaadLogo'
+
 interface Props {
   lang: Lang
   setLang: (l: Lang) => void
@@ -30,11 +32,9 @@ export default function Navbar({ lang, setLang, onOpenRegister }: Props) {
     <header className="fixed top-4 left-0 right-0 z-40 flex justify-center pointer-events-none px-4">
       <nav className="w-full max-w-4xl bg-white/70 backdrop-blur-[20px] border border-stone-200/80 rounded-full px-4 sm:px-6 py-2.5 shadow-soft flex items-center justify-between pointer-events-auto transition-all">
         
-        {/* Brand Logo with Coral Circular Badge */}
+        {/* Brand Logo with Coral Badge */}
         <a href="#" className="flex items-center gap-2.5 group">
-          <div className="w-7 h-7 rounded-full bg-[#FFB7B2] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-            <span className="w-2 h-2 rounded-full bg-white block" />
-          </div>
+          <ZaadBadge size="sm" variant="coral-dark" className="group-hover:scale-105 transition-transform" />
           <span className="font-outfit font-bold text-lg tracking-tight text-[#292524]">
             ZAAD
           </span>

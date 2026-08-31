@@ -1,6 +1,7 @@
 import { Send, Instagram, ArrowUpRight } from 'lucide-react'
 import { useLang } from '../lib/i18n'
 import { getAdminUrl, getSuperAdminUrl } from '../lib/urls'
+import { ZaadBadge } from './ZaadLogo'
 
 interface Props {
   onOpenRegister?: () => void
@@ -20,9 +21,7 @@ export default function Footer({ onOpenRegister }: Props) {
           {/* Brand Info */}
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-6 h-6 rounded-full bg-[#FFB7B2] flex items-center justify-center shadow-sm">
-                <span className="w-1.5 h-1.5 rounded-full bg-white block" />
-              </div>
+              <ZaadBadge size="sm" variant="coral-dark" />
               <span className="font-outfit font-bold text-xl tracking-tight text-[#292524]">
                 ZAAD
               </span>

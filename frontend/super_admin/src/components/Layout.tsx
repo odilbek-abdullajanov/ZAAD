@@ -20,6 +20,7 @@ import { useAuth } from '../lib/auth'
 import { useWebSocket, type WSEvent } from '../lib/useWebSocket'
 import NotificationBell from './NotificationBell'
 import ThemeToggle from './ThemeToggle'
+import { ZaadBadge } from './ZaadLogo'
 
 export default function Layout() {
   const { me, logout } = useAuth()
@@ -76,9 +77,7 @@ export default function Layout() {
         {/* Brand Header */}
         <div className="p-5 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-2xl bg-[#FFB7B2] flex items-center justify-center text-[#292524] shadow-soft-sm shrink-0">
-              <Shield className="w-5 h-5 text-[#292524]" />
-            </div>
+            <ZaadBadge size="md" variant="coral-dark" />
             <div className="flex flex-col min-w-0">
               <span className="font-outfit font-bold text-sm tracking-tight text-[#292524] dark:text-[#FDFCF8] truncate">
                 Super Admin
