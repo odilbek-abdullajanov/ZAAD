@@ -7,14 +7,15 @@
 set -e
 
 echo "🚀 [1/5] ZAAD Ishlab chiqarish tizimi yangilanmoqda..."
-git pull origin main || true
+git fetch origin main
+git reset --hard origin/main
 
-echo "📦 [2/5] Frontend loyihalar yig'ilmoqda (Build)..."
+echo "📦 [2/5] Frontend loyihalar yig'ilmoqda (Tezkor Build)..."
 
-cd frontend/landing && npm install --silent && npm run build
-cd ../admin && npm install --silent && npm run build
-cd ../super_admin && npm install --silent && npm run build
-cd ../customer && npm install --silent && npm run build
+cd frontend/landing && npx vite build
+cd ../admin && npx vite build
+cd ../super_admin && npx vite build
+cd ../customer && npx vite build
 cd ../../
 
 echo "🐘 [3/5] Docker konteynerlar ishga tushirilmoqda..."
