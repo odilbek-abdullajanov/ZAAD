@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.deps import get_current_admin, get_db
@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)) -> TokenResponse:
     username = body.username.strip()
     admin = await db.scalar(
-        select(AdminUser).where(AdminUser.username == username)
+        select(AdminUser).where(func.lower(AdminUser.username) == func.lower(username))
     )
     if not admin or not verify_password(body.password, admin.password_hash):
         raise HTTPException(

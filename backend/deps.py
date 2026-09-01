@@ -62,7 +62,10 @@ def require_role(*allowed: AdminRole):
 
 require_super_admin = require_role(AdminRole.SUPER_ADMIN)
 require_restaurant_admin = require_role(
-    AdminRole.RESTAURANT_ADMIN, AdminRole.CHEF, AdminRole.CASHIER
+    AdminRole.SUPER_ADMIN,
+    AdminRole.RESTAURANT_ADMIN,
+    AdminRole.CHEF,
+    AdminRole.CASHIER,
 )
 
 

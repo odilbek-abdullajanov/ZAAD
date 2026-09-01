@@ -50,8 +50,15 @@ async def seed() -> None:
             select(Restaurant).where(Restaurant.name == "Demo Restoran")
         )
         if existing_resto:
-            print("[skip] 'Demo Restoran' allaqachon mavjud")
+            existing_demo = await db.scalar(
+                select(AdminUser).where(AdminUser.username == "demo_admin")
+            )
+            if existing_demo:
+                existing_demo.password_hash = hash_password("demo123")
+                existing_demo.is_active = True
+                print("[update] demo admin 'demo_admin' paroli yangilandi")
             await db.commit()
+            print("[skip] 'Demo Restoran' allaqachon mavjud")
             return
 
         resto = Restaurant(

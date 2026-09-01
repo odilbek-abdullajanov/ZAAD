@@ -13,9 +13,13 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, password_hash: str) -> bool:
+    if not password or not password_hash:
+        return False
     try:
-        return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
-    except (ValueError, TypeError):
+        pw_bytes = password.encode("utf-8")
+        hash_bytes = password_hash.encode("utf-8") if isinstance(password_hash, str) else password_hash
+        return bcrypt.checkpw(pw_bytes, hash_bytes)
+    except (ValueError, TypeError, Exception):
         return False
 
 
