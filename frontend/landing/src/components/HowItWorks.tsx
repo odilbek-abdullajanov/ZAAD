@@ -11,18 +11,20 @@ import {
   Store,
   PhoneCall,
 } from 'lucide-react'
+import { useLang } from '../lib/i18n'
 
 export default function HowItWorks() {
+  const { lang, t } = useLang()
   const [currentStep, setCurrentStep] = useState(0)
 
   const steps = [
     {
       id: 0,
       stepNumber: '01',
-      title: 'Arizani qoldiring',
-      duration: '1 daqiqa',
-      desc: 'Sayt formasi yoki Telegram orqali murojaat qilasiz. Biz sizga moslashtirilgan admin tizimini darhol ochib beramiz.',
-      badge: 'Tezkor boshlanish',
+      title: t('how_step_1_title'),
+      duration: lang === 'ru' ? '1 мин' : (lang === 'en' ? '1 min' : '1 daqiqa'),
+      desc: t('how_step_1_text'),
+      badge: lang === 'ru' ? 'Быстрый старт' : (lang === 'en' ? 'Quick Start' : 'Tezkor boshlanish'),
       badgeColor: 'bg-[#FFE4E1] text-[#292524]',
       icon: MessageSquarePlus,
       interactiveType: 'lead',
@@ -30,10 +32,10 @@ export default function HowItWorks() {
     {
       id: 1,
       stepNumber: '02',
-      title: 'Menyu va stollarni kiriting',
-      duration: '15 daqiqa',
-      desc: 'Restoran admin panelingizga taomlar rasmlari, narxlari, VIP xonalar va stollar soni 15 daqiqada kiritiladi.',
-      badge: 'Qulay boshqaruv',
+      title: t('how_step_2_title'),
+      duration: lang === 'ru' ? '15 мин' : (lang === 'en' ? '15 mins' : '15 daqiqa'),
+      desc: t('how_step_2_text'),
+      badge: lang === 'ru' ? 'Удобное меню' : (lang === 'en' ? 'Easy Setup' : 'Qulay boshqaruv'),
       badgeColor: 'bg-[#E8EFE8] text-[#292524]',
       icon: Settings2,
       interactiveType: 'menu',
@@ -41,10 +43,10 @@ export default function HowItWorks() {
     {
       id: 2,
       stepNumber: '03',
-      title: 'QR kodlarni stollarga qo‘ying',
-      duration: 'Tayyor!',
-      desc: 'Tayyor dizayndagi QR stendlarni chop etib stollarga joylashtirasiz — mijozlar birinchi buyurtmani berishga tayyor!',
-      badge: 'Birinchi buyurtma',
+      title: t('how_step_3_title'),
+      duration: lang === 'ru' ? 'Готово!' : (lang === 'en' ? 'Ready!' : 'Tayyor!'),
+      desc: t('how_step_3_text'),
+      badge: lang === 'ru' ? 'Первый заказ' : (lang === 'en' ? 'First Order' : 'Birinchi buyurtma'),
       badgeColor: 'bg-[#EFEDF4] text-[#292524]',
       icon: Rocket,
       interactiveType: 'qr',
@@ -73,7 +75,7 @@ export default function HowItWorks() {
             className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-stone-200 shadow-soft-sm text-[#78716C] text-xs font-medium mb-4"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#FFB7B2]" />
-            <span>Bosqichma-bosqich jarayon</span>
+            <span>{t('how_badge')}</span>
           </motion.div>
 
           <motion.h2
@@ -83,9 +85,9 @@ export default function HowItWorks() {
             transition={{ delay: 0.1 }}
             className="text-3xl sm:text-5xl font-normal text-[#292524] tracking-tight leading-tight"
           >
-            3 oddiy qadamda{' '}
+            {t('how_title_1')}{' '}
             <span className="font-reenie text-5xl sm:text-7xl text-[#292524] font-normal">
-              ishga tushiring
+              {t('how_title_2')}
             </span>
           </motion.h2>
 
@@ -96,12 +98,12 @@ export default function HowItWorks() {
             transition={{ delay: 0.2 }}
             className="text-[#78716C] text-sm sm:text-lg mt-3 font-normal max-w-md mx-auto"
           >
-            Hech qanday murakkab serverlar yoki dasturchilar jamoasi talab qilinmaydi.
+            {t('how_subtitle')}
           </motion.p>
         </div>
 
         {/* ========================================================================= */}
-        {/* INTERACTIVE STEPPER TABS (Horizontal on Mobile & Desktop) */}
+        {/* INTERACTIVE STEPPER TABS */}
         {/* ========================================================================= */}
         <div className="flex items-center justify-between max-w-2xl mx-auto mb-8 relative px-2">
           
@@ -145,16 +147,14 @@ export default function HowItWorks() {
                     isCurrent ? 'text-[#292524] font-semibold' : 'text-stone-500'
                   }`}
                 >
-                  {s.title.split(' ')[0]}
+                  {s.title}
                 </span>
               </button>
             )
           })}
         </div>
 
-        {/* ========================================================================= */}
-        {/* UNIFIED INTERACTIVE JOURNEY CARD */}
-        {/* ========================================================================= */}
+        {/* UNIFIED INTERACTIVE CARD */}
         <div className="bg-white rounded-[2.5rem] p-6 sm:p-10 border border-stone-200/90 shadow-soft-xl max-w-4xl mx-auto overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.div
@@ -166,7 +166,7 @@ export default function HowItWorks() {
               className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center"
             >
               
-              {/* Left Column: Details & Step Action (7 Cols) */}
+              {/* Left Column: Details */}
               <div className="md:col-span-7 space-y-4">
                 <div className="flex items-center gap-2.5">
                   <span
@@ -195,7 +195,7 @@ export default function HowItWorks() {
                       onClick={() => setCurrentStep((prev) => prev + 1)}
                       className="px-6 py-3 rounded-full bg-[#292524] hover:bg-[#3d3835] text-white text-xs sm:text-sm font-outfit font-semibold shadow-soft flex items-center gap-2 active:scale-95 transition-all"
                     >
-                      <span>Keyingi qadam ({steps[currentStep + 1].stepNumber})</span>
+                      <span>{lang === 'ru' ? 'Следующий шаг' : (lang === 'en' ? 'Next step' : 'Keyingi qadam')}</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   ) : (
@@ -203,7 +203,7 @@ export default function HowItWorks() {
                       href="#contact"
                       className="px-6 py-3 rounded-full bg-[#FFB7B2] hover:bg-[#ffa9a3] text-[#292524] text-xs sm:text-sm font-outfit font-semibold shadow-soft flex items-center gap-2 active:scale-95 transition-all"
                     >
-                      <span>Hoziroq Boshlash 🚀</span>
+                      <span>{t('hero_cta_primary')} 🚀</span>
                       <ArrowRight className="w-4 h-4" />
                     </a>
                   )}
@@ -214,72 +214,61 @@ export default function HowItWorks() {
                       onClick={() => setCurrentStep((prev) => prev - 1)}
                       className="px-4 py-3 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs sm:text-sm font-medium transition-all"
                     >
-                      Ortga
+                      {lang === 'ru' ? 'Назад' : (lang === 'en' ? 'Back' : 'Ortga')}
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* Right Column: Visual Simulation Widget (5 Cols) */}
+              {/* Right Column: Visual Simulation Widget */}
               <div className="md:col-span-5">
                 <div className="bg-stone-50 rounded-3xl p-5 border border-stone-200/80 shadow-soft-sm">
                   
-                  {/* Step 1 Visual */}
                   {active.interactiveType === 'lead' && (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between pb-2 border-b border-stone-200/60 text-xs font-semibold text-stone-800">
                         <span className="flex items-center gap-1.5">
                           <PhoneCall className="w-3.5 h-3.5 text-[#FF857F]" />
-                          Murojaat qabul qilindi
+                          {lang === 'ru' ? 'Заявка принята' : (lang === 'en' ? 'Request Accepted' : 'Murojaat qabul qilindi')}
                         </span>
-                        <span className="text-[10px] text-stone-600 font-bold">1 soniya</span>
+                        <span className="text-[10px] text-stone-600 font-bold">{lang === 'ru' ? '1 сек' : (lang === 'en' ? '1 sec' : '1 soniya')}</span>
                       </div>
 
                       <div className="p-3 bg-white rounded-2xl border border-stone-100 space-y-1.5 shadow-soft-sm">
-                        <p className="text-[11px] text-stone-400">Restoran:</p>
+                        <p className="text-[11px] text-stone-400">{lang === 'ru' ? 'Ресторан:' : (lang === 'en' ? 'Restaurant:' : 'Restoran:')}</p>
                         <p className="text-xs font-bold text-[#292524]">Rayhon Milliy Taomlar</p>
                         <div className="flex items-center gap-1 text-[11px] text-stone-700 font-medium pt-1">
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#FF857F]" />
-                          <span>Admin tizim avtomatik ochildi</span>
+                          <span>{lang === 'ru' ? 'Админ-панель активирована' : (lang === 'en' ? 'Admin dashboard activated' : 'Admin tizim avtomatik ochildi')}</span>
                         </div>
                       </div>
-
-                      <p className="text-[11px] text-stone-500 text-center">
-                        Bizning mutaxassis 5 daqiqada siz bilan bog‘lanadi.
-                      </p>
                     </div>
                   )}
 
-                  {/* Step 2 Visual */}
                   {active.interactiveType === 'menu' && (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between pb-2 border-b border-stone-200/60 text-xs font-semibold text-stone-800">
                         <span className="flex items-center gap-1.5">
                           <Store className="w-3.5 h-3.5 text-stone-700" />
-                          Admin Boshqaruv Paneli
+                          {lang === 'ru' ? 'Управление меню' : (lang === 'en' ? 'Menu Management' : 'Menyu Boshqaruvi')}
                         </span>
-                        <span className="text-[10px] text-stone-400">15 daqiqa</span>
+                        <span className="text-[10px] text-stone-400">{lang === 'ru' ? '15 мин' : (lang === 'en' ? '15 min' : '15 daqiqa')}</span>
                       </div>
 
                       <div className="space-y-2">
                         <div className="p-2.5 bg-white rounded-2xl border border-stone-100 flex items-center justify-between shadow-soft-sm">
-                          <span className="text-xs font-medium text-stone-800">Taomlar menyusi</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#E8EFE8] text-stone-700 font-bold">48 ta taom ✓</span>
+                          <span className="text-xs font-medium text-stone-800">{lang === 'ru' ? 'Блюда меню' : (lang === 'en' ? 'Menu Dishes' : 'Taomlar menyusi')}</span>
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#E8EFE8] text-stone-700 font-bold">48 ✓</span>
                         </div>
 
                         <div className="p-2.5 bg-white rounded-2xl border border-stone-100 flex items-center justify-between shadow-soft-sm">
-                          <span className="text-xs font-medium text-stone-800">Stollar & Xonalar</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#E8EFE8] text-stone-700 font-bold">16 ta stol ✓</span>
+                          <span className="text-xs font-medium text-stone-800">{lang === 'ru' ? 'Столы и залы' : (lang === 'en' ? 'Tables & Rooms' : 'Stollar & Xonalar')}</span>
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#E8EFE8] text-stone-700 font-bold">16 ✓</span>
                         </div>
                       </div>
-
-                      <p className="text-[11px] text-stone-500 text-center">
-                        Barcha sozlamalar telefondan ham oson kiritiladi.
-                      </p>
                     </div>
                   )}
 
-                  {/* Step 3 Visual */}
                   {active.interactiveType === 'qr' && (
                     <div className="space-y-3 text-center">
                       <div className="w-16 h-16 rounded-2xl bg-white border border-stone-200 flex items-center justify-center mx-auto shadow-soft-sm">
@@ -287,14 +276,10 @@ export default function HowItWorks() {
                       </div>
 
                       <div>
-                        <span className="text-xs font-bold text-[#292524] block">4-Stol QR Stendi</span>
+                        <span className="text-xs font-bold text-[#292524] block">{lang === 'ru' ? 'Стол 4 QR-код' : (lang === 'en' ? 'Table 4 QR Code' : '4-Stol QR Stendi')}</span>
                         <span className="text-[11px] text-[#292524] font-semibold mt-0.5 block">
-                          🎉 Birinchi buyurtma keldi!
+                          🎉 {lang === 'ru' ? 'Первый заказ принят!' : (lang === 'en' ? 'First order received!' : 'Birinchi buyurtma keldi!')}
                         </span>
-                      </div>
-
-                      <div className="p-2.5 bg-[#E8EFE8] rounded-xl text-[11px] text-stone-800 font-medium">
-                        Mijoz menyuni ko‘rib 2x Osh buyurtma berdi.
                       </div>
                     </div>
                   )}

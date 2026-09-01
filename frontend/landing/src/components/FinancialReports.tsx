@@ -21,7 +21,7 @@ import {
 import { useLang } from '../lib/i18n'
 
 export default function FinancialReports() {
-  const { t } = useLang()
+  const { lang, t } = useLang()
   const [timeframe, setTimeframe] = useState<'today' | 'week' | 'month' | 'year'>('month')
   const [selectedMetric, setSelectedMetric] = useState<'revenue' | 'profit' | 'avgCheck' | 'orders'>('revenue')
   const [activeTab, setActiveTab] = useState<'dishes' | 'payments' | 'live'>('dishes')
@@ -156,7 +156,7 @@ export default function FinancialReports() {
             className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-stone-200 shadow-soft-sm text-[#78716C] text-xs font-medium mb-3"
           >
             <BarChart3 className="w-3.5 h-3.5 text-[#FFB7B2]" />
-            <span>Avtomatlashtirilgan Moliya</span>
+            <span>{t('fin_badge')}</span>
           </motion.div>
 
           <motion.h2
@@ -166,11 +166,10 @@ export default function FinancialReports() {
             transition={{ delay: 0.1 }}
             className="text-3xl sm:text-5xl font-normal text-[#292524] tracking-tight leading-tight"
           >
-            Restoran tushumi va xarajatlari{' '}
+            {t('fin_title_1')}{' '}
             <span className="font-reenie text-5xl sm:text-7xl text-[#292524] font-normal">
-              shaffof
-            </span>{' '}
-            ko‘rinishda
+              {t('fin_title_2')}
+            </span>
           </motion.h2>
 
           <motion.p
@@ -178,19 +177,19 @@ export default function FinancialReports() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="text-[#78716C] text-sm sm:text-base mt-2.5 font-normal max-w-md mx-auto"
+            className="text-[#78716C] text-sm sm:text-base mt-2.5 font-normal max-w-lg mx-auto"
           >
-            Kassa, oshpaz va ofitsiantlar hisoboti yagona analitikada — har bir tiyin to‘liq nazoratda.
+            {t('fin_subtitle')}
           </motion.p>
 
           {/* Timeframe Selector Pill Tabs (Bugun / Hafta / Oy / Yil) */}
           <div className="mt-7 inline-flex items-center p-1 rounded-full bg-white border border-stone-200/90 shadow-soft-sm">
             {(['today', 'week', 'month', 'year'] as const).map((key) => {
               const labels = {
-                today: 'Bugun',
-                week: 'Hafta',
-                month: 'Oy',
-                year: 'Yil',
+                today: lang === 'ru' ? 'Сегодня' : (lang === 'en' ? 'Today' : 'Bugun'),
+                week: lang === 'ru' ? 'Неделя' : (lang === 'en' ? 'Week' : 'Hafta'),
+                month: lang === 'ru' ? 'Месяц' : (lang === 'en' ? 'Month' : 'Oy'),
+                year: lang === 'ru' ? 'Год' : (lang === 'en' ? 'Year' : 'Yil'),
               }
               const isActive = timeframe === key
               return (
@@ -224,7 +223,7 @@ export default function FinancialReports() {
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#FF857F]" />
             </span>
             <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider shrink-0 hidden xs:inline">
-              Jonli tushum:
+              {lang === 'ru' ? 'Живая выручка:' : (lang === 'en' ? 'Live Stream:' : 'Jonli tushum:')}
             </span>
 
             <AnimatePresence mode="wait">
@@ -255,7 +254,7 @@ export default function FinancialReports() {
 
           <div className="shrink-0 flex items-center gap-1 text-[11px] font-medium text-stone-500 bg-stone-100 px-2.5 py-1 rounded-full">
             <Zap className="w-3 h-3 text-[#FFB7B2]" />
-            <span className="hidden sm:inline">Real-vaqt</span>
+            <span className="hidden sm:inline">{lang === 'ru' ? 'Реальное время' : (lang === 'en' ? 'Real-time' : 'Real-vaqt')}</span>
           </div>
         </div>
 

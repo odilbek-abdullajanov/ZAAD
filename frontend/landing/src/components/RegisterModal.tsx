@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { registerRestaurant } from '../lib/api'
 import { getAdminUrl } from '../lib/urls'
+import { useLang } from '../lib/i18n'
 
 interface Props {
   isOpen: boolean
@@ -24,6 +25,8 @@ interface Props {
 }
 
 export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose }: Props) {
+  const { lang, t } = useLang()
+
   const [form, setForm] = useState({
     restaurant_name: '',
     owner_name: '',
@@ -57,12 +60,20 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
       !form.username.trim() ||
       !form.password.trim()
     ) {
-      setError("Iltimos, barcha majburiy maydonlarni to'ldiring.")
+      setError(
+        lang === 'ru'
+          ? 'Пожалуйста, заполните все обязательные поля.'
+          : (lang === 'en' ? 'Please fill in all required fields.' : "Iltimos, barcha majburiy maydonlarni to'ldiring.")
+      )
       return
     }
 
     if (form.password.length < 4) {
-      setError("Parol kamida 4 ta belgidan iborat bo'lishi kerak.")
+      setError(
+        lang === 'ru'
+          ? 'Пароль должен содержать не менее 4 символов.'
+          : (lang === 'en' ? 'Password must be at least 4 characters.' : "Parol kamida 4 ta belgidan iborat bo'lishi kerak.")
+      )
       return
     }
 
@@ -87,7 +98,11 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
       } else if (err?.message) {
         setError(`Xatolik: ${err.message}`)
       } else {
-        setError("Ro'yxatdan o'tishda xatolik yuz berdi. Iltimos, qaytadan urinib ko'ring.")
+        setError(
+          lang === 'ru'
+            ? 'Ошибка при регистрации. Пожалуйста, попробуйте снова.'
+            : (lang === 'en' ? 'Registration failed. Please try again.' : "Ro'yxatdan o'tishda xatolik yuz berdi. Iltimos, qaytadan urinib ko'ring.")
+        )
       }
     } finally {
       setLoading(false)
@@ -149,43 +164,44 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
 
                 <div className="space-y-2">
                   <h3 className="text-2xl sm:text-3xl font-bold font-outfit text-[#292524]">
-                    Tabriklaymiz! 🎉
+                    {t('register_success_title')}
                   </h3>
                   <p className="text-[#78716C] text-sm max-w-md mx-auto leading-relaxed">
-                    <b className="text-[#292524] font-semibold">{successData.restaurant_name}</b> restorani tizimga muvaffaqiyatli qo‘shildi va faollashtirildi!
+                    <b className="text-[#292524] font-semibold">{successData.restaurant_name}</b>{' '}
+                    {lang === 'ru'
+                      ? 'успешно добавлен в систему ZAAD!'
+                      : (lang === 'en' ? 'has been successfully registered in ZAAD!' : 'restorani tizimga muvaffaqiyatli qo‘shildi va faollashtirildi!')}
                   </p>
                 </div>
 
                 {/* Info Box */}
                 <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200/70 text-left space-y-3 text-xs text-stone-700 font-outfit">
                   <div className="flex justify-between items-center pb-2 border-b border-stone-200/60">
-                    <span className="text-stone-500">Restoran:</span>
+                    <span className="text-stone-500">{lang === 'ru' ? 'Ресторан:' : (lang === 'en' ? 'Restaurant:' : 'Restoran:')}</span>
                     <span className="text-[#292524] font-bold">{successData.restaurant_name}</span>
                   </div>
                   <div className="flex justify-between items-center pb-2 border-b border-stone-200/60">
-                    <span className="text-stone-500">Admin Login:</span>
+                    <span className="text-stone-500">{lang === 'ru' ? 'Логин:' : (lang === 'en' ? 'Username:' : 'Admin Login:')}</span>
                     <span className="text-[#292524] font-bold">{successData.username}</span>
                   </div>
                   <div className="flex justify-between items-center pb-2 border-b border-stone-200/60">
-                    <span className="text-stone-500">Tanlangan Tarif:</span>
+                    <span className="text-stone-500">{t('register_tariff')}:</span>
                     <span className="text-stone-800 font-bold">
-                      {successData.tariff === 'pro' ? 'Pro Restoran (Sinovda bepul)' : "Starter (Bepul)"}
+                      {successData.tariff === 'pro' ? 'Pro Restoran' : "Starter"}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-stone-500">Tizim Holati:</span>
+                    <span className="text-stone-500">{lang === 'ru' ? 'Статус:' : (lang === 'en' ? 'Status:' : 'Tizim Holati:')}</span>
                     <span className="text-stone-800 font-bold flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-[#FFB7B2] animate-pulse" />
-                      Faol (Active)
+                      Active (100%)
                     </span>
                   </div>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[#E8EFE8] border border-stone-200 text-stone-800 text-xs text-left flex items-start gap-2.5">
                   <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-stone-800" />
-                  <span>
-                    Quyidagi tugma orqali to‘g‘ridan-to‘g‘ri <b>Restoran Admin Paneli</b>ga kiring va menyu taomlari, stollarni sozlang.
-                  </span>
+                  <span>{t('register_success_subtitle')}</span>
                 </div>
 
                 <button
@@ -193,7 +209,7 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                   onClick={handleGoToAdmin}
                   className="w-full py-4 bg-[#292524] hover:bg-[#3d3835] text-white font-outfit font-semibold rounded-full text-sm transition-all flex items-center justify-center gap-2 shadow-soft hover:scale-[1.01] active:scale-[0.99]"
                 >
-                  <span>Admin Panelga O‘tish</span>
+                  <span>{t('register_go_admin')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -203,13 +219,13 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                 <div>
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-100 border border-stone-200 text-[#78716C] text-[11px] font-medium uppercase tracking-wider mb-2">
                     <Sparkles className="w-3 h-3 text-[#FFB7B2]" />
-                    <span>Tezkor Ulash</span>
+                    <span>{t('hero_feature_pill_1')}</span>
                   </div>
                   <h3 className="text-2xl font-bold font-outfit text-[#292524]">
-                    Restoranni Ro‘yxatdan O‘tkazish
+                    {t('register_title')}
                   </h3>
                   <p className="text-[#78716C] text-xs mt-1">
-                    Ma’lumotlarni kiriting va 1 daqiqada boshqaruv paneliga kiring.
+                    {t('register_subtitle')}
                   </p>
                 </div>
 
@@ -224,7 +240,7 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                         : 'text-stone-500 hover:text-stone-900'
                     }`}
                   >
-                    <span>Starter (0 so‘m)</span>
+                    <span>Starter</span>
                   </button>
                   <button
                     type="button"
@@ -251,7 +267,7 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-medium text-[#78716C] mb-1 px-1">
-                        Restoran Nomi *
+                        {t('register_rest_name')} *
                       </label>
                       <div className="relative">
                         <Store className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
@@ -270,7 +286,7 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
 
                     <div>
                       <label className="block text-[11px] font-medium text-[#78716C] mb-1 px-1">
-                        Mas’ul Shaxs (Ism) *
+                        {t('contact_name')} *
                       </label>
                       <div className="relative">
                         <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
@@ -281,7 +297,7 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                           onChange={(e) =>
                             setForm({ ...form, owner_name: e.target.value })
                           }
-                          placeholder="Azizbek Aliyev"
+                          placeholder={lang === 'ru' ? 'Иван Иванов' : (lang === 'en' ? 'Alex Smith' : 'Azizbek Aliyev')}
                           className="w-full bg-stone-50 border border-stone-200/90 rounded-xl pl-10 pr-3.5 py-2.5 text-[#292524] text-xs placeholder-stone-400 focus:outline-none focus:border-stone-400 transition"
                         />
                       </div>
@@ -291,7 +307,7 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-medium text-[#78716C] mb-1 px-1">
-                        Telefon Raqam *
+                        {t('register_phone')} *
                       </label>
                       <div className="relative">
                         <Phone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
@@ -310,7 +326,7 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
 
                     <div>
                       <label className="block text-[11px] font-medium text-[#78716C] mb-1 px-1">
-                        Manzil
+                        {lang === 'ru' ? 'Адрес' : (lang === 'en' ? 'Address' : 'Manzil')}
                       </label>
                       <div className="relative">
                         <MapPin className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
@@ -320,7 +336,7 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                           onChange={(e) =>
                             setForm({ ...form, address: e.target.value })
                           }
-                          placeholder="Toshkent shahri"
+                          placeholder={lang === 'ru' ? 'г. Ташкент' : (lang === 'en' ? 'Tashkent' : 'Toshkent shahri')}
                           className="w-full bg-stone-50 border border-stone-200/90 rounded-xl pl-10 pr-3.5 py-2.5 text-[#292524] text-xs placeholder-stone-400 focus:outline-none focus:border-stone-400 transition"
                         />
                       </div>
@@ -330,7 +346,7 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-stone-100">
                     <div>
                       <label className="block text-[11px] font-medium text-[#78716C] mb-1 px-1">
-                        Admin Login *
+                        {t('register_username')} *
                       </label>
                       <div className="relative">
                         <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
@@ -349,7 +365,7 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
 
                     <div>
                       <label className="block text-[11px] font-medium text-[#78716C] mb-1 px-1">
-                        Maxfiy Parol *
+                        {t('register_password')} *
                       </label>
                       <div className="relative">
                         <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
@@ -360,7 +376,7 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                           onChange={(e) =>
                             setForm({ ...form, password: e.target.value })
                           }
-                          placeholder="Kamida 4 belgi"
+                          placeholder="••••••••"
                           className="w-full bg-stone-50 border border-stone-200/90 rounded-xl pl-10 pr-3.5 py-2.5 text-[#292524] text-xs placeholder-stone-400 focus:outline-none focus:border-stone-400 transition"
                         />
                       </div>
@@ -373,7 +389,7 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                       disabled={loading}
                       className="w-full py-4 bg-[#FFB7B2] hover:bg-[#ffa9a3] text-[#292524] font-outfit font-semibold rounded-full text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-soft hover:shadow-soft-lg active:scale-95 disabled:opacity-50"
                     >
-                      <span>{loading ? "Ro‘yxatdan o‘tkazilmoqda..." : "Restoranni Qo‘shish & Boshlash 🚀"}</span>
+                      <span>{loading ? t('register_submitting') : t('register_submit')}</span>
                     </button>
                   </div>
                 </form>

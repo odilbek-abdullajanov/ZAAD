@@ -5,226 +5,300 @@ import { fetchLandingContent } from './api'
 
 const KEY = 'dasturxon_landing_lang'
 
-type Dict = Record<string, { uz: string; ru: string }>
+type Dict = Record<string, { uz: string; ru: string; en: string }>
 
 export const MESSAGES: Dict = {
   // Navbar
-  nav_features: { uz: 'Xususiyatlar', ru: 'Возможности' },
-  nav_how: { uz: 'Qanday ishlaydi', ru: 'Как работает' },
-  nav_restaurants: { uz: 'Restoranlar', ru: 'Рестораны' },
-  nav_pricing: { uz: 'Tariff', ru: 'Тарифы' },
-  nav_contact: { uz: 'Murojaat', ru: 'Связаться' },
-  nav_start: { uz: 'Bepul boshlash', ru: 'Начать бесплатно' },
+  nav_features: { uz: 'Xususiyatlar', ru: 'Возможности', en: 'Features' },
+  nav_how: { uz: 'Qanday ishlaydi', ru: 'Как это работает', en: 'How it works' },
+  nav_reports: { uz: 'Tahlil va Hisobot', ru: 'Аналитика и Отчёты', en: 'Analytics & Reports' },
+  nav_pricing: { uz: 'Tariflar', ru: 'Тарифы', en: 'Pricing' },
+  nav_contact: { uz: 'Bog‘lanish', ru: 'Контакты', en: 'Contact' },
+  nav_start: { uz: 'Bepul boshlash', ru: 'Начать бесплатно', en: 'Start Free' },
+  nav_admin_login: { uz: 'Admin kirish', ru: 'Войти в админ', en: 'Admin Login' },
 
   // Hero
-  hero_badge: { uz: '🎉 Beta — bepul', ru: '🎉 Бета — бесплатно' },
-  hero_title_1: { uz: 'Restoran biznesini', ru: 'Бизнес ресторана' },
-  hero_title_2: { uz: 'raqamlashtirish', ru: 'на новом уровне' },
-  hero_title_3: { uz: 'endi oson', ru: '' },
-  hero_subtitle: {
-    uz: "QR menyu, onlayn bron, mijozlar otzivlari, oshpaz ko'rsatuvi, moliyaviy hisobotlar — bitta platformada.",
-    ru: 'QR-меню, бронирование, отзывы клиентов, кухня и финансовая аналитика — на одной платформе.',
+  hero_badge: {
+    uz: 'ZAAD Smart QR & Telegram WebApp 2.0',
+    ru: 'ZAAD Smart QR & Telegram WebApp 2.0',
+    en: 'ZAAD Smart QR & Telegram WebApp 2.0',
   },
-  hero_cta_primary: { uz: "Bepul boshlash", ru: 'Начать бесплатно' },
-  hero_cta_secondary: { uz: "Demoni ko'rish", ru: 'Демо' },
-  hero_stat_restaurants: { uz: 'Restoranlar', ru: 'Ресторанов' },
-  hero_stat_orders: { uz: 'Buyurtmalar', ru: 'Заказов' },
-  hero_stat_uptime: { uz: 'Bardosh', ru: 'Аптайм' },
+  hero_title_1: {
+    uz: 'Restoran boshqaruvi endi',
+    ru: 'Управление рестораном стало',
+    en: 'Restaurant management is now',
+  },
+  hero_cursive: {
+    uz: 'xotirjam',
+    ru: 'спокойным',
+    en: 'seamless',
+  },
+  hero_title_2: {
+    uz: 'va qulay.',
+    ru: 'и лёгким.',
+    en: 'and effortless.',
+  },
+  hero_subtitle: {
+    uz: 'Smart QR menyu, Telegram bot orqali xona va stol bronlash hamda oshxona boshqaruvi — barchasi bitta osoyishta raqamli dasturxonda.',
+    ru: 'Умное QR-меню, бронирование залов и столиков через Telegram-бот и управление кухней — всё в одной спокойной цифровой системе.',
+    en: 'Smart QR menu, table & room reservations via Telegram bot, and kitchen display system — all in one serene digital ecosystem.',
+  },
+  hero_cta_primary: {
+    uz: 'Bepul boshlash',
+    ru: 'Начать бесплатно',
+    en: 'Start for Free',
+  },
+  hero_cta_secondary: {
+    uz: 'Imkoniyatlarni ko‘rish',
+    ru: 'Смотреть возможности',
+    en: 'Explore Features',
+  },
+  hero_feature_pill_1: { uz: '3 daqiqada ishga tushirish', ru: 'Запуск за 3 минуты', en: 'Launch in 3 mins' },
+  hero_feature_pill_2: { uz: '14 kunlik bepul sinov', ru: '14 дней бесплатно', en: '14-day free trial' },
+  hero_feature_pill_3: { uz: 'Ilova yuklab olish shart emas', ru: 'Без скачивания приложений', en: 'No app download needed' },
+
+  // Scenario Scroll
+  scenario_badge: { uz: 'Raqamli oqim', ru: 'Цифровой процесс', en: 'Digital Flow' },
+  scenario_title_1: { uz: 'Mijoz stolidan', ru: 'От столика гостя', en: 'From guest table' },
+  scenario_title_2: { uz: 'oshxona displeyigacha', ru: 'до дисплея кухни', en: 'to kitchen display' },
+  scenario_subtitle: {
+    uz: 'Mehmon buyurtma bergandan to hisob to‘languniga qadar jarayon qanday ishlaydi.',
+    ru: 'Как протекает процесс от момента заказа гостя до финального закрытия чека.',
+    en: 'How the seamless experience unfolds from guest order to final bill payment.',
+  },
+  scenario_step_1_title: { uz: '1. QR menyuni ochish', ru: '1. Открытие QR-меню', en: '1. Open QR Menu' },
+  scenario_step_1_desc: {
+    uz: 'Mijoz kamerani stol ustidagi QR kodga qaratadi — menyu fotosuratlar va narxlar bilan ilovasiz ochiladi.',
+    ru: 'Гость наводит камеру на QR-код на столе — меню с фото и ценами открывается без установки приложений.',
+    en: 'Guest scans the QR code on table — the photo-rich interactive menu loads instantly in browser without apps.',
+  },
+  scenario_step_2_title: { uz: '2. Buyurtma va ofitsiant chaqirish', ru: '2. Заказ и вызов официанта', en: '2. Ordering & Call Waiter' },
+  scenario_step_2_desc: {
+    uz: 'Mijoz taomlarni tanlaydi, izoh yozadi yoki bir bosishda ofitsiant va hisob-kitobni chaqiradi.',
+    ru: 'Гость выбирает блюда, оставляет пожелания или в один клик вызывает официанта и просит счёт.',
+    en: 'Guest selects dishes, customizes instructions, or calls waiter and requests bill in one tap.',
+  },
+  scenario_step_3_title: { uz: '3. Oshxona KDS ekrani', ru: '3. Экран кухни KDS', en: '3. Kitchen KDS Screen' },
+  scenario_step_3_desc: {
+    uz: 'Oshpazlar buyurtmani tayyorlash vaqt taymeri va stol raqami bilan bir zumda ko‘radi.',
+    ru: 'Повара мгновенно видят заказы с таймером готовности и номером стола на кухонном экране.',
+    en: 'Chefs instantly view incoming orders with live preparation countdowns and table numbers.',
+  },
+  scenario_step_4_title: { uz: '4. Tezkor hisobot va tahlil', ru: '4. Отчёты и аналитика', en: '4. Live Insights & Analytics' },
+  scenario_step_4_desc: {
+    uz: 'Restoran egasi va boshqaruvchisi kunlik tushum, eng ommabop taomlar va ofitsiantlar tezligini kuzatadi.',
+    ru: 'Владелец ресторана отслеживает дневную выручку, топ блюд и скорость работы официантов.',
+    en: 'Owner tracks real-time revenue, top selling dishes, and waiter performance metrics from any device.',
+  },
+
+  // Financial Reports / Analytics
+  fin_badge: { uz: 'Boshqaruv va Moliya', ru: 'Финансы и Аналитика', en: 'Financial Analytics' },
+  fin_title_1: { uz: 'Har bir so‘m va buyurtma', ru: 'Каждый сум и заказ', en: 'Every sum and order' },
+  fin_title_2: { uz: 'to‘liq nazoratingizda', ru: 'под вашим контролем', en: 'under your full control' },
+  fin_subtitle: {
+    uz: 'Kunlik tushum, xarajatlar, o‘rtacha chek va eng gavjum soatlarni professional grafiklarda kuzating.',
+    ru: 'Отслеживайте ежедневную выручку, средний чек, популярные часы и прибыль на наглядных графиках.',
+    en: 'Track daily turnover, average checks, peak hours, and net profits with interactive visual dashboards.',
+  },
+  fin_card_revenue: { uz: 'Bugungi tushum', ru: 'Выручка сегодня', en: "Today's Revenue" },
+  fin_card_orders: { uz: 'Buyurtmalar soni', ru: 'Количество заказов', en: 'Total Orders' },
+  fin_card_avg_check: { uz: 'O‘rtacha chek', ru: 'Средний чек', en: 'Average Check' },
+  fin_card_active_tables: { uz: 'Band stollar', ru: 'Занятые столы', en: 'Active Tables' },
+  fin_tab_hourly: { uz: 'Soatbay oqim', ru: 'Почасовой трафик', en: 'Hourly Traffic' },
+  fin_tab_top_dishes: { uz: 'Top taomlar', ru: 'Топ-блюда', en: 'Top Dishes' },
+  fin_tab_waiters: { uz: 'Ofitsiantlar faoliyati', ru: 'Работа официантов', en: 'Waiter Stats' },
 
   // Features
-  features_title_1: { uz: 'Bitta platformada', ru: 'Всё на одной платформе' },
-  features_title_2: { uz: 'butun restoran biznesi', ru: '' },
+  features_badge: { uz: 'Tizim imkoniyatlari', ru: 'Возможности системы', en: 'Platform Capabilities' },
+  features_title_1: { uz: 'Bitta platformada', ru: 'Всё на одной платформе', en: 'All-in-one platform for' },
+  features_title_2: { uz: 'butun restoran biznesi', ru: 'для вашего ресторана', en: 'your restaurant business' },
   features_subtitle: {
-    uz: "Mijoz buyurtma berishidan tortib oshpaz ko'rsatuvi va kunlik tushum hisobotigacha.",
-    ru: 'От заказа клиента до отчёта о выручке — всё автоматизировано.',
+    uz: 'Mijoz buyurtma berishidan tortib oshpaz ko‘rsatuvi va kunlik tushum hisobotigacha — to‘liq avtomatlashtirilgan.',
+    ru: 'От заказа гостя до экрана кухни и финансовой отчётности — полная автоматизация без лишних сложностей.',
+    en: 'From guest mobile order to kitchen display and revenue reporting — completely streamlined.',
   },
-  f1_title: { uz: 'QR menyu', ru: 'QR-меню' },
+  f1_title: { uz: 'Smart QR Menyu', ru: 'Умное QR-меню', en: 'Smart QR Menu' },
   f1_text: {
-    uz: 'Stolda QR — mijoz skan qilib telefon brauzerida menyu ko‘radi. Hech qanday ilova talab qilinmaydi.',
-    ru: 'QR на столе — клиент сканирует и видит меню в браузере. Никаких приложений.',
+    uz: 'Stolda QR kod — mijoz skan qilib telefon brauzerida go‘zal fotosuratli menyuni ko‘radi. Ilova talab qilinmaydi.',
+    ru: 'QR на столе — гость сканирует и видит красивое меню с фото прямо в браузере телефона без приложений.',
+    en: 'Table QR code — guests scan and view a rich photo menu directly in mobile browser without installing apps.',
   },
-  f2_title: { uz: 'Onlayn bron', ru: 'Онлайн-бронь' },
+  f2_title: { uz: 'Telegram Bot & Bronlash', ru: 'Telegram-бот и Бронь', en: 'Telegram Bot & Booking' },
   f2_text: {
-    uz: 'Telegram bot orqali stol/xona bronlash. Admin tasdiqlaganda mijozga avtomatik xabar.',
-    ru: 'Бронирование столов через Telegram-бот. Автоматическое уведомление при подтверждении.',
+    uz: 'Telegram orqali stol va xonalarni 24/7 onlayn bronlash. Tasdiqlanganda mijozga avtomatik xabar yuboriladi.',
+    ru: 'Круглосуточное бронирование столиков и залов через Telegram-бот с мгновенным подтверждением.',
+    en: '24/7 online table and VIP room bookings via branded Telegram bot with instant guest notifications.',
   },
-  f3_title: { uz: 'Otzivlar va reyting', ru: 'Отзывы и рейтинг' },
+  f3_title: { uz: 'Oshxona Displeyi (KDS)', ru: 'Экран кухни (KDS)', en: 'Kitchen Display (KDS)' },
   f3_text: {
-    uz: 'Mijoz buyurtmadan keyin 5 yulduzli baho qoldiradi. Reyting kelajakdagi mijozlarni jalb qiladi.',
-    ru: 'Клиенты ставят оценки — рейтинг привлекает новых.',
+    uz: 'Oshpazlar uchun interaktiv ekran: buyurtmalar ketma-ketligi, tayyorlash vaqti va stol raqamlari.',
+    ru: 'Интерактивный экран для поваров: таймеры готовности, состав блюд и номера столов.',
+    en: 'Interactive kitchen display: order queues, preparation countdown timers, and table routing.',
   },
-  f4_title: { uz: 'Bildirishnoma', ru: 'Уведомления' },
+  f4_title: { uz: 'Ovozli Bildirishnomalar', ru: 'Звуковые уведомления', en: 'Real-time Sound Alerts' },
   f4_text: {
-    uz: "Yangi buyurtma, ofitsiant chaqirig'i — admin paneliga real-time signal. Ovoz va vibro.",
-    ru: 'Новые заказы и вызовы официанта — в реальном времени, со звуком.',
+    uz: 'Yangi buyurtma, ofitsiant chaqirig‘i va to‘lov so‘rovi admin panelida ovozli va vizual signal bilan yangraydi.',
+    ru: 'Новый заказ, вызов официанта или запрос счёта мгновенно звучат в админ-панели.',
+    en: 'New orders, waiter calls, and bill requests trigger instant audible and visual alerts in admin panel.',
   },
-  f5_title: { uz: 'Moliyaviy hisobot', ru: 'Финансовая аналитика' },
+  f5_title: { uz: 'Moliyaviy Hisobotlar', ru: 'Финансовая аналитика', en: 'Financial Analytics' },
   f5_text: {
-    uz: "Kunlik/oylik tushum, xarajatlar, foyda, eng band soatlar va eng ko'p sotilgan taomlar.",
-    ru: 'Ежедневная выручка, расходы, прибыль, топ-блюда — графики и таблицы.',
+    uz: 'Kunlik/oylik tushum, xarajatlar, sof foyda, eng ko‘p sotilgan taomlar va ofitsiantlar reytingi.',
+    ru: 'Ежедневная и месячная выручка, расходы, чистая прибыль, топ блюд и статистика персонала.',
+    en: 'Daily and monthly revenue, expenses, net profit margins, bestseller items, and staff performance.',
   },
-  f6_title: { uz: "Ko'p tilli", ru: 'Многоязычность' },
+  f6_title: { uz: 'Ko‘p Tilli Tizim', ru: 'Многоязычность', en: 'Multi-Language System' },
   f6_text: {
-    uz: "Mijoz uchun ham, admin uchun ham o‘zbek va rus tillarini qo'llab-quvvatlaydi.",
-    ru: 'Узбекский и русский для клиентов и админов одновременно.',
+    uz: 'Mijoz va admin paneli uchun o‘zbek, rus va ingliz tillari to‘liq qo‘llab-quvvatlanadi.',
+    ru: 'Полная поддержка узбекского, русского и английского языков для гостей и персонала.',
+    en: 'Complete support for Uzbek, Russian, and English across guest menus and administration portals.',
   },
-  f7_title: { uz: 'Rasm yuklash', ru: 'Загрузка фото' },
+  f7_title: { uz: 'Ofitsiant Chaqirish & Hisob', ru: 'Вызов официанта и Счёт', en: 'Call Waiter & Bill' },
   f7_text: {
-    uz: "Taom, xona va restoran galereyasiga rasm yuklash — mijoz to'liq taqdimotni ko'radi.",
-    ru: 'Загрузка фото блюд, залов и галереи ресторана — клиент видит всё.',
+    uz: 'Mijoz stolida qo‘l ko‘tarib kutib o‘tirmaydi — 1 tugma bilan ofitsiantni chaqiradi yoki hisob so‘raydi.',
+    ru: 'Гостю не нужно звать официанта через весь зал — вызов и запрос счёта происходят в 1 клик.',
+    en: 'No more waving hands across the dining room — guests call staff or request the bill in a single tap.',
   },
-  f8_title: { uz: 'Mobil moslashuv', ru: 'Мобильная версия' },
+  f8_title: { uz: 'Mobil Moslashuv', ru: 'Мобильная адаптация', en: 'Mobile Optimized' },
   f8_text: {
-    uz: "Telefon va planshetda admin paneli a'lo darajada ishlaydi.",
-    ru: 'Админ-панель отлично работает с телефона и планшета.',
+    uz: 'Admin va KDS paneli telefon, planshet va sensorli ekranlarda qulay va tezkor ishlaydi.',
+    ru: 'Админ-панель и экран кухни безупречно работают на любых смартфонах, планшетах и POS-моноблоках.',
+    en: 'Admin and KDS consoles run flawlessly on smartphones, tablets, iPads, and POS touchscreens.',
   },
-  f9_title: { uz: 'Xavfsizlik', ru: 'Безопасность' },
+  f9_title: { uz: 'Xavfsizlik va Tezlik', ru: 'Безопасность и Скорость', en: 'High Security & Speed' },
   f9_text: {
-    uz: 'JWT autentifikatsiya, bcrypt parol shifrlash, har restoran uchun alohida bot va admin.',
-    ru: 'JWT-аутентификация, bcrypt, изоляция ресторанов.',
+    uz: 'JWT autentifikatsiya, shifrlangan ma’lumotlar bazasi va har bir restoran uchun alohida xavfsiz tizim.',
+    ru: 'JWT-авторизация, защищённое шифрование данных и полная изоляция каждого ресторана.',
+    en: 'Enterprise-grade JWT authorization, data encryption, and isolated cloud multi-tenancy.',
   },
 
   // How it works
-  how_title_1: { uz: '3 oddiy qadam', ru: '3 простых шага' },
-  how_title_2: { uz: 'va siz tayyor', ru: 'и вы готовы' },
+  how_badge: { uz: 'Oddiy va Qulay', ru: 'Просто и Быстро', en: 'Simple & Fast' },
+  how_title_1: { uz: '3 oddiy qadamda', ru: '3 простых шага', en: 'In 3 simple steps' },
+  how_title_2: { uz: 'to‘liq ishga tushiring', ru: 'до полного запуска', en: 'launch completely' },
   how_subtitle: {
-    uz: '15 daqiqada ulanib, restoran biznesi raqamlashtirishni boshlang.',
-    ru: 'Подключитесь за 15 минут и оцифруйте ресторан.',
+    uz: 'Murakkab o‘rnatishlarsiz, 15 daqiqa ichida restoraningizni raqamli ekotizimga ulang.',
+    ru: 'Без сложного оборудования и монтажа — подключите ресторан к системе за 15 минут.',
+    en: 'No complex hardware or installations — get your restaurant live in just 15 minutes.',
   },
-  how_step_1_title: { uz: 'Murojaat', ru: 'Заявка' },
+  how_step_1_title: { uz: '1. Ro‘yxatdan o‘tish', ru: '1. Регистрация', en: '1. Sign Up' },
   how_step_1_text: {
-    uz: "Sayt formasi yoki Telegram bot orqali murojaat qiling. Tezda bog'lanamiz.",
-    ru: 'Оставьте заявку через форму или Telegram — мы свяжемся.',
+    uz: 'Saytda 1 daqiqada ro‘yxatdan o‘ting va restoraningiz uchun shaxsiy admin panelga kiring.',
+    ru: 'Зарегистрируйтесь за 1 минуту на сайте и получите доступ к персональной панели управления.',
+    en: 'Sign up in 1 minute on our website and access your personalized restaurant dashboard.',
   },
-  how_step_2_title: { uz: 'Sozlash', ru: 'Настройка' },
+  how_step_2_title: { uz: '2. Menyu va stollarni kiritish', ru: '2. Меню и столики', en: '2. Add Menu & Tables' },
   how_step_2_text: {
-    uz: "Restoran admin paneli ochiladi: bot tokeni, stollar/xonalar, menyu kiritiladi.",
-    ru: 'Открываем админ-панель: бот, столы, меню.',
+    uz: 'Taomlar va stollarni kiriting. Smart avto-tarjima funksiyasi orqali bir zumda to‘ldiring.',
+    ru: 'Добавьте блюда, цены и столики. Функция авто-перевода мгновенно заполнит языковые версии.',
+    en: 'Input dishes, pricing, and table layout. Auto-translation fills multilingual fields instantly.',
   },
-  how_step_3_title: { uz: 'Ishga tushish', ru: 'Запуск' },
+  how_step_3_title: { uz: '3. QR kodlarni stollarga qo‘yish', ru: '3. Размещение QR-кодов', en: '3. Place QR Codes' },
   how_step_3_text: {
-    uz: 'QR kodlar chop etiladi, stollarga qo‘yiladi — birinchi buyurtma keladi!',
-    ru: 'Печатаете QR-коды, ставите на столы — первый заказ!',
-  },
-
-  // Restaurants
-  restos_title_1: { uz: 'Bizning', ru: 'Наши' },
-  restos_title_2: { uz: 'hamkorlar', ru: 'партнёры' },
-  restos_subtitle: {
-    uz: 'ZAAD platformasida ishlayotgan yetakchi restoranlar',
-    ru: 'Рестораны, работающие на платформе ZAAD',
-  },
-  restos_visit: { uz: 'Menyuga o‘tish', ru: 'Перейти в меню' },
-  restos_empty: { uz: 'Hozircha restoranlar yo‘q', ru: 'Пока ресторанов нет' },
-
-  // Pricing
-  pricing_title_1: { uz: 'Beta davrida', ru: 'В период беты' },
-  pricing_title_2: { uz: 'butunlay bepul', ru: 'всё бесплатно' },
-  pricing_subtitle: {
-    uz: 'Hech qanday yashirin to‘lov, hech qanday kreditka talab qilinmaydi.',
-    ru: 'Никаких скрытых платежей и карт.',
-  },
-  pricing_plan: { uz: 'Bepul Beta', ru: 'Бесплатная бета' },
-  pricing_price: { uz: '0 so‘m', ru: '0 сум' },
-  pricing_period: { uz: '/oy', ru: '/мес' },
-  pricing_inc_1: { uz: 'Cheksiz buyurtmalar', ru: 'Безлимит заказов' },
-  pricing_inc_2: { uz: 'Cheksiz stollar', ru: 'Безлимит столов' },
-  pricing_inc_3: { uz: 'Telegram bot integratsiyasi', ru: 'Telegram-бот' },
-  pricing_inc_4: { uz: 'Moliyaviy hisobotlar', ru: 'Финансовые отчёты' },
-  pricing_inc_5: { uz: '24/7 qo‘llab-quvvatlash', ru: 'Поддержка 24/7' },
-  pricing_inc_6: {
-    uz: "Beta davri uchun barcha yangiliklar bepul",
-    ru: 'Все обновления бесплатно',
-  },
-  pricing_cta: { uz: 'Boshlash', ru: 'Начать' },
-
-  // Contact
-  contact_title_1: { uz: 'Tayyor', ru: 'Готовы' },
-  contact_title_2: { uz: 'boshlashga?', ru: 'начать?' },
-  contact_subtitle: {
-    uz: "Bir necha daqiqada formani to'ldiring — biz siz bilan bog'lanamiz.",
-    ru: 'Заполните форму — мы свяжемся в кратчайшее время.',
-  },
-  contact_or: { uz: 'yoki', ru: 'или' },
-  contact_telegram: { uz: 'Telegram orqali', ru: 'Через Telegram' },
-  contact_name: { uz: 'Ismingiz', ru: 'Ваше имя' },
-  contact_phone: { uz: 'Telefon raqamingiz', ru: 'Телефон' },
-  contact_restaurant: {
-    uz: 'Restoran nomi (ixtiyoriy)',
-    ru: 'Название ресторана (необязательно)',
-  },
-  contact_message: {
-    uz: 'Xabar (ixtiyoriy)',
-    ru: 'Сообщение (необязательно)',
-  },
-  contact_submit: { uz: "Yuborish", ru: 'Отправить' },
-  contact_submitting: { uz: "Yuborilmoqda...", ru: 'Отправляем...' },
-  contact_success_title: {
-    uz: 'Rahmat! 🎉',
-    ru: 'Спасибо! 🎉',
-  },
-  contact_success_text: {
-    uz: "Tez orada siz bilan bog'lanamiz.",
-    ru: 'Скоро свяжемся с вами.',
-  },
-  contact_error: { uz: 'Xato yuz berdi', ru: 'Произошла ошибка' },
-  contact_required: { uz: 'Majburiy maydon', ru: 'Обязательное поле' },
-
-  // Announcement
-  hero_top_announcement: {
-    uz: '🚀 Yangi: ZAAD Smart QR & Telegram Web App 2.0 ishga tushirildi!',
-    ru: '🚀 Новое: ZAAD Smart QR & Telegram Web App 2.0 официально запущены!',
+    uz: 'Tayyor go‘zal QR kodlarni chop etib stollarga joylashtiring — buyurtmalar qabul qilishni boshlang!',
+    ru: 'Распечатайте готовые стильные QR-коды для столиков и принимайте первые заказы!',
+    en: 'Print beautifully designed table QR standees and start receiving instant live orders!',
   },
 
   // Testimonials
-  testimonials_title_1: { uz: 'Restoran egalari', ru: 'Отзывы владельцев' },
-  testimonials_title_2: { uz: 'biz haqimizda', ru: 'ресторанов' },
+  testimonials_badge: { uz: 'Mijozlarimiz fikri', ru: 'Отзывы клиентов', en: 'Testimonials' },
+  testimonials_title_1: { uz: 'Restoran egalari', ru: 'Отзывы владельцев', en: 'What restaurant owners' },
+  testimonials_title_2: { uz: 'biz haqimizda', ru: 'ресторанов', en: 'say about ZAAD' },
   testimonials_subtitle: {
-    uz: "O'zbekistondagi 50+ dan ortiq yetakchi restoran va kafelarning muvaffaqiyat tajribasi.",
-    ru: 'Опыт успешного использования в 50+ ресторанах и кафе по всему Узбекистану.',
+    uz: 'O‘zbekistondagi yetakchi restoran va kafelar nima uchun aynan ZAAD tizimini tanlamoqda.',
+    ru: 'Почему ведущие рестораны и кафе Узбекистана выбирают именно платформу ZAAD.',
+    en: 'Why leading restaurants and cafes across Uzbekistan trust ZAAD for their operations.',
   },
+
+  // Pricing
+  pricing_badge: { uz: 'Shaffof narxlar', ru: 'Прозрачные тарифы', en: 'Transparent Pricing' },
+  pricing_title_1: { uz: 'Restoraningiz uchun', ru: 'Идеальные тарифы для', en: 'Flexible plans for' },
+  pricing_title_2: { uz: 'qulay tariflar', ru: 'вашего бизнеса', en: 'your restaurant' },
+  pricing_subtitle: {
+    uz: 'Har qanday o‘lchamdagi kafe va restoranlar uchun moslashuvchan narxlar. 14 kun bepul sinab ko‘ring.',
+    ru: 'Гибкие тарифные планы для заведений любого масштаба. Попробуйте 14 дней бесплатно.',
+    en: 'Tailored pricing for cafes and restaurants of all sizes. Start with a 14-day free trial.',
+  },
+  pricing_monthly: { uz: 'Oylik to‘lov', ru: 'Ежемесячно', en: 'Monthly billing' },
+  pricing_annual: { uz: 'Yillik (2 oy bepul)', ru: 'Годовой (-20%)', en: 'Annual (2 months free)' },
+  pricing_popular_badge: { uz: 'Eng ommabop', ru: 'Популярный', en: 'Most Popular' },
 
   // FAQ
-  faq_title_1: { uz: 'Tez-tez beriladigan', ru: 'Часто задаваемые' },
-  faq_title_2: { uz: 'savollarga javoblar', ru: 'вопросы' },
+  faq_badge: { uz: 'Savol-Javoblar', ru: 'Вопросы и Ответы', en: 'FAQ' },
+  faq_title_1: { uz: 'Tez-tez beriladigan', ru: 'Часто задаваемые', en: 'Frequently asked' },
+  faq_title_2: { uz: 'savollarga javoblar', ru: 'вопросы', en: 'questions' },
   faq_subtitle: {
-    uz: "Platformaga ulanish, xavfsizlik va menyu sozlamalari haqida ma'lumotlar.",
-    ru: 'Всё о подключении, безопасности и возможностях платформы.',
+    uz: 'Platformaga ulanish, xavfsizlik va menyu sozlamalari haqida barcha kerakli ma’lumotlar.',
+    ru: 'Всё о подключении, безопасности, QR-кодах и настройках платформы.',
+    en: 'Everything you need to know about setup, table QR codes, security, and hardware support.',
   },
 
-  // Interactive Live Demo
-  demo_title_1: { uz: 'Jonli interaktiv', ru: 'Интерактивный' },
-  demo_title_2: { uz: 'tizim simulyatsiyasi', ru: 'симулятор системы' },
-  demo_subtitle: {
-    uz: "Mijoz menyudan taom tanlashi, ofitsiant chaqirishi va admin panelida buyurtma aks etishini real-vaqt rejimida sinab ko'ring.",
-    ru: 'Попробуйте выбор блюд клиентом, вызов официанта и поступление заказа в админ-панель в реальном времени.',
+  // Contact
+  contact_badge: { uz: 'Biz bilan bog‘lanish', ru: 'Свяжитесь с нами', en: 'Get in Touch' },
+  contact_title_1: { uz: 'Savollaringiz bormi?', ru: 'Остались вопросы?', en: 'Have questions?' },
+  contact_title_2: { uz: 'Biz sizga yordam beramiz', ru: 'Мы поможем вам', en: 'We are here to help' },
+  contact_subtitle: {
+    uz: 'Formani to‘ldiring yoki Telegram orqali yozing — mutaxassisimiz 15 daqiqada siz bilan bog‘lanadi.',
+    ru: 'Заполните форму или напишите в Telegram — наш специалист свяжется с вами в течение 15 минут.',
+    en: 'Fill out the form or message us on Telegram — our product specialist will reach out in 15 minutes.',
   },
+  contact_name: { uz: 'Ismingiz', ru: 'Ваше имя', en: 'Your Name' },
+  contact_phone: { uz: 'Telefon raqamingiz', ru: 'Номер телефона', en: 'Phone Number' },
+  contact_restaurant: { uz: 'Restoran yoki kafe nomi', ru: 'Название заведения', en: 'Restaurant Name' },
+  contact_message: { uz: 'Xabaringiz (ixtiyoriy)', ru: 'Сообщение (необязательно)', en: 'Your Message (optional)' },
+  contact_submit: { uz: 'Murojaat yuborish', ru: 'Отправить заявку', en: 'Send Message' },
+  contact_submitting: { uz: 'Yuborilmoqda...', ru: 'Отправка...', en: 'Sending...' },
+  contact_success_title: { uz: 'Rahmat! Murojaatingiz qabul qilindi 🎉', ru: 'Спасибо! Ваша заявка принята 🎉', en: 'Thank you! Request received 🎉' },
+  contact_success_text: { uz: 'Mutaxassisimiz tez orada siz bilan bog‘lanadi.', ru: 'Наш специалист свяжется с вами в ближайшее время.', en: 'Our team will contact you shortly.' },
+  contact_error: { uz: 'Xatolik yuz berdi. Iltimos qaytadan urinib ko‘ring.', ru: 'Произошла ошибка. Пожалуйста, попробуйте снова.', en: 'An error occurred. Please try again.' },
+
+  // Register Modal
+  register_title: { uz: 'Restoranni ro‘yxatdan o‘tkazish', ru: 'Регистрация ресторана', en: 'Register Your Restaurant' },
+  register_subtitle: {
+    uz: '1 daqiqada hisob yarating va 14 kun bepul sinov muddatidan foydalaning.',
+    ru: 'Создайте аккаунт за 1 минуту и получите 14 дней бесплатного пробного периода.',
+    en: 'Create an account in 1 minute and enjoy a 14-day free trial.',
+  },
+  register_rest_name: { uz: 'Restoran yoki kafe nomi', ru: 'Название ресторана', en: 'Restaurant Name' },
+  register_phone: { uz: 'Telefon raqami (Login sifatida)', ru: 'Телефон (логин)', en: 'Phone Number (Login)' },
+  register_username: { uz: 'Admin taxallusi (Username)', ru: 'Логин администратора', en: 'Admin Username' },
+  register_password: { uz: 'Xavfsiz parol', ru: 'Пароль', en: 'Password' },
+  register_tariff: { uz: 'Tanlangan tarif', ru: 'Выбранный тариф', en: 'Selected Plan' },
+  register_submit: { uz: 'Ro‘yxatdan o‘tish va Boshlash', ru: 'Зарегистрироваться и Начать', en: 'Register & Get Started' },
+  register_submitting: { uz: 'Ro‘yxatdan o‘tkazilmoqda...', ru: 'Регистрация...', en: 'Registering...' },
+  register_success_title: { uz: 'Tabriklaymiz! 🎉', ru: 'Поздравляем! 🎉', en: 'Congratulations! 🎉' },
+  register_success_subtitle: {
+    uz: 'Restoraningiz muvaffaqiyatli ro‘yxatdan o‘tdi. Endi admin panelga o‘tib menyuni sozlang.',
+    ru: 'Ваш ресторан успешно зарегистрирован. Перейдите в админ-панель для настройки меню.',
+    en: 'Your restaurant has been registered successfully. Proceed to the admin panel to set up your menu.',
+  },
+  register_go_admin: { uz: 'Admin panelga o‘tish ➔', ru: 'Перейти в админ-панель ➔', en: 'Go to Admin Panel ➔' },
 
   // Footer
   footer_tagline: {
-    uz: "Restoran biznesi uchun zamonaviy raqamli yechim",
-    ru: 'Современная цифровая платформа для ресторанов',
+    uz: 'Restoran biznesi uchun zamonaviy va osoyishta raqamli boshqaruv ekotizimi.',
+    ru: 'Современная и удобная цифровая экосистема для ресторанного бизнеса.',
+    en: 'Modern, serene digital ecosystem for smart restaurant management.',
   },
-  footer_product: { uz: 'Mahsulot', ru: 'Продукт' },
-  footer_contact: { uz: 'Aloqa', ru: 'Контакты' },
+  footer_product: { uz: 'Mahsulot', ru: 'Продукт', en: 'Product' },
+  footer_contact: { uz: 'Aloqa', ru: 'Контакты', en: 'Contact' },
   footer_rights: {
-    uz: '© 2026 ZAAD. Barcha huquqlar himoyalangan.',
-    ru: '© 2026 ZAAD. Все права защищены.',
+    uz: '© 2026 ZAAD SaaS. Barcha huquqlar himoyalangan.',
+    ru: '© 2026 ZAAD SaaS. Все права защищены.',
+    en: '© 2026 ZAAD SaaS. All rights reserved.',
   },
 }
 
 export function getInitialLang(): Lang {
   try {
     const stored = localStorage.getItem(KEY) as Lang | null
-    if (stored === 'uz' || stored === 'ru') return stored
+    if (stored === 'uz' || stored === 'ru' || stored === 'en') return stored
   } catch {
     /* ignore */
   }
-  if (
-    typeof navigator !== 'undefined' &&
-    navigator.language?.startsWith('ru')
-  ) {
-    return 'ru'
+  if (typeof navigator !== 'undefined') {
+    if (navigator.language?.startsWith('ru')) return 'ru'
+    if (navigator.language?.startsWith('en')) return 'en'
   }
   return 'uz'
 }
@@ -243,7 +317,6 @@ export function useLang() {
 
   const setLang = useCallback((l: Lang) => setLangState(l), [])
 
-  // Super admin tomonidan boshqariladigan tarkib (defaults + overrides bilan birga)
   const { data: serverContent } = useQuery({
     queryKey: ['landing-content'],
     queryFn: fetchLandingContent,
@@ -254,11 +327,12 @@ export function useLang() {
     (key: keyof typeof MESSAGES): string => {
       const server = serverContent?.texts?.[key as string]
       if (server) {
-        const val = lang === 'uz' ? server.uz : server.ru
+        const val = lang === 'uz' ? server.uz : (lang === 'ru' ? server.ru : (server.en || server.ru || server.uz))
         if (val && val.trim()) return val
       }
       const entry = MESSAGES[key]
-      return entry ? entry[lang] : (key as string)
+      if (!entry) return key as string
+      return entry[lang] || entry['uz'] || (key as string)
     },
     [lang, serverContent]
   )

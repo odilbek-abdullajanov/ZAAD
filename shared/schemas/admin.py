@@ -83,7 +83,7 @@ class OrderUpdate(BaseModel):
 
 class MenuCategoryCreate(BaseModel):
     name_uz: str = Field(..., min_length=1, max_length=150)
-    name_ru: str = Field(..., min_length=1, max_length=150)
+    name_ru: str | None = Field(None, max_length=150)
     sort_order: int = 0
     is_active: bool = True
 
@@ -111,7 +111,7 @@ class MenuCategoryOut(BaseModel):
 class MenuItemCreate(BaseModel):
     category_id: UUID
     name_uz: str = Field(..., min_length=1, max_length=200)
-    name_ru: str = Field(..., min_length=1, max_length=200)
+    name_ru: str | None = Field(None, max_length=200)
     description_uz: str | None = None
     description_ru: str | None = None
     price: Decimal = Field(..., ge=0)

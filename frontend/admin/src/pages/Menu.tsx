@@ -56,6 +56,139 @@ const emptyItem: ItemForm = {
   sort_order: 0,
 }
 
+const FOOD_DICTIONARY: Record<string, string> = {
+  "osh": "Плов",
+  "palov": "Плов",
+  "to'y oshi": "Свадебный плов",
+  "choyxona oshi": "Чайханский плов",
+  "somsa": "Самса",
+  "tandir somsa": "Тандырная самса",
+  "shashlik": "Шашлык",
+  "qiyma shashlik": "Люля-кебаб (молотый шашлык)",
+  "kuskovoy shashlik": "Кусковой шашлык",
+  "jigar shashlik": "Шашлык из печени",
+  "tovuq shashlik": "Шашлык из курицы",
+  "sho'rva": "Шурпа",
+  "shorva": "Шурпа",
+  "mastava": "Мастава",
+  "lag'mon": "Лагман",
+  "lagmon": "Лагман",
+  "qovurma lag'mon": "Жареный лагман",
+  "manti": "Манты",
+  "xonim": "Ханум",
+  "chuchvara": "Чучвара",
+  "norin": "Нарын",
+  "jiz": "Джиз",
+  "qozon kabob": "Казан-кебаб",
+  "bifshteks": "Бифштекс",
+  "kotlet": "Котлета",
+  "salat": "Салат",
+  "achchiq-chuchuk": "Ачичук",
+  "achichuk": "Ачичук",
+  "bahor salati": "Весенний салат",
+  "fransuzcha salat": "Французский салат",
+  "sezar": "Цезарь",
+  "grekcha": "Греческий салат",
+  "olivye": "Оливье",
+  "non": "Лепёшка",
+  "patir": "Патыр",
+  "tandir non": "Тандырная лепёшка",
+  "choy": "Чай",
+  "ko'k choy": "Зелёный чай",
+  "qora choy": "Чёрный чай",
+  "limonli choy": "Чай с лимоном",
+  "qahva": "Кофе",
+  "kofe": "Кофе",
+  "suv": "Вода",
+  "gazli suv": "Газированная вода",
+  "gazsiz suv": "Негазированная вода",
+  "sharbat": "Сок",
+  "sok": "Сок",
+  "kompot": "Компот",
+  "ayron": "Айран",
+  "kola": "Кола",
+  "fanta": "Фанта",
+  "sprite": "Спрайт",
+  "muzqaymoq": "Мороженое",
+  "pitsa": "Пицца",
+  "burger": "Бургер",
+  "chizburger": "Чизбургер",
+  "lavash": "Лаваш",
+  "klab sendvich": "Клаб-сэндвич",
+  "kartoshka fri": "Картофель фри",
+  "derevenskiy kartoshka": "Картофель по-деревенски",
+  "naggets": "Наггетсы",
+  "tovuq": "Курица",
+  "go'sht": "Мясо",
+  "baliq": "Рыба",
+  "garnir": "Гарнир",
+  "guruch": "Рис",
+  "pyure": "Пюре",
+  "ichimliklar": "Напитки",
+  "issiq ichimliklar": "Горячие напитки",
+  "sovuq ichimliklar": "Холодные напитки",
+  "shirinliklar": "Десерты",
+  "desert": "Десерт",
+  "desertlar": "Десерты",
+  "tort": "Торт",
+  "chizkeyk": "Чизкейк",
+  "birinchi taomlar": "Первые блюда",
+  "ikkinchi taomlar": "Вторые блюда",
+  "milliy taomlar": "Национальные блюда",
+  "yevropa taomlari": "Европейские блюда",
+  "turk taomlari": "Турецкие блюда",
+  "gazaklar": "Закуски",
+  "issiq taomlar": "Горячие блюда",
+  "salatlar": "Салаты",
+  "sho'rvalar": "Супы",
+  "fast fud": "Фастфуд",
+  "kabob": "Кебаб",
+  "sous": "Соус",
+  "non mahsulotlari": "Мучные изделия",
+}
+
+function transliterateUzToRu(str: string): string {
+  const map: Record<string, string> = {
+    "sh": "ш", "Sh": "Ш", "SH": "Ш",
+    "ch": "ч", "Ch": "Ч", "CH": "Ч",
+    "yo": "ё", "Yo": "Ё", "YO": "Ё",
+    "yu": "ю", "Yu": "Ю", "YU": "Ю",
+    "ya": "я", "Ya": "Я", "YA": "Я",
+    "ye": "е", "Ye": "Е", "YE": "Е",
+    "o'": "о", "O'": "О", "g'": "г", "G'": "Г",
+    "oʻ": "о", "Oʻ": "О", "gʻ": "г", "Gʻ": "Г",
+    "a": "а", "b": "б", "d": "д", "e": "е", "f": "ф", "g": "г", "h": "х",
+    "i": "и", "j": "ж", "k": "к", "l": "л", "m": "м", "n": "н", "o": "о",
+    "p": "п", "q": "к", "r": "р", "s": "с", "t": "т", "u": "у", "v": "в",
+    "x": "х", "y": "й", "z": "з",
+    "A": "А", "B": "Б", "D": "Д", "E": "Е", "F": "Ф", "G": "Г", "H": "Х",
+    "I": "И", "J": "Ж", "K": "К", "L": "Л", "M": "М", "N": "Н", "O": "О",
+    "P": "П", "Q": "К", "R": "Р", "S": "С", "T": "Т", "U": "У", "V": "В",
+    "X": "Х", "Y": "Й", "Z": "З"
+  }
+  let res = str
+  for (const k of ["sh", "Sh", "SH", "ch", "Ch", "CH", "yo", "Yo", "YO", "yu", "Yu", "YU", "ya", "Ya", "YA", "ye", "Ye", "YE", "o'", "O'", "g'", "G'", "oʻ", "Oʻ", "gʻ", "Gʻ"]) {
+    res = res.split(k).join(map[k])
+  }
+  return res.split('').map(c => map[c] || c).join('')
+}
+
+function autoTranslateUzToRu(text: string): string {
+  if (!text || !text.trim()) return ''
+  const trimmed = text.trim()
+  const lower = trimmed.toLowerCase().replace(/['`ʻ’]/g, "'")
+  if (FOOD_DICTIONARY[lower]) {
+    return FOOD_DICTIONARY[lower]
+  }
+  const words = trimmed.split(/\s+/)
+  const translated = words.map(w => {
+    const clean = w.toLowerCase().replace(/['`ʻ’]/g, "'")
+    if (FOOD_DICTIONARY[clean]) return FOOD_DICTIONARY[clean]
+    return transliterateUzToRu(w)
+  })
+  return translated.join(' ')
+}
+
 export function MenuPage() {
   const { t, i18n } = useTranslation()
   const [categories, setCategories] = useState<MenuCategory[]>([])
@@ -88,8 +221,14 @@ export function MenuPage() {
   async function saveCategory(e: FormEvent) {
     e.preventDefault()
     if (!catForm) return
-    const body = { ...catForm }
-    delete (body as { id?: string }).id
+    const nameUz = catForm.name_uz.trim()
+    const nameRu = catForm.name_ru.trim() || nameUz
+    const body: Record<string, unknown> = {
+      name_uz: nameUz,
+      name_ru: nameRu,
+      sort_order: catForm.sort_order,
+      is_active: catForm.is_active,
+    }
     if (catForm.id) {
       await api.patch(`/admin/menu/categories/${catForm.id}`, body)
     } else {
@@ -108,12 +247,16 @@ export function MenuPage() {
   async function saveItem(e: FormEvent) {
     e.preventDefault()
     if (!itemForm) return
+    const nameUz = itemForm.name_uz.trim()
+    const nameRu = itemForm.name_ru.trim() || nameUz
+    const descUz = itemForm.description_uz.trim() || null
+    const descRu = itemForm.description_ru.trim() || descUz
     const body: Record<string, unknown> = {
       category_id: itemForm.category_id,
-      name_uz: itemForm.name_uz,
-      name_ru: itemForm.name_ru,
-      description_uz: itemForm.description_uz || null,
-      description_ru: itemForm.description_ru || null,
+      name_uz: nameUz,
+      name_ru: nameRu,
+      description_uz: descUz,
+      description_ru: descRu,
       price: itemForm.price,
       image_url: itemForm.image_url || null,
       is_available: itemForm.is_available,
@@ -312,12 +455,39 @@ export function MenuPage() {
                 </DialogTitle>
               </DialogHeader>
               <div className="space-y-1">
-                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.name_uz')}</Label>
-                <Input value={catForm.name_uz} onChange={(e) => setCatForm({ ...catForm, name_uz: e.target.value })} required className="rounded-2xl border-stone-200 dark:border-stone-800" />
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.name_uz')} *</Label>
+                <Input
+                  value={catForm.name_uz}
+                  onChange={(e) => setCatForm({ ...catForm, name_uz: e.target.value })}
+                  placeholder="Masalan: Milliy taomlar"
+                  required
+                  className="rounded-2xl border-stone-200 dark:border-stone-800"
+                />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.name_ru')}</Label>
-                <Input value={catForm.name_ru} onChange={(e) => setCatForm({ ...catForm, name_ru: e.target.value })} required className="rounded-2xl border-stone-200 dark:border-stone-800" />
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    {t('menu.name_ru')} <span className="text-[11px] font-normal text-stone-400">(ixtiyoriy)</span>
+                  </Label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (catForm.name_uz) {
+                        setCatForm({ ...catForm, name_ru: autoTranslateUzToRu(catForm.name_uz) })
+                      }
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FF8A80] hover:text-[#E94840] dark:text-[#FFB7B2] dark:hover:text-[#ffa9a3] transition-colors"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    <span>Avto-tarjima</span>
+                  </button>
+                </div>
+                <Input
+                  value={catForm.name_ru}
+                  onChange={(e) => setCatForm({ ...catForm, name_ru: e.target.value })}
+                  placeholder="Bo'sh qolsa o'zbekchadan olinadi"
+                  className="rounded-2xl border-stone-200 dark:border-stone-800"
+                />
               </div>
               <div className="flex items-center gap-2 pt-1">
                 <input
@@ -353,7 +523,7 @@ export function MenuPage() {
               </DialogHeader>
               <div className="grid grid-cols-2 gap-3.5">
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.category')}</Label>
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.category')} *</Label>
                   <Select value={itemForm.category_id} onValueChange={(v) => setItemForm({ ...itemForm, category_id: v })}>
                     <SelectTrigger className="rounded-2xl border-stone-200 dark:border-stone-800"><SelectValue /></SelectTrigger>
                     <SelectContent className="rounded-2xl border-stone-200 dark:border-stone-800">
@@ -364,24 +534,67 @@ export function MenuPage() {
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.price')}</Label>
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.price')} *</Label>
                   <Input type="number" step="0.01" min="0" value={itemForm.price} onChange={(e) => setItemForm({ ...itemForm, price: e.target.value })} required className="rounded-2xl border-stone-200 dark:border-stone-800" />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.name_uz')}</Label>
-                  <Input value={itemForm.name_uz} onChange={(e) => setItemForm({ ...itemForm, name_uz: e.target.value })} required className="rounded-2xl border-stone-200 dark:border-stone-800" />
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.name_uz')} *</Label>
+                  <Input
+                    value={itemForm.name_uz}
+                    onChange={(e) => setItemForm({ ...itemForm, name_uz: e.target.value })}
+                    placeholder="Masalan: To'y oshi"
+                    required
+                    className="rounded-2xl border-stone-200 dark:border-stone-800"
+                  />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.name_ru')}</Label>
-                  <Input value={itemForm.name_ru} onChange={(e) => setItemForm({ ...itemForm, name_ru: e.target.value })} required className="rounded-2xl border-stone-200 dark:border-stone-800" />
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                      {t('menu.name_ru')} <span className="text-[11px] font-normal text-stone-400">(ixtiyoriy)</span>
+                    </Label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (itemForm.name_uz) {
+                          setItemForm({
+                            ...itemForm,
+                            name_ru: autoTranslateUzToRu(itemForm.name_uz),
+                            description_ru: itemForm.description_uz ? autoTranslateUzToRu(itemForm.description_uz) : itemForm.description_ru,
+                          })
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FF8A80] hover:text-[#E94840] dark:text-[#FFB7B2] dark:hover:text-[#ffa9a3] transition-colors"
+                    >
+                      <Sparkles className="w-3 h-3" />
+                      <span>Avto-tarjima</span>
+                    </button>
+                  </div>
+                  <Input
+                    value={itemForm.name_ru}
+                    onChange={(e) => setItemForm({ ...itemForm, name_ru: e.target.value })}
+                    placeholder="Bo'sh qolsa o'zbekchadan olinadi"
+                    className="rounded-2xl border-stone-200 dark:border-stone-800"
+                  />
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.description_uz')}</Label>
-                  <Textarea value={itemForm.description_uz} onChange={(e) => setItemForm({ ...itemForm, description_uz: e.target.value })} className="rounded-2xl border-stone-200 dark:border-stone-800" />
+                  <Textarea
+                    value={itemForm.description_uz}
+                    onChange={(e) => setItemForm({ ...itemForm, description_uz: e.target.value })}
+                    placeholder="Tarkibi, xususiyatlari..."
+                    className="rounded-2xl border-stone-200 dark:border-stone-800"
+                  />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.description_ru')}</Label>
-                  <Textarea value={itemForm.description_ru} onChange={(e) => setItemForm({ ...itemForm, description_ru: e.target.value })} className="rounded-2xl border-stone-200 dark:border-stone-800" />
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    {t('menu.description_ru')} <span className="text-[11px] font-normal text-stone-400">(ixtiyoriy)</span>
+                  </Label>
+                  <Textarea
+                    value={itemForm.description_ru}
+                    onChange={(e) => setItemForm({ ...itemForm, description_ru: e.target.value })}
+                    placeholder="Bo'sh qolsa o'zbekchadan olinadi"
+                    className="rounded-2xl border-stone-200 dark:border-stone-800"
+                  />
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.prep_minutes')}</Label>

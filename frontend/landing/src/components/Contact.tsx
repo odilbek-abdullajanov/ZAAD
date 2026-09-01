@@ -9,7 +9,7 @@ interface Props {
 }
 
 export default function Contact({ onOpenRegister }: Props) {
-  const { t } = useLang()
+  const { lang, t } = useLang()
 
   const [form, setForm] = useState({
     name: '',
@@ -25,7 +25,11 @@ export default function Contact({ onOpenRegister }: Props) {
     e.preventDefault()
     if (!form.name.trim() || !form.phone.trim()) {
       setStatus('error')
-      setErrorMessage("Iltimos, ismingiz va telefon raqamingizni kiriting.")
+      setErrorMessage(
+        lang === 'ru'
+          ? 'Пожалуйста, укажите имя и телефон.'
+          : (lang === 'en' ? 'Please provide your name and phone number.' : "Iltimos, ismingiz va telefon raqamingizni kiriting.")
+      )
       return
     }
 
@@ -37,7 +41,7 @@ export default function Contact({ onOpenRegister }: Props) {
       setForm({ name: '', phone: '', restaurant: '', message: '' })
     } catch (err: any) {
       setStatus('error')
-      setErrorMessage(err?.response?.data?.detail || "Xatolik yuz berdi. Iltimos, qayta urinib ko'ring.")
+      setErrorMessage(err?.response?.data?.detail || t('contact_error'))
     } finally {
       setSubmitting(false)
     }
@@ -81,11 +85,10 @@ export default function Contact({ onOpenRegister }: Props) {
           transition={{ delay: 0.1 }}
           className="text-3xl sm:text-5xl md:text-6xl font-normal text-[#292524] tracking-tight mb-4"
         >
-          Restoraningizni yangi{' '}
+          {t('contact_title_1')}{' '}
           <span className="font-reenie text-6xl sm:text-8xl text-[#292524] font-normal inline-block -rotate-1">
-            bosqichga
-          </span>{' '}
-          olib chiqing.
+            {t('contact_title_2')}
+          </span>
         </motion.h2>
 
         <motion.p
@@ -95,7 +98,7 @@ export default function Contact({ onOpenRegister }: Props) {
           transition={{ delay: 0.2 }}
           className="text-[#78716C] text-base sm:text-lg max-w-md mx-auto mb-10 font-normal"
         >
-          Ma’lumotlaringizni qoldiring — biz sizga bepul ulanish va sozlashda yordam beramiz.
+          {t('contact_subtitle')}
         </motion.p>
 
         {/* Quick Action Badges */}
@@ -106,7 +109,7 @@ export default function Contact({ onOpenRegister }: Props) {
             className="px-6 py-2.5 rounded-full bg-[#FFB7B2] text-[#292524] text-xs font-semibold shadow-soft hover:shadow-soft-lg active:scale-95 transition-all flex items-center gap-2"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Tezkor Ro‘yxatdan O‘tish</span>
+            <span>{t('hero_cta_primary')}</span>
           </button>
 
           <a
@@ -141,8 +144,8 @@ export default function Contact({ onOpenRegister }: Props) {
                 >
                   <CheckCircle2 className="w-5 h-5 text-[#292524] flex-shrink-0" />
                   <div>
-                    <p className="font-semibold">Rahmat! Arizangiz qabul qilindi.</p>
-                    <p className="text-xs text-stone-600 mt-0.5">Tez orada mutaxassisimiz siz bilan bog‘lanadi.</p>
+                    <p className="font-semibold">{t('contact_success_title')}</p>
+                    <p className="text-xs text-stone-600 mt-0.5">{t('contact_success_text')}</p>
                   </div>
                 </motion.div>
               )}
@@ -160,25 +163,25 @@ export default function Contact({ onOpenRegister }: Props) {
               )}
             </AnimatePresence>
 
-            {/* Inputs: Rounded-full, bg-stone-50 */}
+            {/* Inputs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label className="block text-xs font-medium text-[#78716C] mb-1.5 px-3">
-                  Ismingiz *
+                  {t('contact_name')} *
                 </label>
                 <input
                   type="text"
                   required
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Azizbek"
+                  placeholder={lang === 'ru' ? 'Иван' : (lang === 'en' ? 'Alex' : 'Azizbek')}
                   className="w-full bg-stone-50 border border-stone-200/90 rounded-full px-5 py-3.5 text-sm text-[#292524] placeholder-stone-400 focus:outline-none focus:border-stone-400 transition"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-[#78716C] mb-1.5 px-3">
-                  Telefon raqamingiz *
+                  {t('contact_phone')} *
                 </label>
                 <input
                   type="tel"
@@ -193,38 +196,38 @@ export default function Contact({ onOpenRegister }: Props) {
 
             <div>
               <label className="block text-xs font-medium text-[#78716C] mb-1.5 px-3">
-                Restoran yoki kafe nomi
+                {t('contact_restaurant')}
               </label>
               <input
                 type="text"
                 value={form.restaurant}
                 onChange={(e) => setForm({ ...form, restaurant: e.target.value })}
-                placeholder="Masalan: Rayhon Lounge"
+                placeholder={lang === 'ru' ? 'Например: Rayhon Lounge' : (lang === 'en' ? 'e.g. Rayhon Lounge' : 'Masalan: Rayhon Lounge')}
                 className="w-full bg-stone-50 border border-stone-200/90 rounded-full px-5 py-3.5 text-sm text-[#292524] placeholder-stone-400 focus:outline-none focus:border-stone-400 transition"
               />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-[#78716C] mb-1.5 px-3">
-                Qo‘shimcha izoh (ixtiyoriy)
+                {t('contact_message')}
               </label>
               <textarea
                 rows={2}
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
-                placeholder="Savol yoki qo‘shimcha talablaringiz..."
+                placeholder={lang === 'ru' ? 'Ваши пожелания или вопросы...' : (lang === 'en' ? 'Any questions or notes...' : 'Savol yoki qo‘shimcha talablaringiz...')}
                 className="w-full bg-stone-50 border border-stone-200/90 rounded-2xl px-5 py-3 text-sm text-[#292524] placeholder-stone-400 focus:outline-none focus:border-stone-400 transition resize-none"
               />
             </div>
 
-            {/* Black Submit Button that scales up on hover */}
+            {/* Black Submit Button */}
             <div className="pt-2">
               <button
                 type="submit"
                 disabled={submitting}
                 className="w-full py-4 rounded-full bg-[#292524] hover:bg-[#3d3835] text-white font-outfit font-semibold text-[15px] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 shadow-soft-lg disabled:opacity-50"
               >
-                <span>{submitting ? 'Yuborilmoqda...' : 'Murojaat yuborish'}</span>
+                <span>{submitting ? t('contact_submitting') : t('contact_submit')}</span>
                 <Send className="w-4 h-4 text-stone-300" />
               </button>
             </div>

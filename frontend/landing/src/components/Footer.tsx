@@ -8,7 +8,7 @@ interface Props {
 }
 
 export default function Footer({ onOpenRegister }: Props) {
-  const { t } = useLang()
+  const { lang, t } = useLang()
   const adminUrl = getAdminUrl()
   const superAdminUrl = getSuperAdminUrl()
 
@@ -28,29 +28,29 @@ export default function Footer({ onOpenRegister }: Props) {
             </div>
 
             <p className="text-sm font-outfit text-[#78716C] max-w-sm leading-relaxed">
-              {t('footer_desc') || "O'zbekistondagi zamonaviy restoranlar, kafelar va choyxonalar uchun eng qulay raqamli boshqaruv platformasi."}
+              {t('footer_tagline')}
             </p>
           </div>
 
           {/* Quick Links */}
           <div>
             <h4 className="text-xs font-semibold text-stone-400 uppercase tracking-widest mb-4">
-              Havolalar
+              {t('footer_product')}
             </h4>
             <ul className="space-y-2.5 text-sm text-[#78716C]">
-              <li><a href="#features" className="hover:text-[#292524] transition-colors">{t('nav_features') || 'Imkoniyatlar'}</a></li>
-              <li><a href="#analytics" className="hover:text-[#292524] transition-colors">Hisobotlar</a></li>
-              <li><a href="#how" className="hover:text-[#292524] transition-colors">{t('nav_how') || 'Qanday ishlaydi'}</a></li>
-              <li><a href="#testimonials" className="hover:text-[#292524] transition-colors">Sharhlar</a></li>
-              <li><a href="#pricing" className="hover:text-[#292524] transition-colors">{t('nav_pricing') || 'Tariflar'}</a></li>
-              <li><a href="#faq" className="hover:text-[#292524] transition-colors">FAQ</a></li>
+              <li><a href="#features" className="hover:text-[#292524] transition-colors">{t('nav_features')}</a></li>
+              <li><a href="#analytics" className="hover:text-[#292524] transition-colors">{t('nav_reports')}</a></li>
+              <li><a href="#how" className="hover:text-[#292524] transition-colors">{t('nav_how')}</a></li>
+              <li><a href="#testimonials" className="hover:text-[#292524] transition-colors">{t('testimonials_badge')}</a></li>
+              <li><a href="#pricing" className="hover:text-[#292524] transition-colors">{t('nav_pricing')}</a></li>
+              <li><a href="#faq" className="hover:text-[#292524] transition-colors">{t('faq_badge')}</a></li>
             </ul>
           </div>
 
           {/* Management Links */}
           <div>
             <h4 className="text-xs font-semibold text-stone-400 uppercase tracking-widest mb-4">
-              Boshqaruv
+              {t('footer_contact')}
             </h4>
             <ul className="space-y-2.5 text-sm text-[#78716C]">
               <li>
@@ -59,13 +59,13 @@ export default function Footer({ onOpenRegister }: Props) {
                   onClick={onOpenRegister}
                   className="text-stone-800 font-semibold hover:text-[#FF857F] transition-colors flex items-center gap-1 text-left"
                 >
-                  <span>+ Oshxona qo‘shish</span>
+                  <span>+ {t('hero_cta_primary')}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               </li>
               <li>
                 <a href={adminUrl} className="hover:text-[#292524] transition-colors">
-                  Restoran Admin Paneli
+                  {t('nav_admin_login')}
                 </a>
               </li>
               <li>
@@ -81,7 +81,7 @@ export default function Footer({ onOpenRegister }: Props) {
                   className="hover:text-[#292524] transition-colors flex items-center gap-1"
                 >
                   <Send className="w-3 h-3 text-[#FFB7B2]" />
-                  <span>Telegram Yordam</span>
+                  <span>Telegram: @zaad_admin</span>
                 </a>
               </li>
             </ul>
@@ -98,7 +98,7 @@ export default function Footer({ onOpenRegister }: Props) {
 
         {/* Bottom copyright */}
         <div className="pt-8 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-4">
-          <p>© 2026 ZAAD. Barcha huquqlar himoyalangan.</p>
+          <p>{t('footer_rights')}</p>
 
           <div className="flex items-center gap-6">
             <a

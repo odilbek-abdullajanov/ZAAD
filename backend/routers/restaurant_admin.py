@@ -427,7 +427,10 @@ async def create_category(
     db: AsyncSession = Depends(get_db),
     restaurant_id: UUID = Depends(get_admin_restaurant_id),
 ) -> MenuCategory:
-    cat = MenuCategory(restaurant_id=restaurant_id, **body.model_dump())
+    data = body.model_dump()
+    if not data.get("name_ru"):
+        data["name_ru"] = data["name_uz"]
+    cat = MenuCategory(restaurant_id=restaurant_id, **data)
     db.add(cat)
     await db.commit()
     await db.refresh(cat)
@@ -510,7 +513,12 @@ async def create_item(
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST, "Kategoriya bu restoranga tegishli emas"
         )
-    item = MenuItem(restaurant_id=restaurant_id, **body.model_dump())
+    data = body.model_dump()
+    if not data.get("name_ru"):
+        data["name_ru"] = data["name_uz"]
+    if not data.get("description_ru") and data.get("description_uz"):
+        data["description_ru"] = data["description_uz"]
+    item = MenuItem(restaurant_id=restaurant_id, **data)
     db.add(item)
     await db.commit()
     await db.refresh(item)

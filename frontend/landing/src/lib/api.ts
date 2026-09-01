@@ -60,6 +60,7 @@ export async function fetchPublicRestaurants(): Promise<RestaurantCard[]> {
 export interface LandingTextEntry {
   uz: string
   ru: string
+  en?: string
 }
 
 export interface LandingContent {
