@@ -1,8 +1,11 @@
-from datetime import date, datetime, timezone
+import json
+import logging
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
-from sqlalchemy import and_, func, select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import flag_modified
@@ -26,8 +29,9 @@ from shared.services.reservation_service import (
     end_session,
     reject_reservation,
 )
-from shared.enums import OrderStatus, ReservationStatus, TableStatus
+from shared.enums import OrderStatus, ReservationStatus, RestaurantStatus, TableStatus
 from shared.models import (
+    AdminUser,
     Expense,
     MenuCategory,
     MenuItem,
@@ -99,6 +103,8 @@ from shared.schemas.table_session import (
     TableSessionCreateWalkIn,
     TableSessionOut,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/api/admin",
