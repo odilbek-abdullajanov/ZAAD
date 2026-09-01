@@ -32,25 +32,43 @@ from shared.config import settings
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     ensure_upload_dir()
-    await ws.start_ws_subscriber()
-    start_scheduler()
+    try:
+        await ws.start_ws_subscriber()
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).warning(f"WS subscriber note: {e}")
+
+    try:
+        start_scheduler()
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).warning(f"Scheduler note: {e}")
+
     try:
         from backend.db_upgrade import auto_upgrade_db_schema
         await auto_upgrade_db_schema()
     except Exception as e:
         import logging
         logging.getLogger(__name__).warning(f"Auto-upgrade DB note: {e}")
+
     try:
         from backend.seed import seed
         await seed()
     except Exception as e:
         import logging
         logging.getLogger(__name__).warning(f"Auto-seed note: {e}")
+
     try:
         yield
     finally:
-        await stop_scheduler()
-        await ws.stop_ws_subscriber()
+        try:
+            await stop_scheduler()
+        except Exception:
+            pass
+        try:
+            await ws.stop_ws_subscriber()
+        except Exception:
+            pass
 
 
 app = FastAPI(

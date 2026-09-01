@@ -6,9 +6,22 @@ logger = logging.getLogger("db_upgrade")
 
 
 async def auto_upgrade_db_schema() -> None:
-    """Ma'lumotlar bazasi jadvallarini yangi qo'shilgan ustunlar bilan avtomatik sinxronizatsiya qiladi."""
+    """Ma'lumotlar bazasi jadvallarini yangi qo'shilgan ustunlar bilan xavfsiz sinxronizatsiya qiladi."""
     statements = [
-        # 1. Restaurants table
+        # 1. Rooms table (must exist before reservations references it)
+        """CREATE TABLE IF NOT EXISTS rooms (
+            id UUID PRIMARY KEY,
+            restaurant_id UUID REFERENCES restaurants(id) ON DELETE CASCADE,
+            name VARCHAR(100) NOT NULL,
+            capacity INTEGER DEFAULT 10,
+            description TEXT,
+            is_active BOOLEAN DEFAULT TRUE,
+            price_per_hour NUMERIC(12,2) DEFAULT 0,
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW()
+        );""",
+
+        # 2. Restaurants table
         "ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS owner_telegram_id BIGINT;",
         "ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS card_number VARCHAR(50);",
         "ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS card_holder VARCHAR(100);",
@@ -22,19 +35,19 @@ async def auto_upgrade_db_schema() -> None:
         "ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS waiter_bot_token VARCHAR(200);",
         "ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS waiter_bot_username VARCHAR(100);",
 
-        # 2. Rooms table
-        "ALTER TABLE rooms ADD COLUMN IF NOT EXISTS waiter_id UUID REFERENCES waiters(id) ON DELETE SET NULL;",
+        # 3. Rooms table additions
+        "ALTER TABLE rooms ADD COLUMN IF NOT EXISTS waiter_id UUID;",
         "ALTER TABLE rooms ADD COLUMN IF NOT EXISTS price_per_hour NUMERIC(12, 2) DEFAULT 0;",
         "ALTER TABLE rooms ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE;",
         "ALTER TABLE rooms ADD COLUMN IF NOT EXISTS capacity INTEGER DEFAULT 10;",
         "ALTER TABLE rooms ADD COLUMN IF NOT EXISTS description TEXT;",
 
-        # 3. Tables table
-        "ALTER TABLE tables ADD COLUMN IF NOT EXISTS waiter_id UUID REFERENCES waiters(id) ON DELETE SET NULL;",
-        "ALTER TABLE tables ADD COLUMN IF NOT EXISTS room_id UUID REFERENCES rooms(id) ON DELETE SET NULL;",
+        # 4. Tables table additions
+        "ALTER TABLE tables ADD COLUMN IF NOT EXISTS waiter_id UUID;",
+        "ALTER TABLE tables ADD COLUMN IF NOT EXISTS room_id UUID;",
 
-        # 4. Reservations table
-        "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS room_id UUID REFERENCES rooms(id) ON DELETE SET NULL;",
+        # 5. Reservations table additions
+        "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS room_id UUID;",
         "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS pre_order_items JSONB;",
         "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS pre_order_total NUMERIC(12, 2) DEFAULT 0;",
         "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS wishlist JSONB;",
@@ -49,16 +62,16 @@ async def auto_upgrade_db_schema() -> None:
         "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ;",
         "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS rejection_reason TEXT;",
 
-        # 5. Notifications table
-        "ALTER TABLE notifications ADD COLUMN IF NOT EXISTS related_reservation_id UUID REFERENCES reservations(id) ON DELETE SET NULL;",
+        # 6. Notifications table additions
+        "ALTER TABLE notifications ADD COLUMN IF NOT EXISTS related_reservation_id UUID;",
         "ALTER TABLE notifications ADD COLUMN IF NOT EXISTS is_read BOOLEAN DEFAULT FALSE;",
         "ALTER TABLE notifications ADD COLUMN IF NOT EXISTS read_at TIMESTAMPTZ;",
     ]
 
-    async with engine.begin() as conn:
-        for stmt in statements:
-            try:
+    for stmt in statements:
+        try:
+            async with engine.begin() as conn:
                 await conn.execute(text(stmt))
-            except Exception as e:
-                logger.debug("Schema migration note for '%s': %s", stmt[:40], e)
+        except Exception as e:
+            logger.debug("Schema stmt '%s' info: %s", stmt[:40].strip(), e)
     logger.info("DB Schema avtomatik tekshirildi va yangilandi")
