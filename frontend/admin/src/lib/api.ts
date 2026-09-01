@@ -157,6 +157,9 @@ export interface Restaurant {
   reservation_advance_min_hours?: number | null
   waiter_bot_token?: string | null
   waiter_bot_username?: string | null
+  owner_telegram_id?: number | null
+  card_number?: string | null
+  card_holder?: string | null
   payment_settings?: Record<string, any> | null
 }
 

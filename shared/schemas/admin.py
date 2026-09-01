@@ -196,6 +196,9 @@ class RestaurantSelfUpdate(BaseModel):
     working_hours_close: str | None = Field(None, pattern=r"^\d{2}:\d{2}$")
     reservation_advance_min_hours: int | None = Field(None, ge=0, le=72)
     bot_token: str | None = None
+    owner_telegram_id: int | None = None
+    card_number: str | None = None
+    card_holder: str | None = None
     waiter_bot_token: str | None = None
     payment_settings: dict | None = None
 

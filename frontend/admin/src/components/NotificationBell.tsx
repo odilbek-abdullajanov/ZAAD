@@ -86,7 +86,15 @@ export function NotificationBell({ ringSignal = 0 }: NotificationBellProps) {
     mutationFn: async (id: string) => {
       await api.post(`/admin/notifications/${id}/read`)
     },
-    onSuccess: () => {
+    onMutate: async (id: string) => {
+      qc.setQueryData<Notification[]>(['notifs', open], (old = []) =>
+        old.map((n) => (n.id === id ? { ...n, is_read: true, read_at: new Date().toISOString() } : n))
+      )
+      qc.setQueryData<NotificationCounts>(['notif-counts'], (old) =>
+        old ? { ...old, unread: Math.max(0, old.unread - 1) } : { unread: 0, total: 0 }
+      )
+    },
+    onSettled: () => {
       qc.invalidateQueries({ queryKey: ['notif-counts'] })
       qc.invalidateQueries({ queryKey: ['notifs'] })
     },

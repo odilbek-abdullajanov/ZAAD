@@ -9,6 +9,7 @@ import MenuItemSheet from '../components/MenuItemSheet'
 import DailySpecials from '../components/DailySpecials'
 import RestaurantHero from '../components/RestaurantHero'
 import CartBar from '../components/CartBar'
+import CustomerNavTabs from '../components/CustomerNavTabs'
 import CategoryNav from '../components/CategoryNav'
 import Spinner from '../components/Spinner'
 import {
@@ -161,6 +162,8 @@ export default function MenuPage({ placeType }: Props) {
         cartCount={cart.count}
         onCartClick={cart.count > 0 ? goCart : undefined}
       />
+
+      {placeType === 'general' && <CustomerNavTabs />}
 
       <RestaurantHero
         info={info}

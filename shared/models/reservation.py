@@ -60,6 +60,16 @@ class Reservation(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     pre_order_total: Mapped[Decimal] = mapped_column(
         Numeric(12, 2), default=Decimal("0"), server_default="0", nullable=False
     )
+    
+    # Wishlist & Special requests
+    wishlist: Mapped[list[str] | None] = mapped_column(JSONB, nullable=True)
+    reminder_minutes_before: Mapped[int] = mapped_column(
+        Integer, default=60, server_default="60", nullable=False
+    )
+    receipt_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    receipt_submitted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     pin_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     pin_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)

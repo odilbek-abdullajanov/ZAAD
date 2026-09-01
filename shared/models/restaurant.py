@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from sqlalchemy import Enum, Integer, String, Text
+from sqlalchemy import BigInteger, Enum, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -54,6 +54,12 @@ class Restaurant(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     theme_json: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     tariff: Mapped[str] = mapped_column(String(50), default="starter", nullable=False)
     payment_settings: Mapped[dict | None] = mapped_column(JSONB, nullable=True, default=dict)
+    
+    # Telegram Bot & Owner Reporting
+    owner_telegram_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    card_number: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    card_holder: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
     waiter_join_code: Mapped[str | None] = mapped_column(String(50), unique=True, nullable=True)
     waiter_bot_token: Mapped[str | None] = mapped_column(String(200), unique=True, nullable=True)
     waiter_bot_username: Mapped[str | None] = mapped_column(String(100), nullable=True)

@@ -21,8 +21,36 @@ class ReservationCreateBot(BaseModel):
     duration_minutes: int = Field(120, ge=30, le=480)
     note: str | None = None
     language: Language = Language.UZ
+    table_id: UUID | None = None
+    room_id: UUID | None = None
     pre_order_items: list[dict[str, Any]] | None = None
     pre_order_total: Decimal = Decimal("0")
+    wishlist: list[str] | None = None
+    reminder_minutes_before: int = 60
+
+
+# ===== Customer: WebApp orqali bron yaratish =====
+
+
+class ReservationCreateCustomer(BaseModel):
+    customer_name: str = Field(..., min_length=1, max_length=200)
+    customer_phone: str = Field(..., min_length=4, max_length=30)
+    customer_telegram_id: int | None = None
+    people_count: int = Field(..., ge=1, le=50)
+    reserved_for: datetime
+    duration_minutes: int = Field(120, ge=30, le=480)
+    table_id: UUID | None = None
+    room_id: UUID | None = None
+    note: str | None = None
+    language: Language = Language.UZ
+    pre_order_items: list[dict[str, Any]] | None = None
+    pre_order_total: Decimal = Decimal("0")
+    wishlist: list[str] | None = None
+    reminder_minutes_before: int = Field(60, ge=15, le=1440)
+
+
+class ReservationReceiptSubmit(BaseModel):
+    receipt_url: str = Field(..., min_length=5, max_length=500)
 
 
 # ===== Admin: qo'lda yaratish =====
@@ -39,6 +67,8 @@ class ReservationCreateAdmin(BaseModel):
     note: str | None = None
     pre_order_items: list[dict[str, Any]] | None = None
     pre_order_total: Decimal = Decimal("0")
+    wishlist: list[str] | None = None
+    reminder_minutes_before: int = 60
 
 
 # ===== Admin actions =====
@@ -66,21 +96,25 @@ class ReservationOut(BaseModel):
     table_number: int | None = None
     room_id: UUID | None = None
     room_name: str | None = None
-    bot_user_id: UUID | None
+    bot_user_id: UUID | None = None
     customer_telegram_id: int
     customer_name: str
     customer_phone: str
     people_count: int
     reserved_for: datetime
     duration_minutes: int
-    note: str | None
+    note: str | None = None
     pre_order_items: list[dict[str, Any]] | None = None
     pre_order_total: Decimal = Decimal("0")
+    wishlist: list[str] | None = None
+    reminder_minutes_before: int = 60
+    receipt_url: str | None = None
+    receipt_submitted_at: datetime | None = None
     status: ReservationStatus
-    confirmed_at: datetime | None
-    cancelled_at: datetime | None
-    completed_at: datetime | None
-    rejection_reason: str | None
+    confirmed_at: datetime | None = None
+    cancelled_at: datetime | None = None
+    completed_at: datetime | None = None
+    rejection_reason: str | None = None
     language: Language
     created_at: datetime
     updated_at: datetime

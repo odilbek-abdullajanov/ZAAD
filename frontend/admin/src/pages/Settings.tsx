@@ -230,6 +230,9 @@ export function SettingsPage() {
         working_hours_close: r.working_hours_close || '22:00',
         reservation_advance_min_hours: Number(r.reservation_advance_min_hours || 0),
         bot_token: r.bot_token || '',
+        owner_telegram_id: r.owner_telegram_id ? Number(r.owner_telegram_id) : null,
+        card_number: r.card_number || null,
+        card_holder: r.card_holder || null,
         waiter_bot_token: r.waiter_bot_token || '',
       })
       setSaved(true)
@@ -506,6 +509,23 @@ export function SettingsPage() {
                       </div>
                     )}
                   </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                      Oshxona egasining Telegram ID raqami (Hisobotlar uchun)
+                    </Label>
+                    <Input 
+                      type="number"
+                      value={r.owner_telegram_id || ''} 
+                      onChange={(e) => setR({ ...r, owner_telegram_id: e.target.value ? Number(e.target.value) : undefined })} 
+                      placeholder="Masalan: 123456789 (Telegram @userinfobot orqali olish mumkin)"
+                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] text-xs"
+                    />
+                    <p className="text-[11px] text-stone-500">
+                      Ushbu ID raqamga bot har kuni <b>kunlik hisobot</b>, yakshanbada <b>haftalik</b>, oy oxirida <b>oylik</b> va yil yakunida <b>yillik hisobotlarni</b> yuboradi.
+                    </p>
+                  </div>
+
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Ofitsiantlar boti tokeni</Label>
                     <Input 
@@ -520,6 +540,34 @@ export function SettingsPage() {
                         Ofitsiantlar boti ulandi: <a href={`https://t.me/${r.waiter_bot_username}`} target="_blank" rel="noreferrer" className="underline">@{r.waiter_bot_username}</a>
                       </div>
                     )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Deposit Card Details */}
+              <div className="border-t border-stone-100 dark:border-stone-800 pt-4 mt-4 space-y-4">
+                <h3 className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8]">Bron Depoziti Karta Ma'lumotlari</h3>
+                <p className="text-[11px] text-stone-500">
+                  Mijoz WebApp orqali bron qilayotganda depozit to'lash uchun karta raqami (masalan 8600 •••• •••• 1234) va ism-familiyangizning bosh harflari (A. B.) xavfsiz ko'rsatiladi.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Karta raqami (Uzcard / Humo)</Label>
+                    <Input 
+                      value={r.card_number || ''} 
+                      onChange={(e) => setR({ ...r, card_number: e.target.value })} 
+                      placeholder="8600 0000 0000 0000"
+                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] text-xs font-mono"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Karta egasining ism-sharifi</Label>
+                    <Input 
+                      value={r.card_holder || ''} 
+                      onChange={(e) => setR({ ...r, card_holder: e.target.value })} 
+                      placeholder="Azizbek Aliyev"
+                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] text-xs"
+                    />
                   </div>
                 </div>
               </div>

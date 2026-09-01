@@ -5,6 +5,8 @@ import MenuPage from './pages/MenuPage'
 import CartPage from './pages/CartPage'
 import CheckoutPage from './pages/CheckoutPage'
 import OrderStatusPage from './pages/OrderStatusPage'
+import ReservationPage from './pages/ReservationPage'
+import MyBookingsPage from './pages/MyBookingsPage'
 import NotFoundPage from './pages/NotFoundPage'
 import PreviewPage from './pages/PreviewPage'
 import { useRestaurantTheme } from './lib/theme'
@@ -69,6 +71,8 @@ export default function App() {
       <Route path="/r/:rid" element={<RestaurantLayout />}>
         {/* Telegram WebApp & Direct Restaurant URL */}
         <Route index element={<MenuPage placeType="general" />} />
+        <Route path="book" element={<ReservationPage />} />
+        <Route path="my-bookings" element={<MyBookingsPage />} />
         <Route path="cart" element={<CartPage placeType="general" />} />
         <Route path="checkout" element={<CheckoutPage placeType="general" />} />
 

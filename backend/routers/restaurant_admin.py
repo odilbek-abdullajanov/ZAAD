@@ -1309,6 +1309,7 @@ async def notification_counts(
 
 
 @router.patch("/notifications/{notification_id}/read", response_model=NotificationOut)
+@router.post("/notifications/{notification_id}/read", response_model=NotificationOut)
 async def mark_notification_read(
     notification_id: UUID,
     db: AsyncSession = Depends(get_db),

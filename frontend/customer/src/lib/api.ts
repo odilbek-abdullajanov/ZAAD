@@ -156,3 +156,124 @@ export async function createReview(
   const { data } = await api.post<ReviewPublic>(`/r/${rid}/reviews`, body)
   return data
 }
+
+// ===== Telegram WebApp Booking & Reservations =====
+
+export interface BookingRoom {
+  id: string
+  name: string
+  capacity: number
+  price_per_hour: string
+  description?: string | null
+}
+
+export interface BookingTable {
+  id: string
+  number: number
+  capacity: number
+  status: string
+}
+
+export interface BookingCardInfo {
+  has_card: boolean
+  card_number_masked?: string | null
+  card_holder_masked?: string | null
+}
+
+export interface BookingOptionsResponse {
+  restaurant_id: string
+  restaurant_name: string
+  phone?: string | null
+  address?: string | null
+  working_hours_open: string
+  working_hours_close: string
+  card_info: BookingCardInfo
+  rooms: BookingRoom[]
+  tables: BookingTable[]
+}
+
+export interface CreateReservationPayload {
+  customer_name: string
+  customer_phone: string
+  customer_telegram_id?: number | null
+  people_count: number
+  reserved_for: string
+  duration_minutes?: number
+  table_id?: string | null
+  room_id?: string | null
+  note?: string | null
+  language?: 'uz' | 'ru'
+  pre_order_items?: Array<{
+    menu_item_id: string
+    name_uz: string
+    name_ru?: string
+    price: string
+    qty: number
+  }> | null
+  pre_order_total?: number
+  wishlist?: string[] | null
+  reminder_minutes_before?: number
+}
+
+export interface ReservationResponse {
+  id: string
+  restaurant_id: string
+  table_id?: string | null
+  table_number?: number | null
+  room_id?: string | null
+  room_name?: string | null
+  customer_name: string
+  customer_phone: string
+  people_count: number
+  reserved_for: string
+  duration_minutes: number
+  note?: string | null
+  pre_order_items?: Array<{
+    menu_item_id: string
+    name_uz: string
+    name_ru?: string
+    price: string
+    qty: number
+  }> | null
+  pre_order_total?: string
+  wishlist?: string[] | null
+  reminder_minutes_before?: number
+  receipt_url?: string | null
+  receipt_submitted_at?: string | null
+  status: 'pending' | 'confirmed' | 'cancelled' | 'completed'
+  created_at: string
+}
+
+export async function fetchBookingOptions(rid: string): Promise<BookingOptionsResponse> {
+  const { data } = await api.get<BookingOptionsResponse>(`/r/${rid}/booking-options`)
+  return data
+}
+
+export async function createReservation(
+  rid: string,
+  body: CreateReservationPayload
+): Promise<ReservationResponse> {
+  const { data } = await api.post<ReservationResponse>(`/r/${rid}/reservations`, body)
+  return data
+}
+
+export async function fetchMyBookings(
+  rid: string,
+  params: { phone?: string; telegram_id?: number }
+): Promise<ReservationResponse[]> {
+  const { data } = await api.get<ReservationResponse[]>(`/r/${rid}/my-bookings`, { params })
+  return data
+}
+
+export async function submitReceipt(
+  rid: string,
+  reservationId: string,
+  receipt_url: string
+): Promise<ReservationResponse> {
+  const { data } = await api.post<ReservationResponse>(
+    `/r/${rid}/reservations/${reservationId}/receipt`,
+    { receipt_url }
+  )
+  return data
+}
+

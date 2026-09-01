@@ -63,6 +63,11 @@ from shared.schemas.review import (
     ReviewCreateCustomer,
     ReviewPublicOut,
 )
+from shared.schemas.reservation import (
+    ReservationCreateCustomer,
+    ReservationOut,
+    ReservationReceiptSubmit,
+)
 from shared.services.loyalty_service import (
     POINT_VALUE_SOM,
     find_bot_user,
@@ -990,3 +995,252 @@ async def loyalty_balance(
         points=bu.loyalty_points,
         point_value_som=POINT_VALUE_SOM,
     )
+
+
+# ============================================================
+# Reservations & Pre-orders for Customer / WebApp
+# ============================================================
+
+
+def _mask_card(card: str | None) -> str | None:
+    if not card:
+        return None
+    digits = "".join(filter(str.isdigit, card))
+    if len(digits) >= 16:
+        return f"{digits[:4]} •••• •••• {digits[-4:]}"
+    elif len(digits) >= 8:
+        return f"{digits[:4]} •••• {digits[-4:]}"
+    return card
+
+
+def _mask_holder(holder: str | None) -> str | None:
+    if not holder:
+        return None
+    parts = holder.strip().split()
+    if len(parts) >= 2:
+        return f"{parts[0][0].upper()}. {parts[1][0].upper()}."
+    elif len(parts) == 1:
+        return f"{parts[0][0].upper()}."
+    return holder
+
+
+@router.get("/r/{restaurant_id}/booking-options")
+async def get_booking_options(
+    restaurant_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    resto = await _get_active_restaurant(db, restaurant_id)
+
+    rooms = list(
+        (
+            await db.scalars(
+                select(Room)
+                .where(Room.restaurant_id == resto.id, Room.is_active.is_(True))
+                .order_by(Room.name)
+            )
+        ).all()
+    )
+
+    tables = list(
+        (
+            await db.scalars(
+                select(Table)
+                .where(Table.restaurant_id == resto.id)
+                .order_by(Table.number)
+            )
+        ).all()
+    )
+
+    card_masked = _mask_card(resto.card_number)
+    holder_masked = _mask_holder(resto.card_holder)
+
+    return {
+        "restaurant_id": str(resto.id),
+        "restaurant_name": resto.name,
+        "phone": resto.phone,
+        "address": resto.address,
+        "working_hours_open": resto.working_hours_open or "10:00",
+        "working_hours_close": resto.working_hours_close or "23:00",
+        "card_info": {
+            "has_card": bool(resto.card_number),
+            "card_number_masked": card_masked,
+            "card_holder_masked": holder_masked,
+        },
+        "rooms": [
+            {
+                "id": str(r.id),
+                "name": r.name,
+                "capacity": r.capacity,
+                "price_per_hour": str(r.price_per_hour or 0),
+                "description": r.description,
+            }
+            for r in rooms
+        ],
+        "tables": [
+            {
+                "id": str(t.id),
+                "number": t.number,
+                "capacity": t.capacity,
+                "status": t.status.value if hasattr(t.status, "value") else str(t.status),
+            }
+            for t in tables
+        ],
+    }
+
+
+@router.post(
+    "/r/{restaurant_id}/reservations",
+    response_model=ReservationOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_customer_reservation(
+    restaurant_id: str,
+    body: ReservationCreateCustomer,
+    db: AsyncSession = Depends(get_db),
+) -> Reservation:
+    resto = await _get_active_restaurant(db, restaurant_id)
+
+    # Validations
+    if body.table_id:
+        table = await db.scalar(
+            select(Table).where(
+                Table.id == body.table_id, Table.restaurant_id == resto.id
+            )
+        )
+        if not table:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Stol topilmadi")
+
+    if body.room_id:
+        room = await db.scalar(
+            select(Room).where(
+                Room.id == body.room_id, Room.restaurant_id == resto.id
+            )
+        )
+        if not room:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Xona topilmadi")
+
+    telegram_id = body.customer_telegram_id or 0
+    res = Reservation(
+        restaurant_id=resto.id,
+        customer_telegram_id=telegram_id,
+        customer_name=body.customer_name,
+        customer_phone=body.customer_phone,
+        people_count=body.people_count,
+        reserved_for=body.reserved_for,
+        duration_minutes=body.duration_minutes,
+        table_id=body.table_id,
+        room_id=body.room_id,
+        note=body.note,
+        language=body.language,
+        pre_order_items=body.pre_order_items,
+        pre_order_total=body.pre_order_total or Decimal("0"),
+        wishlist=body.wishlist,
+        reminder_minutes_before=body.reminder_minutes_before,
+    )
+    db.add(res)
+    await db.commit()
+    await db.refresh(res)
+
+    # Bildirishnoma yaratish
+    place_label = "Stol"
+    if res.room_id:
+        r_obj = await db.scalar(select(Room).where(Room.id == res.room_id))
+        place_label = f"Xona: {r_obj.name}" if r_obj else "Xona"
+    elif res.table_id:
+        t_obj = await db.scalar(select(Table).where(Table.id == res.table_id))
+        place_label = f"Stol #{t_obj.number}" if t_obj else "Stol"
+
+    pre_info = ""
+    if res.pre_order_items:
+        pre_info = f" | Taomlar: {len(res.pre_order_items)} ta"
+
+    await create_notification(
+        db,
+        restaurant_id=resto.id,
+        type_=NotificationType.RESERVATION_REQUEST,
+        title=f"Yangi bron: {res.customer_name} ({res.people_count} kishi)",
+        body=f"{place_label} | {res.reserved_for.strftime('%d.%m %H:%M')}{pre_info} | Tel: {res.customer_phone}",
+        related_reservation_id=res.id,
+        related_table_id=res.table_id,
+    )
+    await db.commit()
+
+    await publish_ws_event(
+        restaurant_id=resto.id,
+        event_type="reservation_created",
+        payload={
+            "reservation_id": str(res.id),
+            "customer_name": res.customer_name,
+            "people_count": res.people_count,
+            "reserved_for": res.reserved_for.isoformat(),
+        },
+    )
+
+    return res
+
+
+@router.get("/r/{restaurant_id}/my-bookings", response_model=list[ReservationOut])
+async def list_my_bookings(
+    restaurant_id: str,
+    phone: str | None = None,
+    telegram_id: int | None = None,
+    db: AsyncSession = Depends(get_db),
+) -> list[Reservation]:
+    resto = await _get_active_restaurant(db, restaurant_id)
+
+    if not phone and not telegram_id:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "phone yoki telegram_id kiritilishi shart"
+        )
+
+    q = select(Reservation).where(Reservation.restaurant_id == resto.id)
+    if telegram_id and telegram_id > 0:
+        q = q.where(Reservation.customer_telegram_id == telegram_id)
+    elif phone:
+        # Match ending digits of phone
+        norm_phone = "".join(filter(str.isdigit, phone))
+        if len(norm_phone) >= 7:
+            q = q.where(Reservation.customer_phone.ilike(f"%{norm_phone[-7:]}%"))
+        else:
+            q = q.where(Reservation.customer_phone == phone)
+
+    q = q.order_by(Reservation.reserved_for.desc()).limit(30)
+    return list((await db.scalars(q)).all())
+
+
+@router.post(
+    "/r/{restaurant_id}/reservations/{reservation_id}/receipt",
+    response_model=ReservationOut,
+)
+async def submit_reservation_receipt(
+    restaurant_id: str,
+    reservation_id: UUID,
+    body: ReservationReceiptSubmit,
+    db: AsyncSession = Depends(get_db),
+) -> Reservation:
+    resto = await _get_active_restaurant(db, restaurant_id)
+    res = await db.scalar(
+        select(Reservation).where(
+            Reservation.id == reservation_id, Reservation.restaurant_id == resto.id
+        )
+    )
+    if not res:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Bron topilmadi")
+
+    res.receipt_url = body.receipt_url
+    res.receipt_submitted_at = datetime.now(timezone.utc)
+    await db.commit()
+    await db.refresh(res)
+
+    await create_notification(
+        db,
+        restaurant_id=resto.id,
+        type_=NotificationType.RESERVATION_REQUEST,
+        title=f"To'lov cheki yuklandi: {res.customer_name}",
+        body=f"Bron #{str(res.id)[:8]} uchun to'lov cheki yuborildi. Tekshirib tasdiqlang.",
+        related_reservation_id=res.id,
+    )
+    await db.commit()
+
+    return res
+

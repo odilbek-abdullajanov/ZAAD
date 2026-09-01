@@ -104,14 +104,17 @@ async def main() -> None:
         except NotImplementedError:
             pass
 
+    from bot_runner.scheduler import scheduler_loop
+
     ipc_task = asyncio.create_task(listen_commands(runner), name="ipc-listener")
     reconcile_task = asyncio.create_task(reconcile_loop(runner), name="reconcile")
+    scheduler_task = asyncio.create_task(scheduler_loop(runner), name="scheduler")
 
     try:
         await stop_event.wait()
     finally:
         logger.info("To'xtatish jarayoni...")
-        for task in (ipc_task, reconcile_task):
+        for task in (ipc_task, reconcile_task, scheduler_task):
             task.cancel()
             try:
                 await task

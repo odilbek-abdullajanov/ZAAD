@@ -72,5 +72,8 @@ class RestaurantOut(BaseModel):
     waiter_bot_token: str | None = None
     waiter_bot_username: str | None = None
     payment_settings: dict | None = None
+    owner_telegram_id: int | None = None
+    card_number: str | None = None
+    card_holder: str | None = None
 
 
