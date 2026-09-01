@@ -14,6 +14,7 @@ import {
   RotateCcw,
   RotateCw,
   Save,
+  Smartphone,
   Type,
 } from 'lucide-react'
 
@@ -30,6 +31,8 @@ import {
   type ThemeTemplate,
 } from '@/lib/theme'
 import { useThemeHistory } from '@/lib/useThemeHistory'
+import type { Restaurant } from '@/lib/api'
+import { api } from '@/lib/api'
 
 /* ─── Dynamic Customer URL Helper ─── */
 
@@ -67,6 +70,7 @@ const TABS = [
   { id: 'templates', label: 'Templatelar', icon: Grid3x3 },
   { id: 'colors', label: 'Ranglar', icon: Palette },
   { id: 'layout', label: 'Layout', icon: Layout },
+  { id: 'webapp', label: 'Telegram WebApp', icon: Smartphone },
   { id: 'text', label: 'Matn & Rasm', icon: FileText },
 ] as const
 
@@ -1201,6 +1205,186 @@ function TextTab({
   )
 }
 
+function WebappTab({
+  theme,
+  patch,
+  lang,
+}: {
+  theme: RestaurantTheme
+  patch: (delta: Partial<RestaurantTheme>) => void
+  lang: 'uz' | 'ru'
+}) {
+  return (
+    <div className="space-y-5">
+      {/* Intro info banner */}
+      <div className="p-4 rounded-3xl bg-gradient-to-r from-sky-500/10 via-cyan-500/10 to-transparent border border-sky-500/20 flex items-start gap-3.5 text-xs">
+        <div className="w-10 h-10 rounded-2xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0 text-xl shadow-inner">
+          📱
+        </div>
+        <div className="space-y-0.5">
+          <h4 className="font-extrabold text-sm text-[#292524] dark:text-white">
+            {lang === 'uz' ? 'Telegram WebApp Dizayn Sozlamalari' : 'Настройки Дизайна Telegram WebApp'}
+          </h4>
+          <p className="text-stone-500 dark:text-stone-400 leading-relaxed text-[11px]">
+            {lang === 'uz'
+              ? 'Mijozlar Telegram bot orqali WebAppni ochganda qanday ko‘rinishda bo‘lishini to‘liq nazorat qiling (Sarlavha, Setlar, Wishlist va Ranglar).'
+              : 'Управляйте внешним видом WebApp при открытии из Telegram бота (Заголовки, сеты, вишлист и цвета).'}
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <SectionCard title={lang === 'uz' ? '🎨 WebApp Uslubi & Mavzusi' : '🎨 Стиль WebApp'}>
+          <div className="space-y-2">
+            {[
+              { id: 'match_brand', title: 'Avtomatik (Asosiy Brand)', desc: 'Asosiy restoran ranglari va shriftlari bilan uyg‘un', icon: '🌟' },
+              { id: 'dark_luxury', title: 'Luxury Dark (Premium Qora)', desc: 'Qora fon, oltin va neor aksentlar bilan tungi rejim', icon: '🌑' },
+              { id: 'light_clean', title: 'Clean Light (Yorug‘ & Toza)', desc: 'Yorqin oppoq fon va yumshoq soyalar', icon: '☀️' },
+              { id: 'liquid_glass', title: 'Liquid Glass (Muzli Shisha)', desc: 'Shaffof blur va suyuq shisha effektlari', icon: '💎' },
+            ].map((opt) => {
+              const isSelected = (theme.webapp_theme_mode || 'match_brand') === opt.id
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => patch({ webapp_theme_mode: opt.id as any })}
+                  className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
+                    isSelected
+                      ? 'border-[#FFB7B2] bg-[#FFE4E1]/40 dark:bg-[#292524] dark:border-[#FFB7B2]/60 shadow-soft-sm'
+                      : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-[#24211E] hover:border-[#FFB7B2]/50'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-xl">{opt.icon}</span>
+                    <div>
+                      <span className="text-xs font-bold text-[#292524] dark:text-[#FDFCF8] block">
+                        {opt.title}
+                      </span>
+                      <span className="text-[11px] text-stone-500 dark:text-stone-400 block mt-0.5">
+                        {opt.desc}
+                      </span>
+                    </div>
+                  </div>
+                  {isSelected && <span className="text-xs font-black text-brand-500">✓</span>}
+                </button>
+              )
+            })}
+          </div>
+        </SectionCard>
+
+        <SectionCard title={lang === 'uz' ? '👑 Set Dasturxon To‘plamlari Ko‘rinishi' : '👑 Отображение Сетов Стола'}>
+          <div className="space-y-2">
+            {[
+              { id: 'cards', title: 'Yorqin Katta Kartochkalar', desc: 'Ziyofat Seti va Oila Seti katta banner ko‘rinishida', icon: '🎁' },
+              { id: 'grid', title: 'Ixcham 2 Ustunli To‘r', desc: 'Yonma-yon joylashgan 2 ta kartochka', icon: '📐' },
+              { id: 'compact', title: 'Minimal Qisqa Ro‘yxat', desc: 'Tezkor tanlash uchun qisqa qatorlar', icon: '📋' },
+            ].map((opt) => {
+              const isSelected = (theme.webapp_sets_style || 'cards') === opt.id
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => patch({ webapp_sets_style: opt.id as any })}
+                  className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
+                    isSelected
+                      ? 'border-[#FFB7B2] bg-[#FFE4E1]/40 dark:bg-[#292524] dark:border-[#FFB7B2]/60 shadow-soft-sm'
+                      : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-[#24211E] hover:border-[#FFB7B2]/50'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-xl">{opt.icon}</span>
+                    <div>
+                      <span className="text-xs font-bold text-[#292524] dark:text-[#FDFCF8] block">
+                        {opt.title}
+                      </span>
+                      <span className="text-[11px] text-stone-500 dark:text-stone-400 block mt-0.5">
+                        {opt.desc}
+                      </span>
+                    </div>
+                  </div>
+                  {isSelected && <span className="text-xs font-black text-brand-500">✓</span>}
+                </button>
+              )
+            })}
+          </div>
+        </SectionCard>
+
+        <SectionCard title={lang === 'uz' ? '🌸 Wishlist (Maxsus Istaklar) Ko‘rinishi' : '🌸 Вид Вишлиста (Пожеланий)'}>
+          <div className="space-y-2">
+            {[
+              { id: 'chips', title: 'Yorqin Emotsional Badge‘lar', desc: 'Gullar 🌸, Musiqa 🎂, Shamlar 🕯 tugma ko‘rinishida', icon: '✨' },
+              { id: 'checkbox', title: 'Klassik Checkbox Ro‘yxati', desc: 'Sodda va qulay belgilanuvchi ro‘yxat', icon: '☑️' },
+            ].map((opt) => {
+              const isSelected = (theme.webapp_wishlist_style || 'chips') === opt.id
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => patch({ webapp_wishlist_style: opt.id as any })}
+                  className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
+                    isSelected
+                      ? 'border-[#FFB7B2] bg-[#FFE4E1]/40 dark:bg-[#292524] dark:border-[#FFB7B2]/60 shadow-soft-sm'
+                      : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-[#24211E] hover:border-[#FFB7B2]/50'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-xl">{opt.icon}</span>
+                    <div>
+                      <span className="text-xs font-bold text-[#292524] dark:text-[#FDFCF8] block">
+                        {opt.title}
+                      </span>
+                      <span className="text-[11px] text-stone-500 dark:text-stone-400 block mt-0.5">
+                        {opt.desc}
+                      </span>
+                    </div>
+                  </div>
+                  {isSelected && <span className="text-xs font-black text-brand-500">✓</span>}
+                </button>
+              )
+            })}
+          </div>
+        </SectionCard>
+
+        <SectionCard title={lang === 'uz' ? '💳 Depozit Karta Ko‘rinishi' : '💳 Вид Карты Предоплаты'}>
+          <div className="space-y-2">
+            {[
+              { id: 'card_chip', title: 'Bank Karta Vizual Chip Dizayni', desc: 'Uzcard / Humo chip ko‘rinishi bilan zamonaviy karta', icon: '💳' },
+              { id: 'text', title: 'Sodda Matnli Blok', desc: 'Oddiy matnli karta raqami va egasi', icon: '📄' },
+            ].map((opt) => {
+              const isSelected = (theme.webapp_card_display || 'card_chip') === opt.id
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => patch({ webapp_card_display: opt.id as any })}
+                  className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
+                    isSelected
+                      ? 'border-[#FFB7B2] bg-[#FFE4E1]/40 dark:bg-[#292524] dark:border-[#FFB7B2]/60 shadow-soft-sm'
+                      : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-[#24211E] hover:border-[#FFB7B2]/50'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-xl">{opt.icon}</span>
+                    <div>
+                      <span className="text-xs font-bold text-[#292524] dark:text-[#FDFCF8] block">
+                        {opt.title}
+                      </span>
+                      <span className="text-[11px] text-stone-500 dark:text-stone-400 block mt-0.5">
+                        {opt.desc}
+                      </span>
+                    </div>
+                  </div>
+                  {isSelected && <span className="text-xs font-black text-brand-500">✓</span>}
+                </button>
+              )
+            })}
+          </div>
+        </SectionCard>
+      </div>
+    </div>
+  )
+}
+
 /* ─── Main Page Component ─── */
 
 export function ThemePage() {
@@ -1211,6 +1395,12 @@ export function ThemePage() {
   const [lang, setLang] = useState<'uz' | 'ru'>('uz')
   const [activeTab, setActiveTab] = useState<TabId>('templates')
   const [showPreview, setShowPreview] = useState(false)
+
+  const { data: selfResto } = useQuery({
+    queryKey: ['admin-restaurant-self-theme'],
+    queryFn: async () => (await api.get<Restaurant>('/admin/restaurant')).data,
+    enabled: !me?.restaurant_id,
+  })
 
   const { data: serverTheme } = useQuery({
     queryKey: ['theme'],
@@ -1343,7 +1533,7 @@ export function ThemePage() {
     }, 50)
   }
 
-  const rid = me?.restaurant_id ?? ''
+  const rid = me?.restaurant_id || selfResto?.id || 'demo'
   const iframeUrl = `${getCustomerBaseUrl()}/r/${rid}/preview`
   const newTabUrl = `${iframeUrl}?theme=${encodeURIComponent(JSON.stringify(history.theme))}`
 
@@ -1473,6 +1663,13 @@ export function ThemePage() {
             )}
             {activeTab === 'layout' && (
               <LayoutTab
+                theme={history.theme}
+                patch={smartPatch}
+                lang={lang}
+              />
+            )}
+            {activeTab === 'webapp' && (
+              <WebappTab
                 theme={history.theme}
                 patch={smartPatch}
                 lang={lang}

@@ -117,10 +117,30 @@ export function SettingsPage() {
     }
   }
 
-  // Restaurant details state
+  // Restaurant details query & state
   const [r, setR] = useState<Restaurant | null>(null)
   const [saved, setSaved] = useState(false)
   const [saving, setSaving] = useState(false)
+
+  const {
+    data: restaurantData,
+    isLoading: isRestaurantLoading,
+    error: restaurantError,
+    refetch: refetchRestaurant,
+  } = useQuery<Restaurant>({
+    queryKey: ['admin-restaurant'],
+    queryFn: async () => {
+      const res = await api.get<Restaurant>('/admin/restaurant')
+      return res.data
+    },
+    retry: 2,
+  })
+
+  useEffect(() => {
+    if (restaurantData) {
+      setR(restaurantData)
+    }
+  }, [restaurantData])
 
   // Gallery states
   const [addingImage, setAddingImage] = useState(false)
@@ -130,10 +150,6 @@ export function SettingsPage() {
 
   // Waiters tab states
   const [waiterQrUrl, setWaiterQrUrl] = useState('')
-
-  useEffect(() => {
-    void api.get<Restaurant>('/admin/restaurant').then((res) => setR(res.data))
-  }, [])
 
   // Waiters queries/mutations
   const { data: waiters = [] } = useQuery<Waiter[]>({
@@ -306,7 +322,40 @@ export function SettingsPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['gallery'] }),
   })
 
-  if (!r) return <div className="p-8 text-stone-500 font-medium">{t('common.loading')}</div>
+  if (!r) {
+    if (restaurantError) {
+      return (
+        <div className="p-8 max-w-xl mx-auto my-12 bg-white/90 dark:bg-[#24211E]/90 border border-stone-200 dark:border-stone-800 rounded-3xl text-center space-y-4 shadow-soft">
+          <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto text-xl font-bold">
+            ⚠️
+          </div>
+          <div>
+            <h3 className="font-extrabold text-base text-[#292524] dark:text-white">
+              Sozlamalarni yuklab bo'lmadi
+            </h3>
+            <p className="text-xs text-stone-500 mt-1">
+              Tarmoq yoki server bilan aloqa xatoligi yuz berdi. Qayta urinib ko'ring.
+            </p>
+          </div>
+          <Button
+            type="button"
+            onClick={() => refetchRestaurant()}
+            className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:text-[#292524] font-bold rounded-xl"
+          >
+            Qayta yuklash 🔄
+          </Button>
+        </div>
+      )
+    }
+    return (
+      <div className="p-12 text-center space-y-3 font-outfit">
+        <div className="w-8 h-8 rounded-full border-2 border-[#FFB7B2] border-t-transparent animate-spin mx-auto" />
+        <div className="text-sm font-semibold text-stone-500 dark:text-stone-400">
+          Sozlamalar yuklanmoqda...
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6 max-w-4xl font-outfit">

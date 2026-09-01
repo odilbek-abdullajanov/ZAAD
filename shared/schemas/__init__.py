@@ -57,15 +57,15 @@ class RestaurantOut(BaseModel):
 
     id: UUID
     name: str
-    description: str | None
+    description: str | None = None
     tariff: str = "starter"
     bot_token: str | None = None
-    bot_username: str | None
-    phone: str | None
-    address: str | None
-    logo_url: str | None
-    default_language: Language
-    status: RestaurantStatus
+    bot_username: str | None = None
+    phone: str | None = None
+    address: str | None = None
+    logo_url: str | None = None
+    default_language: Language = Language.UZ
+    status: RestaurantStatus = RestaurantStatus.ACTIVE
     working_hours_open: str | None = None
     working_hours_close: str | None = None
     reservation_advance_min_hours: int | None = None

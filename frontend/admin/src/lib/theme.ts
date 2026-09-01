@@ -66,6 +66,11 @@ export interface RestaurantTheme {
   waiter_bring_out_text_uz?: string | null
   waiter_bring_out_text_ru?: string | null
   waiter_bring_out_fee?: number | null
+  webapp_theme_mode?: 'match_brand' | 'dark_luxury' | 'light_clean' | 'liquid_glass' | null
+  webapp_header_style?: 'native' | 'glass' | 'branded' | null
+  webapp_sets_style?: 'cards' | 'grid' | 'compact' | null
+  webapp_wishlist_style?: 'chips' | 'checkbox' | null
+  webapp_card_display?: 'card_chip' | 'text' | null
 }
 
 export const DEFAULT_THEME: RestaurantTheme = {
@@ -85,6 +90,11 @@ export const DEFAULT_THEME: RestaurantTheme = {
   card_shadow: 'md',
   spin_wheel_enabled: true,
   spin_wheel_theme: 'brand',
+  webapp_theme_mode: 'match_brand',
+  webapp_header_style: 'native',
+  webapp_sets_style: 'cards',
+  webapp_wishlist_style: 'chips',
+  webapp_card_display: 'card_chip',
 }
 
 export async function fetchTheme(): Promise<RestaurantTheme> {
