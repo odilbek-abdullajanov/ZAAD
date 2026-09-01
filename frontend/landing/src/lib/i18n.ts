@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { Lang, SocialLink, Tariff } from './types'
 import { fetchLandingContent } from './api'
@@ -10,12 +10,14 @@ type Dict = Record<string, { uz: string; ru: string; en: string }>
 export const MESSAGES: Dict = {
   // Navbar
   nav_features: { uz: 'Xususiyatlar', ru: 'Возможности', en: 'Features' },
-  nav_how: { uz: 'Qanday ishlaydi', ru: 'Как это работает', en: 'How it works' },
-  nav_reports: { uz: 'Tahlil va Hisobot', ru: 'Аналитика и Отчёты', en: 'Analytics & Reports' },
+  nav_reports: { uz: 'Hisobotlar', ru: 'Отчёты', en: 'Reports' },
+  nav_how: { uz: 'Jarayon', ru: 'Как работает', en: 'How it works' },
+  nav_testimonials: { uz: 'Sharhlar', ru: 'Отзывы', en: 'Reviews' },
   nav_pricing: { uz: 'Tariflar', ru: 'Тарифы', en: 'Pricing' },
+  nav_faq: { uz: 'FAQ', ru: 'FAQ', en: 'FAQ' },
   nav_contact: { uz: 'Bog‘lanish', ru: 'Контакты', en: 'Contact' },
   nav_start: { uz: 'Bepul boshlash', ru: 'Начать бесплатно', en: 'Start Free' },
-  nav_admin_login: { uz: 'Admin kirish', ru: 'Войти в админ', en: 'Admin Login' },
+  nav_admin_login: { uz: 'Kirish', ru: 'Войти', en: 'Login' },
 
   // Hero
   hero_badge: {
@@ -303,19 +305,51 @@ export function getInitialLang(): Lang {
   return 'uz'
 }
 
-export function useLang() {
-  const [lang, setLangState] = useState<Lang>(() => getInitialLang())
+let globalLang: Lang = getInitialLang()
+const listeners = new Set<() => void>()
 
-  useEffect(() => {
+function emitChange() {
+  for (const listener of listeners) {
+    listener()
+  }
+}
+
+export function setGlobalLang(newLang: Lang) {
+  if (globalLang !== newLang) {
+    globalLang = newLang
     try {
-      localStorage.setItem(KEY, lang)
+      localStorage.setItem(KEY, newLang)
     } catch {
       /* ignore */
     }
-    document.documentElement.lang = lang
-  }, [lang])
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = newLang
+    }
+    emitChange()
+  }
+}
 
-  const setLang = useCallback((l: Lang) => setLangState(l), [])
+function subscribe(callback: () => void) {
+  listeners.add(callback)
+  return () => {
+    listeners.delete(callback)
+  }
+}
+
+function getSnapshot(): Lang {
+  return globalLang
+}
+
+function getServerSnapshot(): Lang {
+  return 'uz'
+}
+
+export function useLang() {
+  const lang = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+
+  const setLang = useCallback((l: Lang) => {
+    setGlobalLang(l)
+  }, [])
 
   const { data: serverContent } = useQuery({
     queryKey: ['landing-content'],
