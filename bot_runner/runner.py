@@ -10,7 +10,7 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.fsm.storage.redis import RedisStorage
 
-from bot_runner.handlers import ai_chat, lead, loyalty, reservation, start
+from bot_runner.handlers import ai_chat, lead, loyalty, reservation, start, receipt
 from bot_runner.middlewares import (
     DbSessionMiddleware,
     I18nMiddleware,
@@ -99,6 +99,7 @@ class MultiBotRunner:
         dp.include_router(lead.build_router())
         dp.include_router(loyalty.build_router())
         dp.include_router(reservation.build_router())
+        dp.include_router(receipt.build_router())  # Added receipt handler
         dp.include_router(ai_chat.build_router())  # AI fallback — eng oxirida
         return dp, storage
 

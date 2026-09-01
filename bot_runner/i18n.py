@@ -276,6 +276,20 @@ MESSAGES: dict[str, dict[Language, str]] = {
         Language.UZ: "Asosiy menyuga qaytdingiz.",
         Language.RU: "Вы вернулись в главное меню.",
     },
+    
+    # ===== Receipt / Chek =====
+    "receipt_no_admin": {
+        Language.UZ: "❌ Kechirasiz, restoran admini bilan bog'lanib bo'lmadi.",
+        Language.RU: "❌ Извините, не удалось связаться с администратором ресторана.",
+    },
+    "receipt_sent": {
+        Language.UZ: "✅ To'lov chekingiz adminga yuborildi! Tasdiqlangach sizga xabar beramiz.",
+        Language.RU: "✅ Ваш чек отправлен администратору! Мы сообщим вам после подтверждения.",
+    },
+    "receipt_error": {
+        Language.UZ: "❌ Chekni yuborishda xatolik yuz berdi. Iltimos, keyinroq urinib ko'ring.",
+        Language.RU: "❌ Ошибка при отправке чека. Пожалуйста, попробуйте позже.",
+    },
 }
 
 

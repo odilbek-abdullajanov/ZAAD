@@ -150,7 +150,7 @@ async def scheduler_loop(runner: MultiBotRunner) -> None:
             await asyncio.sleep(SCHEDULER_INTERVAL_SEC)
             now_local = datetime.now()  # server local time
 
-            # 1. Kunlik hisobot (Har kuni soat 23:00 da)
+            # 1. Hisobotlar (Har kuni soat 23:00 da)
             if now_local.hour == 23 and now_local.minute >= 0 and last_daily_report_date != now_local.date():
                 async with SessionLocal() as db:
                     restos = list(
@@ -164,10 +164,21 @@ async def scheduler_loop(runner: MultiBotRunner) -> None:
                         ).all()
                     )
 
+                is_end_of_week = now_local.weekday() == 6  # Yakshanba
+                is_end_of_month = (now_local + timedelta(days=1)).day == 1  # Oyning oxirgi kuni
+                is_end_of_year = now_local.month == 12 and now_local.day == 31  # Yilning oxirgi kuni
+
                 for resto in restos:
                     bot_inst = runner.get_bot(resto.id)
                     if bot_inst:
+                        # Kunlik hisobot
                         await generate_and_send_daily_report(resto, bot_inst)
+                        
+                        # Bu yerda kelajakda haftalik/oylik/yillik hisobotlarni alohida 
+                        # funksiyalar orqali yuborish mumkin:
+                        # if is_end_of_week: await generate_and_send_weekly_report(resto, bot_inst)
+                        # if is_end_of_month: await generate_and_send_monthly_report(resto, bot_inst)
+                        # if is_end_of_year: await generate_and_send_yearly_report(resto, bot_inst)
 
                 last_daily_report_date = now_local.date()
 

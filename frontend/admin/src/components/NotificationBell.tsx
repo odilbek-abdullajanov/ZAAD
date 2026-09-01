@@ -185,8 +185,8 @@ export function NotificationBell({ ringSignal = 0 }: NotificationBellProps) {
                     key={n.id}
                     onClick={() => {
                       if (!n.is_read) markRead.mutate(n.id)
+                      setOpen(false)
                       if (route) {
-                        setOpen(false)
                         navigate(route)
                       }
                     }}
