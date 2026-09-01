@@ -11,6 +11,7 @@ from shared.config import settings
 
 from backend.deps import (
     get_admin_restaurant_id,
+    get_current_admin,
     get_db,
     require_restaurant_admin,
 )
