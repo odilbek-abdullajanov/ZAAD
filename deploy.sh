@@ -26,6 +26,7 @@ docker compose -f docker-compose.prod.yml exec -T backend alembic upgrade head |
 docker compose -f docker-compose.prod.yml exec -T nginx nginx -s reload || true
 
 echo "✨ [5/5] ZAAD muvaffaqiyatli ishga tushdi!"
+docker compose -f docker-compose.prod.yml logs --tail=1000 > uploads/server_logs.txt || true
 echo "🌐 Saytlar:"
 echo "   • Landing:     https://zaad.uz"
 echo "   • Admin:       https://admin.zaad.uz"
