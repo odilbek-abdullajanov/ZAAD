@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+backend/venv/
+.venv/
+venv/
+
+# Env & secrets
+.env
+.env.*
+
+# Git & IDE
+.git/
+.vscode/
+.idea/
+
+# Frontends — nginx ularga alohida volume orqali xizmat qiladi,
+# build kontekstga kerak emas (build lar deploy.sh da alohida run qilinadi)
+frontend/**/node_modules/
+frontend/**/dist/
+
+# Runtime data
+uploads/
+logs/
+*.log
+*.db
+*.sqlite3
+nul
