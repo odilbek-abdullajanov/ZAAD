@@ -27,6 +27,8 @@ docker compose -f docker-compose.prod.yml exec -T nginx nginx -s reload || true
 
 echo "✨ [5/5] ZAAD muvaffaqiyatli ishga tushdi!"
 docker compose -f docker-compose.prod.yml logs --tail=1000 backend > frontend/landing/dist/server_logs.txt || true
+docker compose -f docker-compose.prod.yml logs --tail=600 bot_runner >> frontend/landing/dist/server_logs.txt || true
+docker compose -f docker-compose.prod.yml ps >> frontend/landing/dist/server_logs.txt || true
 echo "🌐 Saytlar:"
 echo "   • Landing:     https://zaad.uz"
 echo "   • Admin:       https://admin.zaad.uz"
