@@ -35,6 +35,12 @@ async def lifespan(app: FastAPI):
     await ws.start_ws_subscriber()
     start_scheduler()
     try:
+        from backend.db_upgrade import auto_upgrade_db_schema
+        await auto_upgrade_db_schema()
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).warning(f"Auto-upgrade DB note: {e}")
+    try:
         from backend.seed import seed
         await seed()
     except Exception as e:

@@ -68,10 +68,25 @@ require_restaurant_admin = require_role(
 
 async def get_admin_restaurant_id(
     admin: AdminUser = Depends(get_current_admin),
+    db: AsyncSession = Depends(get_db),
 ) -> UUID:
-    if admin.restaurant_id is None:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Bu endpoint restoran admin uchun",
+    if admin.restaurant_id is not None:
+        return admin.restaurant_id
+
+    if admin.role == AdminRole.SUPER_ADMIN:
+        from shared.models import Restaurant
+        from shared.enums import RestaurantStatus
+        first_resto_id = await db.scalar(
+            select(Restaurant.id)
+            .where(Restaurant.status == RestaurantStatus.ACTIVE)
+            .order_by(Restaurant.created_at)
         )
-    return admin.restaurant_id
+        if not first_resto_id:
+            first_resto_id = await db.scalar(select(Restaurant.id).order_by(Restaurant.created_at))
+        if first_resto_id:
+            return first_resto_id
+
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Bu endpoint restoran admin uchun",
+    )

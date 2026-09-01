@@ -705,9 +705,19 @@ async def delete_table(
 @router.get("/restaurant", response_model=RestaurantOut)
 async def get_self_restaurant(
     db: AsyncSession = Depends(get_db),
-    restaurant_id: UUID = Depends(get_admin_restaurant_id),
+    admin: AdminUser = Depends(get_current_admin),
 ) -> Restaurant:
-    resto = await db.scalar(select(Restaurant).where(Restaurant.id == restaurant_id))
+    resto = None
+    if admin.restaurant_id:
+        resto = await db.scalar(select(Restaurant).where(Restaurant.id == admin.restaurant_id))
+    else:
+        resto = await db.scalar(
+            select(Restaurant)
+            .where(Restaurant.status == RestaurantStatus.ACTIVE)
+            .order_by(Restaurant.created_at)
+        )
+    if not resto:
+        resto = await db.scalar(select(Restaurant).order_by(Restaurant.created_at))
     if not resto:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Restoran topilmadi")
     return resto
@@ -717,11 +727,23 @@ async def get_self_restaurant(
 async def update_self_restaurant(
     body: RestaurantSelfUpdate,
     db: AsyncSession = Depends(get_db),
-    restaurant_id: UUID = Depends(get_admin_restaurant_id),
+    admin: AdminUser = Depends(get_current_admin),
 ) -> Restaurant:
-    resto = await db.scalar(select(Restaurant).where(Restaurant.id == restaurant_id))
+    resto = None
+    if admin.restaurant_id:
+        resto = await db.scalar(select(Restaurant).where(Restaurant.id == admin.restaurant_id))
+    else:
+        resto = await db.scalar(
+            select(Restaurant)
+            .where(Restaurant.status == RestaurantStatus.ACTIVE)
+            .order_by(Restaurant.created_at)
+        )
+    if not resto:
+        resto = await db.scalar(select(Restaurant).order_by(Restaurant.created_at))
     if not resto:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Restoran topilmadi")
+
+    restaurant_id = resto.id
 
     from backend.services.bot_control import validate_bot_token, publish_bot_command, BotTokenError
     from shared.enums import BotCommand
