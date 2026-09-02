@@ -2139,97 +2139,100 @@ export function ThemePage() {
         <div
           className={`min-w-0 w-full ${showPreview ? 'hidden lg:block' : ''}`}
         >
-          {/* Top Primary Module Switcher: Oshxona QR vs Telegram Bot WebApp */}
-          <div className="p-2 rounded-3xl bg-stone-100 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 mb-5 shadow-soft-sm">
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setDesignChannel('table')
-                  scrollPreview('top')
-                }}
-                className={`py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-3 transition-all ${
-                  designChannel === 'table'
-                    ? 'bg-white dark:bg-[#24211E] text-stone-900 dark:text-white shadow-soft-md border border-stone-200/90 dark:border-stone-700 ring-2 ring-emerald-500/20'
-                    : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-black/5 dark:hover:bg-white/5'
-                }`}
-              >
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${designChannel === 'table' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400' : 'bg-stone-200/60 text-stone-500'}`}>
-                  <UtensilsCrossed className="w-4 h-4" />
-                </div>
-                <div className="text-left">
-                  <div className="leading-tight font-extrabold text-xs sm:text-sm">🍽️ Oshxona & Stol QR</div>
-                  <div className="text-[10px] font-normal text-stone-400 hidden sm:block">Stol QR menyusi dizayni</div>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setDesignChannel('webapp')
-                  scrollPreview('top')
-                }}
-                className={`py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-3 transition-all ${
-                  designChannel === 'webapp'
-                    ? 'bg-white dark:bg-[#24211E] text-stone-900 dark:text-white shadow-soft-md border border-stone-200/90 dark:border-stone-700 ring-2 ring-sky-500/20'
-                    : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-black/5 dark:hover:bg-white/5'
-                }`}
-              >
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${designChannel === 'webapp' ? 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400' : 'bg-stone-200/60 text-stone-500'}`}>
-                  <Smartphone className="w-4 h-4" />
-                </div>
-                <div className="text-left">
-                  <div className="leading-tight font-extrabold text-xs sm:text-sm">📱 Telegram WebApp</div>
-                  <div className="text-[10px] font-normal text-stone-400 hidden sm:block">Telegram bot menyusi dizayni</div>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {/* SubTab bar */}
-          {designChannel === 'table' ? (
-            <div className="bg-stone-100 dark:bg-stone-900 rounded-2xl border border-stone-200/80 dark:border-stone-800 p-1.5 mb-5 flex gap-1.5 shadow-soft-sm overflow-x-auto no-scrollbar">
-              {TABLE_TABS.map(({ id, label, icon: Icon }) => (
+          {/* Sticky Top Bar for Channel Switcher & SubTabs */}
+          <div className="sticky top-0 z-30 bg-[#FDFCF8]/95 dark:bg-[#1C1917]/95 backdrop-blur-md pt-1 pb-3 mb-4 space-y-3">
+            {/* Top Primary Module Switcher: Oshxona QR vs Telegram Bot WebApp */}
+            <div className="p-1.5 rounded-3xl bg-stone-100 dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
+              <div className="grid grid-cols-2 gap-1.5">
                 <button
-                  key={id}
                   type="button"
                   onClick={() => {
-                    setTableTab(id)
-                    if (id === 'layout' || id === 'templates') scrollPreview('top')
-                  }}
-                  className={`flex-1 min-w-max inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all duration-200 font-outfit ${
-                    tableTab === id
-                      ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
-                      : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="bg-stone-100 dark:bg-stone-900 rounded-2xl border border-stone-200/80 dark:border-stone-800 p-1.5 mb-5 flex gap-1.5 shadow-soft-sm overflow-x-auto no-scrollbar">
-              {WEBAPP_TABS.map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    setWebappTab(id)
+                    setDesignChannel('table')
                     scrollPreview('top')
                   }}
-                  className={`flex-1 min-w-max inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all duration-200 font-outfit ${
-                    webappTab === id
-                      ? 'bg-sky-100 text-sky-900 border border-sky-300 shadow-soft-sm font-bold dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800'
-                      : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
+                  className={`py-3 px-3 sm:px-4 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2.5 transition-all ${
+                    designChannel === 'table'
+                      ? 'bg-white dark:bg-[#24211E] text-stone-900 dark:text-white shadow-soft-md border border-stone-200/90 dark:border-stone-700 ring-2 ring-emerald-500/20'
+                      : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-black/5 dark:hover:bg-white/5'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
-                  <span>{label}</span>
+                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${designChannel === 'table' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400' : 'bg-stone-200/60 text-stone-500'}`}>
+                    <UtensilsCrossed className="w-4 h-4" />
+                  </div>
+                  <div className="text-left">
+                    <div className="leading-tight font-extrabold text-xs sm:text-sm">🍽️ Oshxona & Stol QR</div>
+                    <div className="text-[10px] font-normal text-stone-400 hidden sm:block">Stol QR menyusi dizayni</div>
+                  </div>
                 </button>
-              ))}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDesignChannel('webapp')
+                    scrollPreview('top')
+                  }}
+                  className={`py-3 px-3 sm:px-4 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2.5 transition-all ${
+                    designChannel === 'webapp'
+                      ? 'bg-white dark:bg-[#24211E] text-sky-950 dark:text-sky-200 shadow-soft-md border border-sky-200 dark:border-sky-800 ring-2 ring-sky-500/30'
+                      : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-black/5 dark:hover:bg-white/5'
+                  }`}
+                >
+                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${designChannel === 'webapp' ? 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400' : 'bg-stone-200/60 text-stone-500'}`}>
+                    <Smartphone className="w-4 h-4" />
+                  </div>
+                  <div className="text-left">
+                    <div className="leading-tight font-extrabold text-xs sm:text-sm">📱 Telegram WebApp</div>
+                    <div className="text-[10px] font-normal text-stone-400 hidden sm:block">Telegram bot menyusi dizayni</div>
+                  </div>
+                </button>
+              </div>
             </div>
-          )}
+
+            {/* SubTab bar */}
+            {designChannel === 'table' ? (
+              <div className="bg-stone-100 dark:bg-stone-900 rounded-2xl border border-stone-200/80 dark:border-stone-800 p-1.5 flex gap-1.5 shadow-soft-sm overflow-x-auto no-scrollbar">
+                {TABLE_TABS.map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      setTableTab(id)
+                      if (id === 'layout' || id === 'templates') scrollPreview('top')
+                    }}
+                    className={`flex-1 min-w-max inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all duration-200 font-outfit ${
+                      tableTab === id
+                        ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
+                        : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="bg-sky-50/60 dark:bg-sky-950/40 rounded-2xl border border-sky-200/80 dark:border-sky-900/50 p-1.5 flex gap-1.5 shadow-soft-sm overflow-x-auto no-scrollbar">
+                {WEBAPP_TABS.map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      setWebappTab(id)
+                      scrollPreview('top')
+                    }}
+                    className={`flex-1 min-w-max inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all duration-200 font-outfit ${
+                      webappTab === id
+                        ? 'bg-sky-100 text-sky-900 border border-sky-300 shadow-soft-sm font-bold dark:bg-sky-900/60 dark:text-sky-200 dark:border-sky-700'
+                        : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white font-medium'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Tab content */}
           <div className="min-h-[400px]">

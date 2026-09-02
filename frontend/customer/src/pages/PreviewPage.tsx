@@ -1,7 +1,14 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Sparkles, Calendar, UtensilsCrossed, BookmarkCheck, Wind, Tv, Gamepad2, Mic, CreditCard, Gift, Users, Clock, Bell, Receipt } from 'lucide-react'
+import {
+  UtensilsCrossed,
+  Bell,
+  Receipt,
+  Search,
+  CheckCircle2,
+  ChevronDown,
+} from 'lucide-react'
 
 import RestaurantHero from '../components/RestaurantHero'
 import MenuItemCard from '../components/MenuItemCard'
@@ -12,77 +19,127 @@ import type { MenuItem, MenuCategory } from '../lib/types'
 import { pickName, useLang } from '../lib/i18n'
 import { useRestaurantTheme } from '../lib/theme'
 
-// Rich Mock Data for Preview if restaurant has no items yet or during API load
+// Realistic Mock Data for Table QR Dining Preview
 const MOCK_CATEGORIES: MenuCategory[] = [
   {
     id: 'cat-1',
-    name_uz: '👑 Tayyor Set Dasturxon',
-    name_ru: '👑 Готовые Сеты к Столу',
+    name_uz: '🍲 Milliy Issiq Taomlar',
+    name_ru: '🍲 Национальные Горячие Блюда',
     sort_order: 1,
     items: [
       {
         id: 'item-101',
         category_id: 'cat-1',
-        name_uz: 'Ziyofat Seti (6-8 kishilik)',
-        name_ru: 'Сет Банкет (6-8 чел)',
-        price: '480000',
-        description_uz: 'Osh, Qozon kabob, Achchiq-chuchuk, Tandir non, Ko‘k choy',
-        description_ru: 'Плов, Казан кебаб, Ачичук, Лепешка, Чай',
-        image_url: null,
-        is_daily_special: true,
-        prep_minutes: 20,
-        rating_avg: '5.0',
-        rating_count: 12,
-      },
-      {
-        id: 'item-102',
-        category_id: 'cat-1',
-        name_uz: 'Oila Davrasida Seti (4 kishilik)',
-        name_ru: 'Семейный Сет (4 чел)',
-        price: '320000',
-        description_uz: 'Qovurma lag‘mon, Shashlik assorti, Olivye salat, Yangi non, Choy',
-        description_ru: 'Лагман, Шашлык ассорти, Оливье, Лепешка, Чай',
-        image_url: null,
-        is_daily_special: false,
-        prep_minutes: 15,
-        rating_avg: '4.9',
-        rating_count: 8,
-      },
-    ],
-  },
-  {
-    id: 'cat-2',
-    name_uz: '🍲 Milliy Issiq Taomlar',
-    name_ru: '🍲 Национальные Блюда',
-    sort_order: 2,
-    items: [
-      {
-        id: 'item-201',
-        category_id: 'cat-2',
         name_uz: 'Toshkent To‘y Oshi',
         name_ru: 'Ташкентский Свадебный Плов',
         price: '45000',
         description_uz: 'Devzira guruch, barra go‘sht, noxat, kishmish va bedana tuxumi',
         description_ru: 'Рис девзира, отборное мясо, нут, изюм и перепелиное яйцо',
-        image_url: null,
-        is_daily_special: false,
+        image_url: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&auto=format&fit=crop&q=80',
+        is_daily_special: true,
         prep_minutes: 10,
-        rating_avg: '4.8',
-        rating_count: 25,
+        rating_avg: '4.9',
+        rating_count: 28,
       },
       {
-        id: 'item-202',
-        category_id: 'cat-2',
+        id: 'item-102',
+        category_id: 'cat-1',
         name_uz: 'Qozon Kabob (Qo‘zichoq)',
         name_ru: 'Казан Кебаб из баранины',
         price: '65000',
         description_uz: 'Qovurilgan qarsildoq kartoshka va yumshoq qo‘zichoq go‘shti',
         description_ru: 'Хрустящий картофель и нежнейшая баранина',
-        image_url: null,
+        image_url: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=500&auto=format&fit=crop&q=80',
         is_daily_special: false,
         prep_minutes: 25,
+        rating_avg: '5.0',
+        rating_count: 34,
+      },
+      {
+        id: 'item-103',
+        category_id: 'cat-1',
+        name_uz: 'Manti (Go‘shtli, 4 dona)',
+        name_ru: 'Манты с мясом (4 шт)',
+        price: '38000',
+        description_uz: 'Yupqa xamir, mayin mol go‘shti va qatiq sousi bilan',
+        description_ru: 'Тонкое тесто, сочная говядина со сметаной',
+        image_url: 'https://images.unsplash.com/photo-1541832676-9b763b0239ab?w=500&auto=format&fit=crop&q=80',
+        is_daily_special: false,
+        prep_minutes: 15,
+        rating_avg: '4.8',
+        rating_count: 22,
+      },
+    ],
+  },
+  {
+    id: 'cat-2',
+    name_uz: '🥗 Yangi Salatlar',
+    name_ru: '🥗 Свежие Салаты',
+    sort_order: 2,
+    items: [
+      {
+        id: 'item-201',
+        category_id: 'cat-2',
+        name_uz: 'Achchiq-chuchuk',
+        name_ru: 'Ачичук',
+        price: '18000',
+        description_uz: 'Yangi pomidor, shirin piyoz, qalampir va rayhon',
+        description_ru: 'Свежие помидоры, сладкий лук и зелень',
+        image_url: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&auto=format&fit=crop&q=80',
+        is_daily_special: false,
+        prep_minutes: 5,
+        rating_avg: '4.8',
+        rating_count: 15,
+      },
+      {
+        id: 'item-202',
+        category_id: 'cat-2',
+        name_uz: 'Mujskoy Kapriz',
+        name_ru: 'Мужской Каприз',
+        price: '38000',
+        description_uz: 'Mol tili, dudlangan go‘sht, pishloq, mayonez',
+        description_ru: 'Язык говяжий, копченое мясо, сыр, майонез',
+        image_url: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&auto=format&fit=crop&q=80',
+        is_daily_special: false,
+        prep_minutes: 10,
         rating_avg: '4.9',
         rating_count: 19,
+      },
+    ],
+  },
+  {
+    id: 'cat-3',
+    name_uz: '☕ Ichimliklar va Choy',
+    name_ru: '☕ Напитки и Чай',
+    sort_order: 3,
+    items: [
+      {
+        id: 'item-301',
+        category_id: 'cat-3',
+        name_uz: 'Limonli Ko‘k Choy',
+        name_ru: 'Зеленый Чай с лимоном',
+        price: '12000',
+        description_uz: 'Maxsus ko‘k choy, yangi limon va asal bilan',
+        description_ru: 'Зеленый чай со свежим лимоном',
+        image_url: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=500&auto=format&fit=crop&q=80',
+        is_daily_special: false,
+        prep_minutes: 5,
+        rating_avg: '4.9',
+        rating_count: 42,
+      },
+      {
+        id: 'item-302',
+        category_id: 'cat-3',
+        name_uz: 'Yalpizli Moxito',
+        name_ru: 'Освежающий Мохито',
+        price: '24000',
+        description_uz: 'Laym, yalpiz, gazlangan muzdek suv',
+        description_ru: 'Лайм, мята, освежающий лимонад со льдом',
+        image_url: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=500&auto=format&fit=crop&q=80',
+        is_daily_special: false,
+        prep_minutes: 5,
+        rating_avg: '4.7',
+        rating_count: 16,
       },
     ],
   },
@@ -91,13 +148,15 @@ const MOCK_CATEGORIES: MenuCategory[] = [
 export default function PreviewPage() {
   const params = useParams()
   const [searchParams] = useSearchParams()
-  const { lang, setLang, t } = useLang()
+  const { lang, setLang } = useLang()
   const rid = (params.rid || 'demo') as string
 
   const [previewMode, setPreviewMode] = useState<'table' | 'webapp'>(
     (searchParams.get('mode') as 'table' | 'webapp') || 'table'
   )
   const [mockCart, setMockCart] = useState<Record<string, number>>({})
+  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
@@ -111,7 +170,6 @@ export default function PreviewPage() {
     return () => window.removeEventListener('message', onMsg)
   }, [])
 
-  const [previewTab, setPreviewTab] = useState<'menu' | 'book' | 'my-bookings'>('menu')
   const { theme, layout } = useRestaurantTheme(rid)
 
   const infoQuery = useQuery({
@@ -183,7 +241,9 @@ export default function PreviewPage() {
       }),
   }
 
-  // If in webapp preview mode, render dedicated Telegram WebApp Layout!
+  // ─────────────────────────────────────────────────────────
+  // 1. TELEGRAM WEBAPP PREVIEW MODE
+  // ─────────────────────────────────────────────────────────
   if (previewMode === 'webapp') {
     return (
       <div className="min-h-screen">
@@ -206,125 +266,120 @@ export default function PreviewPage() {
     )
   }
 
+  // ─────────────────────────────────────────────────────────
+  // 2. REAL OSHXONA / STOL QR PREVIEW MODE (DINE-IN)
+  // ─────────────────────────────────────────────────────────
+  const selectedCatId = activeCategoryId || categories[0]?.id
+
   return (
-    <div className="min-h-screen pb-24 page-enter transition-colors select-none" style={{ background: 'var(--page-bg, #fafafa)' }}>
-      
-      {/* Top Banner */}
-      <div className="bg-emerald-600 text-white text-[11px] text-center py-1 font-bold flex items-center justify-center gap-1.5 px-3">
-        <UtensilsCrossed className="w-3 h-3" />
-        <span>🍽️ Oshxona / Stol QR Menyusi ko'rinishi (Stol #4)</span>
+    <div
+      className="min-h-screen pb-28 page-enter transition-colors select-none relative"
+      style={{ background: 'var(--page-bg, #fbfbfb)' }}
+    >
+      {/* Top Banner indicating Table Mode */}
+      <div className="bg-emerald-600 text-white text-[11px] text-center py-1.5 font-bold flex items-center justify-center gap-1.5 px-3 shadow-sm">
+        <UtensilsCrossed className="w-3.5 h-3.5" />
+        <span>🍽️ Oshxona / Stol QR Menyusi ko'rinishi</span>
       </div>
 
-      {/* Dine-in quick action bar (Ofitsiant / Hisob) */}
-      <div className="px-4 py-2 bg-emerald-50 dark:bg-emerald-950/30 border-b border-emerald-200/60 dark:border-emerald-900/40 flex items-center justify-between text-xs">
-        <div className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300">
-          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+      {/* Dine-in quick action bar (Ofitsiant chaqirish / Hisob so'rash) */}
+      <div className="px-4 py-2.5 bg-emerald-50 dark:bg-emerald-950/30 border-b border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between text-xs">
+        <div className="flex items-center gap-2 font-bold text-emerald-900 dark:text-emerald-300">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
           <span>Stol #4 • Asosiy Zal</span>
         </div>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => alert("Ofitsiant chaqirildi! (Preview)")}
-            className="px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 border border-emerald-300 text-emerald-700 dark:text-emerald-300 font-bold text-[10px] flex items-center gap-1 shadow-sm"
+            className="px-2.5 py-1 rounded-xl bg-white dark:bg-stone-800 border border-emerald-300 text-emerald-700 dark:text-emerald-300 font-bold text-[11px] flex items-center gap-1 shadow-sm active:scale-95 transition-all"
           >
-            <Bell className="w-3 h-3" />
+            <Bell className="w-3.5 h-3.5 text-emerald-600" />
             <span>Ofitsiant</span>
           </button>
           <button
             type="button"
             onClick={() => alert("Hisob so'raldi! (Preview)")}
-            className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[10px] flex items-center gap-1 shadow-sm"
+            className="px-2.5 py-1 rounded-xl bg-emerald-600 text-white font-bold text-[11px] flex items-center gap-1 shadow-sm active:scale-95 transition-all"
           >
-            <Receipt className="w-3 h-3" />
+            <Receipt className="w-3.5 h-3.5" />
             <span>Hisob</span>
           </button>
         </div>
       </div>
 
-      {/* Header */}
+      {/* Restaurant Header */}
       <Header
         title={info.name}
-        subtitle="Telegram WebApp & Onlayn Menyu"
+        subtitle="Stol #4 • Asosiy Zal"
         logoUrl={info.logo_url}
         lang={lang}
         onLangChange={setLang}
         layout={layout}
+        cartCount={cartHelper.count}
       />
 
-      {/* Telegram WebApp 3 Tabs Navigation Bar */}
-      <div className="sticky top-0 z-30 px-3 py-2 bg-stone-900/90 backdrop-blur-xl border-b border-stone-800">
-        <div className="max-w-md mx-auto grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-stone-950/80 border border-stone-800/80 shadow-inner">
-          <button
-            type="button"
-            onClick={() => setPreviewTab('book')}
-            className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-all ${
-              previewTab === 'book'
-                ? 'bg-brand-500 text-white shadow-soft scale-[1.02]'
-                : 'text-stone-400 hover:text-stone-200 hover:bg-white/5'
-            }`}
-            style={
-              previewTab === 'book'
-                ? { background: 'var(--brand-color, #FF857F)', color: 'var(--brand-contrast-text, #ffffff)' }
-                : {}
-            }
-          >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>{lang === 'ru' ? 'Бронь' : 'Bron qilish'}</span>
-          </button>
+      {/* Restaurant Hero */}
+      <RestaurantHero
+        info={info}
+        gallery={galleryQuery.data ?? []}
+        lang={lang}
+        placeLabel="Stol #4"
+        theme={theme}
+        layout={layout}
+      />
 
-          <button
-            type="button"
-            onClick={() => setPreviewTab('menu')}
-            className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-all ${
-              previewTab === 'menu'
-                ? 'bg-brand-500 text-white shadow-soft scale-[1.02]'
-                : 'text-stone-400 hover:text-stone-200 hover:bg-white/5'
-            }`}
-            style={
-              previewTab === 'menu'
-                ? { background: 'var(--brand-color, #FF857F)', color: 'var(--brand-contrast-text, #ffffff)' }
-                : {}
-            }
-          >
-            <UtensilsCrossed className="w-3.5 h-3.5" />
-            <span>{lang === 'ru' ? 'Меню' : 'Menyu'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setPreviewTab('my-bookings')}
-            className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-all ${
-              previewTab === 'my-bookings'
-                ? 'bg-brand-500 text-white shadow-soft scale-[1.02]'
-                : 'text-stone-400 hover:text-stone-200 hover:bg-white/5'
-            }`}
-            style={
-              previewTab === 'my-bookings'
-                ? { background: 'var(--brand-color, #FF857F)', color: 'var(--brand-contrast-text, #ffffff)' }
-                : {}
-            }
-          >
-            <BookmarkCheck className="w-3.5 h-3.5" />
-            <span>{lang === 'ru' ? 'Мои брони' : 'Bronlarim'}</span>
-          </button>
+      {/* Quick Search bar */}
+      <div className="px-4 pt-3 pb-1 max-w-2xl mx-auto">
+        <div className="relative">
+          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder={lang === 'ru' ? 'Поиск блюд...' : 'Taomlarni qidirish...'}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-4 py-2 rounded-2xl bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/30 text-stone-800 dark:text-stone-100 placeholder-stone-400"
+          />
         </div>
       </div>
 
-      {/* ─── TAB 1: MENU PREVIEW ─── */}
-      {previewTab === 'menu' && (
-        <div className="animate-in fade-in duration-200">
-          <RestaurantHero
-            info={info}
-            gallery={galleryQuery.data ?? []}
-            lang={lang}
-            placeLabel="Onlayn Dasturxon"
-            theme={theme}
-            layout={layout}
-          />
+      {/* Category Navigation Pills (Sticky) */}
+      <div className="sticky top-0 z-20 px-3 py-2.5 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-y border-stone-200/80 dark:border-stone-800 flex gap-2 overflow-x-auto no-scrollbar shadow-xs">
+        {categories.map((cat) => {
+          const isActive = selectedCatId === cat.id
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => {
+                setActiveCategoryId(cat.id)
+                const el = document.getElementById(`cat-sec-${cat.id}`)
+                if (el) el.scrollIntoView({ behavior: 'smooth' })
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 border ${
+                isActive
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm scale-[1.02]'
+                  : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:border-emerald-300'
+              }`}
+            >
+              {pickName(cat, lang)}
+            </button>
+          )
+        })}
+      </div>
 
-          <main className="mx-auto max-w-2xl px-4 py-4 space-y-6">
-            {categories.map((cat) => (
-              <section key={cat.id} className="space-y-3">
+      {/* Categories & Dishes List */}
+      <main className="mx-auto max-w-2xl px-4 py-4 space-y-6">
+        {categories
+          .filter((cat) => !searchQuery || cat.items.some((it) => pickName(it, lang).toLowerCase().includes(searchQuery.toLowerCase())))
+          .map((cat) => {
+            const filteredItems = cat.items.filter(
+              (it) => !searchQuery || pickName(it, lang).toLowerCase().includes(searchQuery.toLowerCase())
+            )
+            if (filteredItems.length === 0) return null
+
+            return (
+              <section key={cat.id} id={`cat-sec-${cat.id}`} className="space-y-3">
                 <h2 className="text-base font-extrabold px-1 tracking-tight" style={{ color: 'var(--text-primary)' }}>
                   {pickName(cat, lang)}
                 </h2>
@@ -333,110 +388,47 @@ export default function PreviewPage() {
                     layout.cardStyle === 'horizontal' ? 'grid-cols-1' : 'grid-cols-2'
                   } gap-3`}
                 >
-                  {cat.items.map((item: MenuItem, i: number) => (
+                  {filteredItems.map((item: MenuItem, i: number) => (
                     <MenuItemCard
                       key={item.id}
                       item={item}
                       lang={lang}
-                      qty={0}
-                      onAdd={() => {}}
-                      onInc={() => {}}
-                      onDec={() => {}}
+                      qty={cartHelper.qtyOf(item.id)}
+                      onAdd={() => cartHelper.add(item)}
+                      onInc={() => cartHelper.inc(item.id)}
+                      onDec={() => cartHelper.dec(item.id)}
                       layout={layout}
                       index={i}
                     />
                   ))}
                 </div>
               </section>
-            ))}
-          </main>
+            )
+          })}
+      </main>
+
+      {/* Floating Bottom Cart Checkout Bar */}
+      {cartHelper.count > 0 && (
+        <div className="fixed bottom-3 left-3 right-3 z-40 max-w-md mx-auto animate-in slide-in-from-bottom-4">
+          <button
+            type="button"
+            onClick={() => alert(`Savat: ${cartHelper.count} ta taom, ${cartHelper.total.toLocaleString()} so'm (Preview)`)}
+            className="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-xl flex items-center justify-between transition-all active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center text-xs font-black">
+                {cartHelper.count}
+              </span>
+              <span className="text-xs font-semibold">
+                {cartHelper.total.toLocaleString()} so'm
+              </span>
+            </div>
+            <span className="text-xs flex items-center gap-1 font-extrabold">
+              Buyurtma berish ➔
+            </span>
+          </button>
         </div>
       )}
-
-      {/* ─── TAB 2: BOOKING PREVIEW ─── */}
-      {previewTab === 'book' && (
-        <div className="max-w-xl mx-auto px-4 py-5 space-y-5 animate-in fade-in duration-200">
-          <div className="p-4 bg-stone-900 border border-stone-800 rounded-3xl space-y-3 text-stone-100">
-            <div className="flex items-center justify-between">
-              <h3 className="font-extrabold text-sm text-white">🏢 VIP Xonalar (Jonli namuna)</h3>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-400">
-                12 kishilik
-              </span>
-            </div>
-            <p className="text-xs text-stone-400">
-              Shinam yumshoq mebellar, sokinlik va maxsus xizmat.
-            </p>
-            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-stone-800">
-              <span className="text-[10px] px-2 py-1 rounded-lg bg-stone-800 text-stone-300 flex items-center gap-1">
-                <Wind className="w-3 h-3 text-cyan-400" /> Konditsioner
-              </span>
-              <span className="text-[10px] px-2 py-1 rounded-lg bg-stone-800 text-stone-300 flex items-center gap-1">
-                <Tv className="w-3 h-3 text-amber-400" /> Smart TV
-              </span>
-              <span className="text-[10px] px-2 py-1 rounded-lg bg-stone-800 text-stone-300 flex items-center gap-1">
-                <Gamepad2 className="w-3 h-3 text-purple-400" /> PS5
-              </span>
-              <span className="text-[10px] px-2 py-1 rounded-lg bg-stone-800 text-stone-300 flex items-center gap-1">
-                <Mic className="w-3 h-3 text-rose-400" /> Karaoke
-              </span>
-            </div>
-          </div>
-
-          <div className="p-4 bg-gradient-to-br from-stone-900 to-stone-900/80 border border-stone-800 rounded-3xl space-y-2 text-stone-100">
-            <div className="flex items-center gap-2 text-xs font-bold text-stone-300">
-              <CreditCard className="w-4 h-4 text-brand-400" />
-              <span>Depozit Karta Ma'lumotlari</span>
-            </div>
-            <div className="flex items-center justify-between p-3 bg-stone-950 border border-stone-800 rounded-2xl">
-              <div>
-                <span className="text-[10px] text-stone-400 block">Karta raqami:</span>
-                <span className="text-xs font-mono font-bold text-white">8600 •••• •••• 1234</span>
-              </div>
-              <div className="text-right">
-                <span className="text-[10px] text-stone-400 block">Karta egasi:</span>
-                <span className="text-xs font-bold text-stone-300">A. B.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ─── TAB 3: MY BOOKINGS PREVIEW ─── */}
-      {previewTab === 'my-bookings' && (
-        <div className="max-w-xl mx-auto px-4 py-5 space-y-4 animate-in fade-in duration-200">
-          <div className="p-4 bg-stone-900 border border-stone-800 rounded-3xl space-y-3 text-stone-100">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-mono text-stone-500 block">Bron #A81B09F2</span>
-                <h3 className="font-extrabold text-sm text-white mt-0.5">🏢 VIP Xona: Samarqand</h3>
-              </div>
-              <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold">
-                ✅ Tasdiqlandi
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 p-2.5 bg-stone-950 border border-stone-800 rounded-xl text-xs text-stone-300">
-              <div className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-brand-400" />
-                <span>Bugun</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-brand-400" />
-                <span>19:00</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-brand-400" />
-                <span>6 kishi</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Gift className="w-3.5 h-3.5 text-brand-400" />
-                <span>Ziyofat Seti</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
     </div>
   )
 }
