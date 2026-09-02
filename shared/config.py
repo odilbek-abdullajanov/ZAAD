@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     super_admin_password: str = "changeme123"
 
     app_url: str = "http://localhost:8000"
-    customer_app_url: str = ""
+    customer_app_url: str = "https://menu.zaad.uz"
     environment: Literal["development", "staging", "production"] = "development"
     log_level: str = "INFO"
     default_language: Literal["uz", "ru"] = "uz"

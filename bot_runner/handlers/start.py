@@ -118,17 +118,32 @@ async def _build_menu_overview(
     if not found_any:
         lines.append("Hozircha menyu taomlari kiritilmagan yoki yuklanmoqda.")
 
-    menu_base_url = (settings.customer_app_url.rstrip("/") if settings.customer_app_url and "localhost" not in settings.customer_app_url else "http://menu.16.171.198.130.sslip.io")
+    raw_url = (settings.customer_app_url or "").strip().rstrip("/")
+    if not raw_url or "localhost" in raw_url:
+        menu_base_url = "https://menu.zaad.uz"
+    else:
+        menu_base_url = raw_url
+
+    if menu_base_url.startswith("http://") and "localhost" not in menu_base_url:
+        menu_base_url = "https://" + menu_base_url[len("http://"):]
+
     lines.append("\n━━━━━━━━━━━━━━━━━━━━")
     lines.append("🌐 <b>Onlayn menyuni ko'rish:</b>")
     lines.append(f"👉 <code>{menu_base_url}/r/{restaurant.id}</code>")
 
-    # Add WebApp button if HTTPS or public URL configured
-    if menu_base_url.startswith("https://") or "sslip.io" in menu_base_url:
+    # Add WebApp button (Telegram strictly requires HTTPS for WebAppInfo)
+    if menu_base_url.startswith("https://"):
         keyboard_buttons.insert(0, [
             InlineKeyboardButton(
                 text="🚀 WebApp Menyuni Ochish",
                 web_app=WebAppInfo(url=f"{menu_base_url}/r/{restaurant.id}")
+            )
+        ])
+    else:
+        keyboard_buttons.insert(0, [
+            InlineKeyboardButton(
+                text="🌐 Menyuni Ochish",
+                url=f"{menu_base_url}/r/{restaurant.id}"
             )
         ])
 
@@ -155,7 +170,15 @@ def build_router() -> Router:
         await state.clear()
         await _ensure_bot_user(db, restaurant_id=restaurant_id, tg_user=user, lang=lang)
 
-        # 1. Salomlashish va Reply Keyboard
+        # 1. Menyu va WebApp URL
+        menu_text, menu_kb = await _build_menu_overview(db, restaurant, lang)
+        raw_url = (settings.customer_app_url or "").strip().rstrip("/")
+        base_url = "https://menu.zaad.uz" if (not raw_url or "localhost" in raw_url) else raw_url
+        if base_url.startswith("http://") and "localhost" not in base_url:
+            base_url = "https://" + base_url[len("http://"):]
+        webapp_url = f"{base_url}/r/{restaurant.id}"
+
+        # 2. Salomlashish va Reply Keyboard
         await message.answer(
             t(
                 "start_greeting",
@@ -163,11 +186,10 @@ def build_router() -> Router:
                 name=user.first_name or user.username or "do'st",
                 restaurant=restaurant.name,
             ),
-            reply_markup=main_menu_kb(lang),
+            reply_markup=main_menu_kb(lang, webapp_url=webapp_url),
         )
 
-        # 2. To'g'ridan-to'g'ri menyu va kategoriyalar
-        menu_text, menu_kb = await _build_menu_overview(db, restaurant, lang)
+        # 3. To'g'ridan-to'g'ri menyu va kategoriyalar
         await message.answer(menu_text, reply_markup=menu_kb)
 
     def _is_menu_button(text: str | None) -> bool:

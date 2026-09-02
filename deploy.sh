@@ -42,6 +42,7 @@ timeout 1200 $COMPOSE up -d --build --remove-orphans
 
 echo "🔄 [4/5] Ma'lumotlar bazasi migratsiyalari qo'llanilmoqda..."
 timeout 300 $COMPOSE exec -T backend alembic upgrade head || true
+timeout 60 $COMPOSE exec -T backend python -m backend.seed || true
 timeout 60 $COMPOSE exec -T nginx nginx -s reload || true
 
 echo "✨ [5/5] ZAAD muvaffaqiyatli ishga tushdi!"

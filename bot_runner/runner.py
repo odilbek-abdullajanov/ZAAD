@@ -105,6 +105,9 @@ class MultiBotRunner:
 
     async def add_bot(self, token: str, restaurant_id: UUID) -> None:
         async with self._lock:
+            if not token or token.startswith("pending_bot_") or "REPLACE_ME" in token or len(token) < 15:
+                return
+
             if token in self._bots:
                 logger.info("Bot allaqachon ishlamoqda: restaurant=%s", restaurant_id)
                 return
@@ -235,6 +238,9 @@ class MultiBotRunner:
     # Custom Waiter Bot Management
     async def add_waiter_bot(self, token: str, restaurant_id: UUID) -> None:
         async with self._lock:
+            if not token or token.startswith("pending_bot_") or "REPLACE_ME" in token or len(token) < 15:
+                return
+
             if restaurant_id in self._waiter_bots:
                 inst = self._waiter_bots[restaurant_id]
                 if inst.bot.token == token:

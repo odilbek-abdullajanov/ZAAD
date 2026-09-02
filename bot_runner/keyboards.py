@@ -14,8 +14,13 @@ from shared.enums import Language
 
 def main_menu_kb(lang: Language, webapp_url: str | None = None) -> ReplyKeyboardMarkup:
     """Bot asosiy menyusi: Menyu & buyurtma + Bron + Ballar + Til."""
+    menu_btn = (
+        KeyboardButton(text=t("btn_menu_webapp", lang), web_app=WebAppInfo(url=webapp_url))
+        if webapp_url and webapp_url.startswith("https://")
+        else KeyboardButton(text=t("btn_menu_webapp", lang))
+    )
     rows: list[list[KeyboardButton]] = [
-        [KeyboardButton(text=t("btn_menu_webapp", lang))],
+        [menu_btn],
         [KeyboardButton(text=t("btn_reserve", lang))],
         [
             KeyboardButton(text=t("btn_loyalty", lang)),

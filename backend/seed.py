@@ -28,38 +28,55 @@ def hash_password(password: str) -> str:
 
 async def seed() -> None:
     async with SessionLocal() as db:
+        # 1. Super admin boshqaruvi — darhol commit qilinadi
         existing_super = await db.scalar(
             select(AdminUser).where(AdminUser.username == settings.super_admin_username)
         )
         if existing_super:
             existing_super.password_hash = hash_password(settings.super_admin_password)
             existing_super.is_active = True
+            existing_super.role = AdminRole.SUPER_ADMIN
             print(f"[update] super admin '{settings.super_admin_username}' paroli .env dagi yangi parolga yangilandi!")
         else:
-            super_admin = AdminUser(
-                username=settings.super_admin_username,
-                password_hash=hash_password(settings.super_admin_password),
-                full_name="Super Administrator",
-                role=AdminRole.SUPER_ADMIN,
-                is_active=True,
+            # Agar boshqa username bilan super_admin bo'lsa, username va parolini .env dagi qiymatlarga moslaymiz
+            any_super = await db.scalar(
+                select(AdminUser).where(AdminUser.role == AdminRole.SUPER_ADMIN)
             )
-            db.add(super_admin)
-            print(f"[+] super admin yaratildi: {settings.super_admin_username}")
+            if any_super:
+                print(f"[update] mavjud super admin '{any_super.username}' -> '{settings.super_admin_username}' ga yangilandi")
+                any_super.username = settings.super_admin_username
+                any_super.password_hash = hash_password(settings.super_admin_password)
+                any_super.is_active = True
+            else:
+                super_admin = AdminUser(
+                    username=settings.super_admin_username,
+                    password_hash=hash_password(settings.super_admin_password),
+                    full_name="Super Administrator",
+                    role=AdminRole.SUPER_ADMIN,
+                    is_active=True,
+                )
+                db.add(super_admin)
+                print(f"[+] super admin yaratildi: {settings.super_admin_username}")
+        await db.commit()
 
-        existing_resto = await db.scalar(
-            select(Restaurant).where(Restaurant.name == "Demo Restoran")
-        )
-        if existing_resto:
-            existing_demo = await db.scalar(
-                select(AdminUser).where(AdminUser.username == "demo_admin")
+        # 2. Demo Restoran
+        try:
+            existing_resto = await db.scalar(
+                select(Restaurant).where(Restaurant.name == "Demo Restoran")
             )
-            if existing_demo:
-                existing_demo.password_hash = hash_password("demo123")
-                existing_demo.is_active = True
-                print("[update] demo admin 'demo_admin' paroli yangilandi")
-            await db.commit()
-            print("[skip] 'Demo Restoran' allaqachon mavjud")
-            return
+            if existing_resto:
+                existing_demo = await db.scalar(
+                    select(AdminUser).where(AdminUser.username == "demo_admin")
+                )
+                if existing_demo:
+                    existing_demo.password_hash = hash_password("demo123")
+                    existing_demo.is_active = True
+                    print("[update] demo admin 'demo_admin' paroli yangilandi")
+                await db.commit()
+                print("[skip] 'Demo Restoran' allaqachon mavjud")
+                return
+        except Exception as e:
+            print(f"[warning] Demo resto tekshirishda xato: {e}")
 
         resto = Restaurant(
             name="Demo Restoran",

@@ -19,7 +19,7 @@ while true; do
 
     if [ "$LOCAL" != "$REMOTE" ]; then
         echo "🚀 [$(date '+%Y-%m-%d %H:%M:%S')] Yangi kod topildi! Avtomatik deploy boshlanmoqda..."
-        git pull origin main
+        git reset --hard origin/main
         chmod +x deploy.sh
         ./deploy.sh
         echo "✨ [$(date '+%Y-%m-%d %H:%M:%S')] Tizim to'liq yangilandi va ishga tushdi!"
