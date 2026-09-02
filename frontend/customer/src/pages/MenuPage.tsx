@@ -12,6 +12,8 @@ import CartBar from '../components/CartBar'
 import CustomerNavTabs from '../components/CustomerNavTabs'
 import CategoryNav from '../components/CategoryNav'
 import Spinner from '../components/Spinner'
+import TelegramMenuLayout from '../components/TelegramMenuLayout'
+import { isTelegramWebApp } from '../lib/telegram'
 import {
   fetchGallery, fetchMenu, fetchRestaurantInfo, fetchRoomContext, fetchTableContext,
 } from '../lib/api'
@@ -131,6 +133,50 @@ export default function MenuPage({ placeType }: Props) {
   const menu = menuQuery.data
   const cartLabel = cart.count > 0 ? t('cart_title') : ''
 
+  const searchParams = new URLSearchParams(window.location.search)
+  const isTelegram =
+    placeType === 'general' ||
+    isTelegramWebApp() ||
+    searchParams.get('mode') === 'webapp'
+
+  if (isTelegram) {
+    return (
+      <>
+        <TelegramMenuLayout
+          info={info}
+          categories={categories}
+          cart={{
+            count: cart.count,
+            total: cart.total,
+            qtyOf: cart.qtyOf,
+            add: cart.add,
+            inc: cart.inc,
+            dec: cart.dec,
+          }}
+          theme={theme}
+          lang={lang}
+          onLangChange={setLang}
+          onItemClick={setSheetItem}
+          onGoCart={goCart}
+          onGoBook={() => navigate(`/r/${rid}/book`)}
+          onGoMyBookings={() => navigate(`/r/${rid}/my-bookings`)}
+          rid={rid}
+        />
+        {sheetItem && (
+          <MenuItemSheet
+            item={sheetItem}
+            lang={lang}
+            qty={cart.qtyOf(sheetItem.id)}
+            onClose={() => setSheetItem(null)}
+            onAdd={() => cart.add(sheetItem)}
+            onInc={() => cart.inc(sheetItem.id)}
+            onDec={() => cart.dec(sheetItem.id)}
+          />
+        )}
+      </>
+    )
+  }
+
   const effectiveLayout = layout
 
   return (
@@ -162,8 +208,6 @@ export default function MenuPage({ placeType }: Props) {
         cartCount={cart.count}
         onCartClick={cart.count > 0 ? goCart : undefined}
       />
-
-      {placeType === 'general' && <CustomerNavTabs />}
 
       <RestaurantHero
         info={info}

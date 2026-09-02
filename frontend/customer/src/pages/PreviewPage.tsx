@@ -1,11 +1,12 @@
-import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useState, useEffect, useMemo } from 'react'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Sparkles, Calendar, UtensilsCrossed, BookmarkCheck, Wind, Tv, Gamepad2, Mic, CreditCard, Gift, Users, Clock } from 'lucide-react'
+import { Sparkles, Calendar, UtensilsCrossed, BookmarkCheck, Wind, Tv, Gamepad2, Mic, CreditCard, Gift, Users, Clock, Bell, Receipt } from 'lucide-react'
 
 import RestaurantHero from '../components/RestaurantHero'
 import MenuItemCard from '../components/MenuItemCard'
 import Header from '../components/Header'
+import TelegramMenuLayout from '../components/TelegramMenuLayout'
 import { fetchGallery, fetchMenu, fetchRestaurantInfo } from '../lib/api'
 import type { MenuItem, MenuCategory } from '../lib/types'
 import { pickName, useLang } from '../lib/i18n'
@@ -89,8 +90,26 @@ const MOCK_CATEGORIES: MenuCategory[] = [
 
 export default function PreviewPage() {
   const params = useParams()
+  const [searchParams] = useSearchParams()
   const { lang, setLang, t } = useLang()
   const rid = (params.rid || 'demo') as string
+
+  const [previewMode, setPreviewMode] = useState<'table' | 'webapp'>(
+    (searchParams.get('mode') as 'table' | 'webapp') || 'table'
+  )
+  const [mockCart, setMockCart] = useState<Record<string, number>>({})
+
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => {
+      if (e.data && typeof e.data === 'object') {
+        if (e.data.mode) {
+          setPreviewMode(e.data.mode)
+        }
+      }
+    }
+    window.addEventListener('message', onMsg)
+    return () => window.removeEventListener('message', onMsg)
+  }, [])
 
   const [previewTab, setPreviewTab] = useState<'menu' | 'book' | 'my-bookings'>('menu')
   const { theme, layout } = useRestaurantTheme(rid)
@@ -131,13 +150,95 @@ export default function PreviewPage() {
   const rawCategories = menuQuery.data?.categories
   const categories = rawCategories && rawCategories.length > 0 ? rawCategories : MOCK_CATEGORIES
 
+  const allItems = useMemo(() => {
+    const list: MenuItem[] = []
+    for (const cat of categories) {
+      for (const item of cat.items) {
+        list.push(item)
+      }
+    }
+    return list
+  }, [categories])
+
+  const mockCartCount = Object.values(mockCart).reduce((a, b) => a + b, 0)
+  const mockCartTotal = allItems.reduce(
+    (sum, item) => sum + (mockCart[item.id] || 0) * Number(item.price || 0),
+    0
+  )
+
+  const cartHelper = {
+    count: mockCartCount,
+    total: mockCartTotal,
+    qtyOf: (id: string) => mockCart[id] || 0,
+    add: (item: MenuItem) =>
+      setMockCart((p) => ({ ...p, [item.id]: (p[item.id] || 0) + 1 })),
+    inc: (id: string) =>
+      setMockCart((p) => ({ ...p, [id]: (p[id] || 0) + 1 })),
+    dec: (id: string) =>
+      setMockCart((p) => {
+        const next = { ...p }
+        if ((next[id] || 0) <= 1) delete next[id]
+        else next[id] -= 1
+        return next
+      }),
+  }
+
+  // If in webapp preview mode, render dedicated Telegram WebApp Layout!
+  if (previewMode === 'webapp') {
+    return (
+      <div className="min-h-screen">
+        <div className="bg-sky-500 text-white text-[11px] text-center py-1 font-bold flex items-center justify-center gap-1.5 px-3">
+          <span>📱 Telegram Bot WebApp ko'rinishi</span>
+        </div>
+        <TelegramMenuLayout
+          info={info}
+          categories={categories}
+          cart={cartHelper}
+          theme={theme}
+          lang={lang}
+          onLangChange={setLang}
+          onGoCart={() => alert(lang === 'ru' ? 'Переход в корзину (Предпросмотр)' : "Savat sahifasi (Preview)")}
+          onGoBook={() => alert(lang === 'ru' ? 'Бронирование стола (Предпросмотр)' : "Stol band qilish (Preview)")}
+          onGoMyBookings={() => alert(lang === 'ru' ? 'Мои заказы (Предпросмотр)' : "Mening buyurtmalarim (Preview)")}
+          rid={rid}
+        />
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen pb-24 page-enter transition-colors select-none" style={{ background: 'var(--page-bg, #fafafa)' }}>
       
       {/* Top Banner */}
-      <div className="bg-amber-100/90 dark:bg-amber-950/80 text-amber-900 dark:text-amber-200 text-[11px] text-center py-1.5 font-bold border-b border-amber-200 dark:border-amber-900/50 flex items-center justify-center gap-1.5 px-3">
-        <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-        <span>Jonli Ko'rinish (Preview) — Har bir sozlama darhol shu yerda aks etadi</span>
+      <div className="bg-emerald-600 text-white text-[11px] text-center py-1 font-bold flex items-center justify-center gap-1.5 px-3">
+        <UtensilsCrossed className="w-3 h-3" />
+        <span>🍽️ Oshxona / Stol QR Menyusi ko'rinishi (Stol #4)</span>
+      </div>
+
+      {/* Dine-in quick action bar (Ofitsiant / Hisob) */}
+      <div className="px-4 py-2 bg-emerald-50 dark:bg-emerald-950/30 border-b border-emerald-200/60 dark:border-emerald-900/40 flex items-center justify-between text-xs">
+        <div className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300">
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span>Stol #4 • Asosiy Zal</span>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => alert("Ofitsiant chaqirildi! (Preview)")}
+            className="px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 border border-emerald-300 text-emerald-700 dark:text-emerald-300 font-bold text-[10px] flex items-center gap-1 shadow-sm"
+          >
+            <Bell className="w-3 h-3" />
+            <span>Ofitsiant</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => alert("Hisob so'raldi! (Preview)")}
+            className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[10px] flex items-center gap-1 shadow-sm"
+          >
+            <Receipt className="w-3 h-3" />
+            <span>Hisob</span>
+          </button>
+        </div>
       </div>
 
       {/* Header */}

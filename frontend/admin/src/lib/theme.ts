@@ -66,11 +66,20 @@ export interface RestaurantTheme {
   waiter_bring_out_text_uz?: string | null
   waiter_bring_out_text_ru?: string | null
   waiter_bring_out_fee?: number | null
-  webapp_theme_mode?: 'match_brand' | 'dark_luxury' | 'light_clean' | 'liquid_glass' | null
-  webapp_header_style?: 'native' | 'glass' | 'branded' | null
+  // Telegram WebApp alohida sozlamalari
+  webapp_theme_mode?: 'match_brand' | 'telegram_native' | 'dark_luxury' | 'light_clean' | 'liquid_glass' | null
+  webapp_primary_color?: string | null
+  webapp_accent_color?: string | null
+  webapp_bg_color?: string | null
+  webapp_header_style?: 'compact' | 'banner' | 'minimal' | null
+  webapp_card_style?: 'grid' | 'expanded' | 'horizontal' | null
+  webapp_category_style?: 'pill' | 'scroll' | 'chip' | null
+  webapp_show_search?: boolean | null
+  webapp_show_specials?: boolean | null
   webapp_sets_style?: 'cards' | 'grid' | 'compact' | null
   webapp_wishlist_style?: 'chips' | 'checkbox' | null
   webapp_card_display?: 'card_chip' | 'text' | null
+  webapp_haptic_enabled?: boolean | null
 }
 
 export const DEFAULT_THEME: RestaurantTheme = {
@@ -91,10 +100,16 @@ export const DEFAULT_THEME: RestaurantTheme = {
   spin_wheel_enabled: true,
   spin_wheel_theme: 'brand',
   webapp_theme_mode: 'match_brand',
-  webapp_header_style: 'native',
+  webapp_primary_color: '#0088cc',
+  webapp_accent_color: '#10b981',
+  webapp_header_style: 'compact',
+  webapp_card_style: 'grid',
+  webapp_category_style: 'pill',
+  webapp_show_search: true,
+  webapp_show_specials: true,
   webapp_sets_style: 'cards',
   webapp_wishlist_style: 'chips',
-  webapp_card_display: 'card_chip',
+  webapp_haptic_enabled: true,
 }
 
 export async function fetchTheme(): Promise<RestaurantTheme> {

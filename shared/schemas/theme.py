@@ -123,6 +123,21 @@ class RestaurantTheme(BaseModel):
     waiter_bring_out_text_ru: str | None = Field(None, max_length=100)
     waiter_bring_out_fee: int | None = Field(None, ge=0, le=1000000)
 
+    # ===== Telegram WebApp Sozlamalari (Alohida) =====
+    webapp_theme_mode: Literal["match_brand", "telegram_native", "dark_luxury", "light_clean", "liquid_glass"] | None = None
+    webapp_primary_color: str | None = Field(None, pattern=r"^#[0-9a-fA-F]{6}$")
+    webapp_accent_color: str | None = Field(None, pattern=r"^#[0-9a-fA-F]{6}$")
+    webapp_bg_color: str | None = Field(None, pattern=r"^#[0-9a-fA-F]{6}$")
+    webapp_header_style: Literal["compact", "banner", "minimal"] | None = None
+    webapp_card_style: Literal["grid", "expanded", "horizontal"] | None = None
+    webapp_category_style: Literal["pill", "scroll", "chip"] | None = None
+    webapp_show_search: bool | None = None
+    webapp_show_specials: bool | None = None
+    webapp_sets_style: Literal["cards", "grid", "compact"] | None = None
+    webapp_wishlist_style: Literal["chips", "checkbox"] | None = None
+    webapp_card_display: Literal["card_chip", "text"] | None = None
+    webapp_haptic_enabled: bool | None = None
+
 
 # Default theme (null fieldlar default ko'rinish bilan ishlaydi)
 def default_theme() -> RestaurantTheme:
