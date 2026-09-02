@@ -29,6 +29,9 @@ echo "🚀 [1/5] ZAAD Ishlab chiqarish tizimi yangilanmoqda..."
 timeout 60 git fetch origin main || true
 git reset --hard origin/main
 
+# 1. Ruxsatlarni to'g'rilash (EACCES permission denied xatosini oldini olish)
+sudo chown -R $USER:$USER . 2>/dev/null || true
+rm -rf frontend/landing/dist/* frontend/admin/dist/* frontend/super_admin/dist/* frontend/customer/dist/* 2>/dev/null || true
 mkdir -p frontend/landing/dist frontend/admin/dist frontend/super_admin/dist frontend/customer/dist uploads
 
 echo "📦 [2/5] Frontend loyihalar yig'ilmoqda (Tezkor Build)..."
@@ -40,10 +43,10 @@ timeout 600 bash -c "(cd frontend/customer && npm install --silent && npm run bu
 echo "🐘 [3/5] Docker konteynerlar ishga tushirilmoqda..."
 timeout 1200 $COMPOSE up -d --build --remove-orphans
 
-echo "🔄 [4/5] Ma'lumotlar bazasi migratsiyalari qo'llanilmoqda..."
-timeout 300 $COMPOSE exec -T backend alembic upgrade head || true
+echo "🔄 [4/5] Ma'lumotlar bazasi va xizmatlar yangilanmoqda..."
+# backend o'zining lifespan'ida auto_upgrade_db_schema() va seed() ni avtomatik bajaradi
 timeout 60 $COMPOSE exec -T backend python -m backend.seed || true
-timeout 60 $COMPOSE exec -T nginx nginx -s reload || true
+timeout 30 $COMPOSE exec -T nginx nginx -s reload || $COMPOSE restart nginx || true
 
 echo "✨ [5/5] ZAAD muvaffaqiyatli ishga tushdi!"
 echo "🌐 Saytlar:"
