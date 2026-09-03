@@ -766,14 +766,14 @@ export default function TelegramMenuLayout({
 
       {/* ─── 6. BOTTOM TELEGRAM NAVIGATION TABS ─── */}
       <nav className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-stone-900/95 backdrop-blur-xl border-t border-stone-200/80 dark:border-stone-800 shadow-lg">
-        <div className="max-w-md mx-auto grid grid-cols-3 py-1.5 px-3">
+        <div className="max-w-md mx-auto grid grid-cols-2 py-1.5 px-6">
           {/* Tab 1: Menyu */}
           <button
             type="button"
             className="flex flex-col items-center justify-center py-1 text-sky-500 dark:text-sky-400 font-bold transition-colors"
           >
             <UtensilsCrossed className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px]">{lang === 'ru' ? 'Меню' : 'Menyu'}</span>
+            <span className="text-[11px] font-bold">{lang === 'ru' ? 'Меню' : 'Menyu'}</span>
           </button>
 
           {/* Tab 2: Stol band qilish */}
@@ -783,20 +783,8 @@ export default function TelegramMenuLayout({
             className="flex flex-col items-center justify-center py-1 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 transition-colors"
           >
             <Calendar className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px]">
+            <span className="text-[11px] font-bold">
               {lang === 'ru' ? 'Бронь стола' : 'Bron qilish'}
-            </span>
-          </button>
-
-          {/* Tab 3: Buyurtmalarim */}
-          <button
-            type="button"
-            onClick={onGoMyBookings}
-            className="flex flex-col items-center justify-center py-1 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 transition-colors"
-          >
-            <BookmarkCheck className="w-5 h-5 mb-0.5" />
-            <span className="text-[10px]">
-              {lang === 'ru' ? 'Мои заказы' : 'Buyurtmalarim'}
             </span>
           </button>
         </div>

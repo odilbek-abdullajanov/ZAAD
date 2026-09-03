@@ -14,16 +14,10 @@ import {
   Utensils,
   User,
   Phone,
-  FileText,
-  BookmarkCheck,
-  ChevronRight,
-  X,
-  Sparkles,
 } from 'lucide-react'
 import {
   fetchBookingOptions,
   fetchMenu,
-  fetchMyBookings,
   createReservation,
   type BookingRoom,
   type BookingTable,
@@ -94,14 +88,7 @@ export default function ReservationPage() {
     enabled: !!rid,
   })
 
-  const myBookingsQuery = useQuery({
-    queryKey: ['my-bookings', rid, tgUser?.id],
-    queryFn: () => fetchMyBookings(rid!, { telegram_id: tgUser?.id }),
-    enabled: !!rid,
-  })
-
   const data = bookingQuery.data
-  const myBookings = myBookingsQuery.data || []
 
   // Qulay sanalar ro'yxati (oddiy va katta yozuvda)
   const dateList = useMemo(() => {
@@ -201,7 +188,6 @@ export default function ReservationPage() {
 
       setCreatedReservation(res)
       setStep(4)
-      myBookingsQuery.refetch()
       triggerHaptic('success')
     } catch (err: any) {
       setErrorMsg(
@@ -300,63 +286,6 @@ export default function ReservationPage() {
                 </div>
               </div>
             </div>
-
-            {/* Avvalgi Bronlar (agar mavjud bo'lsa) */}
-            {myBookings.length > 0 && (
-              <div className="space-y-2.5 pt-2">
-                <div className="flex items-center justify-between px-1">
-                  <span className="text-xs font-black text-stone-700">
-                    Sizning buyurtmalaringiz:
-                  </span>
-                  <span className="text-[11px] text-stone-400">
-                    {myBookings.length} ta bron
-                  </span>
-                </div>
-
-                {myBookings.slice(0, 3).map((b) => (
-                  <div
-                    key={b.id}
-                    className="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs flex items-center justify-between gap-3"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-extrabold text-xs text-stone-900">
-                          {new Date(b.reserved_for).toLocaleDateString('uz-UZ', {
-                            day: 'numeric',
-                            month: 'short',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
-                        <span className="text-[10px] text-stone-500 font-bold">
-                          • {b.people_count} kishi
-                        </span>
-                      </div>
-                      <span className="text-[11px] text-stone-500 block mt-0.5">
-                        {b.table_number ? `Stol #${b.table_number}` : 'Stol ajratilmoqda'}
-                        {b.pre_order_items?.length ? ` • ${b.pre_order_items.length} taom` : ''}
-                      </span>
-                    </div>
-
-                    <span
-                      className={`text-[11px] font-black px-2.5 py-1 rounded-xl border ${
-                        b.status === 'confirmed'
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : b.status === 'pending'
-                          ? 'bg-amber-50 text-amber-700 border-amber-200'
-                          : 'bg-stone-100 text-stone-600 border-stone-200'
-                      }`}
-                    >
-                      {b.status === 'confirmed'
-                        ? 'Tasdiqlangan'
-                        : b.status === 'pending'
-                        ? 'Kutilmoqda'
-                        : 'Yakunlangan'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         )}
 
@@ -901,13 +830,10 @@ export default function ReservationPage() {
 
               <button
                 type="button"
-                onClick={() => {
-                  setIsCreating(false)
-                  setStep(1)
-                }}
+                onClick={() => navigate(`/r/${rid}`)}
                 className="w-full py-3 rounded-2xl bg-stone-100 text-stone-700 font-bold text-xs hover:bg-stone-200"
               >
-                Barcha bronlarimni ko‘rish
+                🍽️ Menyuga qaytish
               </button>
             </div>
           </div>
