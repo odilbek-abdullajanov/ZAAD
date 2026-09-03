@@ -1578,33 +1578,6 @@ export function ThemePage() {
               )}
             </div>
 
-            {/* Quick Section Focus Bar inside Preview */}
-            <div className="px-3 py-1.5 bg-stone-100 dark:bg-stone-900/90 border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between gap-1 text-[11px] font-bold shrink-0">
-              <span className="text-[#78716C] dark:text-[#A8A29E] text-[10px]">Fokus:</span>
-              <div className="flex gap-1">
-                <button
-                  type="button"
-                  onClick={() => scrollPreview('top')}
-                  className="px-2 py-0.5 rounded-lg bg-white dark:bg-stone-800 hover:bg-[#FFE4E1] hover:text-[#292524] text-[#78716C] dark:text-stone-300 border border-stone-200 dark:border-stone-700 transition-all text-[10px]"
-                >
-                  🔝 Tepaga
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollPreview('cards')}
-                  className="px-2 py-0.5 rounded-lg bg-white dark:bg-stone-800 hover:bg-[#FFE4E1] hover:text-[#292524] text-[#78716C] dark:text-stone-300 border border-stone-200 dark:border-stone-700 transition-all text-[10px]"
-                >
-                  🍱 Taomlar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollPreview('bottom')}
-                  className="px-2 py-0.5 rounded-lg bg-white dark:bg-stone-800 hover:bg-[#FFE4E1] hover:text-[#292524] text-[#78716C] dark:text-stone-300 border border-stone-200 dark:border-stone-700 transition-all text-[10px]"
-                >
-                  🛒 Savat
-                </button>
-              </div>
-            </div>
 
             {/* Responsive Iframe that fits 100% inside screen height */}
             {rid ? (

@@ -276,42 +276,10 @@ export default function PreviewPage() {
       className="min-h-screen pb-28 page-enter transition-colors select-none relative"
       style={{ background: 'var(--page-bg, #fbfbfb)' }}
     >
-      {/* Top Banner indicating Table Mode */}
-      <div className="bg-emerald-600 text-white text-[11px] text-center py-1.5 font-bold flex items-center justify-center gap-1.5 px-3 shadow-sm">
-        <UtensilsCrossed className="w-3.5 h-3.5" />
-        <span>🍽️ Oshxona / Stol QR Menyusi ko'rinishi</span>
-      </div>
-
-      {/* Dine-in quick action bar (Ofitsiant chaqirish / Hisob so'rash) */}
-      <div className="px-4 py-2.5 bg-emerald-50 dark:bg-emerald-950/30 border-b border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between text-xs">
-        <div className="flex items-center gap-2 font-bold text-emerald-900 dark:text-emerald-300">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-          <span>Stol #4 • Asosiy Zal</span>
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => alert("Ofitsiant chaqirildi! (Preview)")}
-            className="px-2.5 py-1 rounded-xl bg-white dark:bg-stone-800 border border-emerald-300 text-emerald-700 dark:text-emerald-300 font-bold text-[11px] flex items-center gap-1 shadow-sm active:scale-95 transition-all"
-          >
-            <Bell className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Ofitsiant</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => alert("Hisob so'raldi! (Preview)")}
-            className="px-2.5 py-1 rounded-xl bg-emerald-600 text-white font-bold text-[11px] flex items-center gap-1 shadow-sm active:scale-95 transition-all"
-          >
-            <Receipt className="w-3.5 h-3.5" />
-            <span>Hisob</span>
-          </button>
-        </div>
-      </div>
-
       {/* Restaurant Header */}
       <Header
         title={info.name}
-        subtitle="Stol #4 • Asosiy Zal"
+        subtitle="#1"
         logoUrl={info.logo_url}
         lang={lang}
         onLangChange={setLang}
@@ -324,49 +292,38 @@ export default function PreviewPage() {
         info={info}
         gallery={galleryQuery.data ?? []}
         lang={lang}
-        placeLabel="Stol #4"
+        placeLabel="#1"
         theme={theme}
         layout={layout}
       />
 
-      {/* Quick Search bar */}
-      <div className="px-4 pt-3 pb-1 max-w-2xl mx-auto">
-        <div className="relative">
-          <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder={lang === 'ru' ? 'Поиск блюд...' : 'Taomlarni qidirish...'}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-2xl bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500/30 text-stone-800 dark:text-stone-100 placeholder-stone-400"
-          />
+      {/* Category Navigation (only if more than 1 category) */}
+      {categories.length > 1 && layout.categoryStyle !== 'accordion' && (
+        <div className="sticky top-0 z-20 px-3 py-2.5 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-y border-stone-200/80 dark:border-stone-800 flex gap-2 overflow-x-auto no-scrollbar shadow-xs">
+          {categories.map((cat) => {
+            const isActive = selectedCatId === cat.id
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => {
+                  setActiveCategoryId(cat.id)
+                  const el = document.getElementById(`cat-sec-${cat.id}`)
+                  if (el) el.scrollIntoView({ behavior: 'smooth' })
+                }}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 border ${
+                  isActive
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm scale-[1.02]'
+                    : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:border-emerald-300'
+                }`}
+              >
+                {pickName(cat, lang)}
+              </button>
+            )
+          })}
         </div>
-      </div>
+      )}
 
-      {/* Category Navigation Pills (Sticky) */}
-      <div className="sticky top-0 z-20 px-3 py-2.5 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-y border-stone-200/80 dark:border-stone-800 flex gap-2 overflow-x-auto no-scrollbar shadow-xs">
-        {categories.map((cat) => {
-          const isActive = selectedCatId === cat.id
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => {
-                setActiveCategoryId(cat.id)
-                const el = document.getElementById(`cat-sec-${cat.id}`)
-                if (el) el.scrollIntoView({ behavior: 'smooth' })
-              }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 border ${
-                isActive
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm scale-[1.02]'
-                  : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:border-emerald-300'
-              }`}
-            >
-              {pickName(cat, lang)}
-            </button>
-          )
-        })}
-      </div>
 
       {/* Categories & Dishes List */}
       <main className="mx-auto max-w-2xl px-4 py-4 space-y-6">
