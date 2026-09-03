@@ -445,6 +445,39 @@ export function ReservationsPage() {
                     </div>
                   </div>
 
+                  {/* Timing & Reminder Badges */}
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    {r.preparation_timing === 'cook_on_arrival' ? (
+                      <span className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-300/80 flex items-center gap-1.5 shadow-xs">
+                        <span>⏳</span>
+                        <span>Borganidan keyin tayyorlansin</span>
+                      </span>
+                    ) : (
+                      <span className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-300/80 flex items-center gap-1.5 shadow-xs">
+                        <span>🍽️</span>
+                        <span>Borganida dasturxonda tayyor bo'lsin</span>
+                      </span>
+                    )}
+
+                    {r.reminder_minutes_before && r.reminder_minutes_before > 0 ? (
+                      <span className="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-300 border border-stone-200 dark:border-stone-700 flex items-center gap-1">
+                        <span>⏰</span>
+                        <span>{r.reminder_minutes_before >= 60 ? `${Math.round(r.reminder_minutes_before / 60)} soat oldin` : `${r.reminder_minutes_before} daqiqa oldin`} eslatish</span>
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {/* Wishlist Tags */}
+                  {r.wishlist && r.wishlist.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {r.wishlist.map((w: string, i: number) => (
+                        <span key={i} className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300 border border-rose-200 dark:border-rose-900/40">
+                          ✨ {w === 'flowers' ? 'Gullar' : w === 'birthday' ? "Tug'ilgan kun" : w === 'baby_chair' ? 'Bolalar stulchasi' : w === 'candles' ? 'Shamlar' : w === 'quiet_corner' ? 'Sokin joy' : w}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
                   {/* Pre-order food details */}
                   {r.pre_order_items && r.pre_order_items.length > 0 && (
                     <div className="bg-[#FFE4E1]/30 dark:bg-stone-900 border border-[#FFB7B2]/40 p-3.5 rounded-2xl space-y-2 text-xs">

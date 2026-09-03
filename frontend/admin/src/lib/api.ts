@@ -183,6 +183,9 @@ export interface Reservation {
   note: string | null
   pre_order_items?: Array<{ name_uz?: string; name_ru?: string; qty: number; price?: string }> | null
   pre_order_total?: string
+  preparation_timing?: 'ready_on_arrival' | 'cook_on_arrival' | string | null
+  reminder_minutes_before?: number
+  wishlist?: string[] | null
   status: ReservationStatus
   confirmed_at: string | null
   cancelled_at: string | null

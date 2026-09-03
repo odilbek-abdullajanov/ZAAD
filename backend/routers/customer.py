@@ -1134,6 +1134,7 @@ async def create_customer_reservation(
         language=body.language,
         pre_order_items=body.pre_order_items,
         pre_order_total=body.pre_order_total or Decimal("0"),
+        preparation_timing=getattr(body, "preparation_timing", "ready_on_arrival") or "ready_on_arrival",
         wishlist=body.wishlist,
         reminder_minutes_before=body.reminder_minutes_before,
     )
@@ -1152,7 +1153,8 @@ async def create_customer_reservation(
 
     pre_info = ""
     if res.pre_order_items:
-        pre_info = f" | Taomlar: {len(res.pre_order_items)} ta"
+        timing_txt = "🍽️ Borganida tayyor" if res.preparation_timing == "ready_on_arrival" else "⏳ Kelgach tayyorlansin"
+        pre_info = f" | {len(res.pre_order_items)} xil taom ({timing_txt})"
 
     await create_notification(
         db,
@@ -1173,6 +1175,8 @@ async def create_customer_reservation(
             "customer_name": res.customer_name,
             "people_count": res.people_count,
             "reserved_for": res.reserved_for.isoformat(),
+            "preparation_timing": res.preparation_timing,
+            "reminder_minutes_before": res.reminder_minutes_before,
         },
     )
 

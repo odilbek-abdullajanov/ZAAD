@@ -19,9 +19,14 @@ def main_menu_kb(lang: Language, webapp_url: str | None = None) -> ReplyKeyboard
         if webapp_url and webapp_url.startswith("https://")
         else KeyboardButton(text=t("btn_menu_webapp", lang))
     )
+    reserve_btn = (
+        KeyboardButton(text=t("btn_reserve", lang), web_app=WebAppInfo(url=f"{webapp_url}/book"))
+        if webapp_url and webapp_url.startswith("https://")
+        else KeyboardButton(text=t("btn_reserve", lang))
+    )
     rows: list[list[KeyboardButton]] = [
         [menu_btn],
-        [KeyboardButton(text=t("btn_reserve", lang))],
+        [reserve_btn],
         [
             KeyboardButton(text=t("btn_loyalty", lang)),
             KeyboardButton(text=t("btn_ai_helper", lang)),

@@ -83,6 +83,7 @@ async def auto_upgrade_db_schema() -> None:
         "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS room_id UUID;",
         "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS pre_order_items JSONB;",
         "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS pre_order_total NUMERIC(12, 2) DEFAULT 0;",
+        "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS preparation_timing VARCHAR(50) DEFAULT 'ready_on_arrival';",
         "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS wishlist JSONB;",
         "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS reminder_minutes_before INTEGER DEFAULT 60;",
         "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS receipt_url VARCHAR(500);",

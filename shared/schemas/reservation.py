@@ -25,6 +25,7 @@ class ReservationCreateBot(BaseModel):
     room_id: UUID | None = None
     pre_order_items: list[dict[str, Any]] | None = None
     pre_order_total: Decimal = Decimal("0")
+    preparation_timing: str = "ready_on_arrival"
     wishlist: list[str] | None = None
     reminder_minutes_before: int = 60
 
@@ -45,8 +46,9 @@ class ReservationCreateCustomer(BaseModel):
     language: Language = Language.UZ
     pre_order_items: list[dict[str, Any]] | None = None
     pre_order_total: Decimal = Decimal("0")
+    preparation_timing: str = "ready_on_arrival"
     wishlist: list[str] | None = None
-    reminder_minutes_before: int = Field(60, ge=15, le=1440)
+    reminder_minutes_before: int = Field(60, ge=0, le=1440)
 
 
 class ReservationReceiptSubmit(BaseModel):
@@ -67,6 +69,7 @@ class ReservationCreateAdmin(BaseModel):
     note: str | None = None
     pre_order_items: list[dict[str, Any]] | None = None
     pre_order_total: Decimal = Decimal("0")
+    preparation_timing: str = "ready_on_arrival"
     wishlist: list[str] | None = None
     reminder_minutes_before: int = 60
 
@@ -106,6 +109,7 @@ class ReservationOut(BaseModel):
     note: str | None = None
     pre_order_items: list[dict[str, Any]] | None = None
     pre_order_total: Decimal = Decimal("0")
+    preparation_timing: str = "ready_on_arrival"
     wishlist: list[str] | None = None
     reminder_minutes_before: int = 60
     receipt_url: str | None = None

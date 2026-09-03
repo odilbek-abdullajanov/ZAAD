@@ -62,6 +62,9 @@ class Reservation(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     
     # Wishlist & Special requests
+    preparation_timing: Mapped[str] = mapped_column(
+        String(50), default="ready_on_arrival", server_default="ready_on_arrival", nullable=False
+    )
     wishlist: Mapped[list[str] | None] = mapped_column(JSONB, nullable=True)
     reminder_minutes_before: Mapped[int] = mapped_column(
         Integer, default=60, server_default="60", nullable=False

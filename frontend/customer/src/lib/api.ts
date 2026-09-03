@@ -211,6 +211,7 @@ export interface CreateReservationPayload {
     qty: number
   }> | null
   pre_order_total?: number
+  preparation_timing?: 'ready_on_arrival' | 'cook_on_arrival'
   wishlist?: string[] | null
   reminder_minutes_before?: number
 }
@@ -236,6 +237,7 @@ export interface ReservationResponse {
     qty: number
   }> | null
   pre_order_total?: string
+  preparation_timing?: 'ready_on_arrival' | 'cook_on_arrival'
   wishlist?: string[] | null
   reminder_minutes_before?: number
   receipt_url?: string | null
