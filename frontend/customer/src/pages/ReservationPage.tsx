@@ -5,116 +5,83 @@ import {
   Calendar,
   Clock,
   Users,
-  Sparkles,
   CheckCircle2,
   AlertCircle,
   ArrowRight,
   ArrowLeft,
-  Tv,
-  Wind,
-  Gamepad2,
-  Mic,
-  CreditCard,
   Plus,
   Minus,
-  Gift,
-  Bell,
   Utensils,
-  Store,
   User,
   Phone,
   FileText,
   BookmarkCheck,
-  Flame,
+  ChevronRight,
+  X,
+  Sparkles,
 } from 'lucide-react'
 import {
   fetchBookingOptions,
   fetchMenu,
+  fetchMyBookings,
   createReservation,
   type BookingRoom,
   type BookingTable,
 } from '../lib/api'
 import { useLang } from '../lib/i18n'
-import CustomerNavTabs from '../components/CustomerNavTabs'
-import Header from '../components/Header'
 import { triggerHaptic } from '../lib/telegram'
-
-const WISHLIST_OPTIONS = [
-  { id: 'flowers', icon: '🌸', uz: 'Stolga yangi gullar qo‘yilsin', ru: 'Свежие цветы на стол' },
-  { id: 'birthday', icon: '🎂', uz: 'Tug‘ilgan kun tabrigi & musiqa', ru: 'Поздравление с днем рождения' },
-  { id: 'baby_chair', icon: '👶', uz: 'Bolalar uchun maxsus stulcha', ru: 'Детский стульчик' },
-  { id: 'candles', icon: '🕯', uz: 'Romantik shamlar bilan bezash', ru: 'Свечи и романтический декор' },
-  { id: 'quiet_corner', icon: '🔇', uz: 'Sokin, tinch burchak', ru: 'Тихий спокойный уголок' },
-  { id: 'charger', icon: '🔌', uz: 'Telefon zaryadlash moslamasi', ru: 'Зарядка для телефона' },
-]
-
-const REMINDER_OPTIONS = [
-  { value: 30, uz: '30 daqiqa oldin', ru: 'За 30 мин', sub: 'Qisqa eslatma' },
-  { value: 60, uz: '1 soat oldin', ru: 'За 1 час', sub: 'Tavsiya etiladi' },
-  { value: 120, uz: '2 soat oldin', ru: 'За 2 часа', sub: 'Yo‘lga chiqish uchun' },
-  { value: 180, uz: '3 soat oldin', ru: 'За 3 часа', sub: 'Oldindan reja' },
-  { value: 0, uz: 'Eslatma kerak emas', ru: 'Без напоминания', sub: 'O‘zim bilaman' },
-]
 
 export default function ReservationPage() {
   const { rid } = useParams<{ rid: string }>()
   const navigate = useNavigate()
   const { lang, setLang } = useLang()
 
-  // 1-QADAM: Vaqt, Sana, Mehmonlar & Eslatma
-  // 2-QADAM: Stolda nima bo'lishi (Menyu) + Borganimda tayyor / Kelgach tayyorlansin + Wishlist
-  // 3-QADAM: Mijoz ma'lumotlari & Bron Kvitansiyasi
-  // 4-QADAM: Muvaffaqiyatli qabul qilindi (Success & Status)
+  // Foydalanuvchi "➕ Yangi stol bron qilish" tugmasini bosganmi yoki ro'yxatdami?
+  const [isCreating, setIsCreating] = useState(false)
+
+  // Wizard qadami: 1 = Qachon? 2 = Taomlar 3 = Tasdiqlash 4 = Qabul qilindi
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
 
-  // ── Step 1 States ──────────────────────────────
+  // ── 1-Qadam: Sana, Vaqt, Mehmonlar & Eslatma ──
   const [dateOffset, setDateOffset] = useState<number>(0) // 0 = bugun, 1 = ertaga...
   const [selectedTime, setSelectedTime] = useState<string>('18:00')
   const [peopleCount, setPeopleCount] = useState<number>(4)
-  const [placeMode, setPlaceMode] = useState<'table' | 'room'>('table')
-  const [selectedRoom, setSelectedRoom] = useState<BookingRoom | null>(null)
-  const [selectedTable, setSelectedTable] = useState<BookingTable | null>(null)
   const [reminderMinutes, setReminderMinutes] = useState<number>(60)
 
-  // ── Step 2 States (Menu & Preparation Timing) ───
+  // ── 2-Qadam: Taomlar kerakmi? ──
+  const [wantsFood, setWantsFood] = useState<boolean>(false)
   const [preOrderItems, setPreOrderItems] = useState<
     Record<string, { id: string; name_uz: string; name_ru?: string; price: number; qty: number }>
   >({})
-  // 🔥 MUHIM TALAB: Borganimda tayyor bo'lsin vs Borganimdan keyin tayyorlansin
   const [preparationTiming, setPreparationTiming] = useState<'ready_on_arrival' | 'cook_on_arrival'>('ready_on_arrival')
-  const [selectedWishlist, setSelectedWishlist] = useState<string[]>([])
-  const [menuSearch, setMenuSearch] = useState<string>('')
-  const [activeCategory, setActiveCategory] = useState<string>('all')
 
-  // ── Step 3 States (Customer & Confirmation) ────
+  // ── 3-Qadam: Ism, Telefon, Izoh ──
   const [customerName, setCustomerName] = useState<string>('')
   const [customerPhone, setCustomerPhone] = useState<string>('+998 ')
   const [note, setNote] = useState<string>('')
 
-  // ── Step 4 State (Created Reservation Result) ──
+  // ── 4-Qadam: Natija ──
   const [createdReservation, setCreatedReservation] = useState<any | null>(null)
-
   const [submitting, setSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
-  // Auto-fill from Telegram WebApp
-  useEffect(() => {
+  // Telegram WebApp foydalanuvchi ma'lumotlarini avtomatik olish
+  const tgUser = useMemo(() => {
     try {
-      const tg = (window as any).Telegram?.WebApp
-      if (tg) {
-        tg.ready?.()
-        tg.expand?.()
-        const u = tg.initDataUnsafe?.user
-        if (u) {
-          const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ')
-          if (fullName) setCustomerName(fullName)
-        }
-      }
+      return (window as any).Telegram?.WebApp?.initDataUnsafe?.user || null
     } catch {
-      // ignore
+      return null
     }
   }, [])
 
+  useEffect(() => {
+    if (tgUser) {
+      const full = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ')
+      if (full) setCustomerName(full)
+    }
+  }, [tgUser])
+
+  // Ma'lumotlarni yuklash
   const bookingQuery = useQuery({
     queryKey: ['booking-options', rid],
     queryFn: () => fetchBookingOptions(rid!),
@@ -127,131 +94,75 @@ export default function ReservationPage() {
     enabled: !!rid,
   })
 
-  const data = bookingQuery.data
+  const myBookingsQuery = useQuery({
+    queryKey: ['my-bookings', rid, tgUser?.id],
+    queryFn: () => fetchMyBookings(rid!, { telegram_id: tgUser?.id }),
+    enabled: !!rid,
+  })
 
-  // Calculate Dates for 7 days
+  const data = bookingQuery.data
+  const myBookings = myBookingsQuery.data || []
+
+  // Qulay sanalar ro'yxati (oddiy va katta yozuvda)
   const dateList = useMemo(() => {
-    const dates = []
+    const list = []
     const now = new Date()
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 5; i++) {
       const d = new Date(now)
       d.setDate(now.getDate() + i)
-      dates.push({
-        offset: i,
-        date: d,
-        label:
-          i === 0
-            ? lang === 'ru'
-              ? 'Сегодня'
-              : 'Bugun'
-            : i === 1
-            ? lang === 'ru'
-              ? 'Завтра'
-              : 'Ertaga'
-            : d.toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'uz-UZ', {
-                weekday: 'short',
-              }),
-        dayMonth: d.toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'uz-UZ', {
-          day: 'numeric',
-          month: 'short',
-        }),
-      })
+      const dayName =
+        i === 0
+          ? 'Bugun'
+          : i === 1
+          ? 'Ertaga'
+          : i === 2
+          ? 'Indinga'
+          : d.toLocaleDateString('uz-UZ', { weekday: 'short' })
+      const dateStr = d.toLocaleDateString('uz-UZ', { day: 'numeric', month: 'short' })
+      list.push({ offset: i, date: d, title: dayName, sub: dateStr })
     }
-    return dates
-  }, [lang])
-
-  // Available Time Slots
-  const timeSlots = useMemo(() => {
-    return [
-      '11:00', '12:00', '13:00', '14:00', '15:00', '16:00',
-      '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00'
-    ]
+    return list
   }, [])
 
-  // Pre-order calculations
+  // Asosiy qulay vaqtlar
+  const mainTimes = ['12:00', '13:00', '14:00', '18:00', '19:00', '20:00', '21:00', '22:00']
+
+  // Taomlar narxi hisobi
   const preOrderTotal = useMemo(() => {
     return Object.values(preOrderItems).reduce((sum, it) => sum + it.price * it.qty, 0)
   }, [preOrderItems])
 
-  const addPreOrderItem = (it: { id: string; name_uz: string; name_ru?: string; price: number }) => {
+  const addDish = (dish: { id: string; name_uz: string; price: number }) => {
     triggerHaptic('light')
     setPreOrderItems((prev) => {
-      const existing = prev[it.id]
-      if (existing) {
-        return { ...prev, [it.id]: { ...existing, qty: existing.qty + 1 } }
-      }
-      return { ...prev, [it.id]: { ...it, qty: 1 } }
+      const cur = prev[dish.id]
+      if (cur) return { ...prev, [dish.id]: { ...cur, qty: cur.qty + 1 } }
+      return { ...prev, [dish.id]: { ...dish, qty: 1 } }
     })
   }
 
-  const removePreOrderItem = (id: string) => {
+  const removeDish = (id: string) => {
     triggerHaptic('light')
     setPreOrderItems((prev) => {
-      const existing = prev[id]
-      if (!existing) return prev
-      if (existing.qty <= 1) {
+      const cur = prev[id]
+      if (!cur) return prev
+      if (cur.qty <= 1) {
         const next = { ...prev }
         delete next[id]
         return next
       }
-      return { ...prev, [id]: { ...existing, qty: existing.qty - 1 } }
+      return { ...prev, [id]: { ...cur, qty: cur.qty - 1 } }
     })
   }
 
-  // Pre-packaged Set Dasturxon
-  const applyPredefinedSet = (type: 'ziyofat' | 'family') => {
-    triggerHaptic('medium')
-    if (!menuQuery.data?.categories) return
-    const allItems = menuQuery.data.categories.flatMap((c) => c.items)
-    if (allItems.length === 0) return
-
-    const newItems: typeof preOrderItems = {}
-    const sample = type === 'ziyofat' ? allItems.slice(0, 5) : allItems.slice(0, 3)
-    sample.forEach((item) => {
-      newItems[item.id] = {
-        id: item.id,
-        name_uz: item.name_uz,
-        name_ru: item.name_ru,
-        price: Number(item.price),
-        qty: type === 'ziyofat' ? 2 : 1,
-      }
-    })
-    setPreOrderItems((prev) => ({ ...prev, ...newItems }))
-  }
-
-  const toggleWishlist = (id: string) => {
-    triggerHaptic('light')
-    setSelectedWishlist((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    )
-  }
-
-  // Filtered menu items for Step 2
-  const menuFilteredCategories = useMemo(() => {
-    if (!menuQuery.data?.categories) return []
-    const q = menuSearch.trim().toLowerCase()
-    return menuQuery.data.categories
-      .filter((cat) => (activeCategory === 'all' ? true : cat.id === activeCategory))
-      .map((cat) => ({
-        ...cat,
-        items: cat.items.filter((it) => {
-          if (!q) return true
-          const nUz = it.name_uz?.toLowerCase() || ''
-          const nRu = it.name_ru?.toLowerCase() || ''
-          return nUz.includes(q) || nRu.includes(q)
-        }),
-      }))
-      .filter((cat) => cat.items.length > 0)
-  }, [menuQuery.data, menuSearch, activeCategory])
-
-  // Step 3 Submit Handler
-  const handleCreateReservation = async () => {
-    if (!customerName.trim() || customerPhone.replace(/\D/g, '').length < 9) {
-      setErrorMsg(
-        lang === 'ru'
-          ? 'Пожалуйста, введите имя и номер телефона (+998 ...)'
-          : 'Iltimos, ismingiz va telefon raqamingizni to‘liq kiriting (+998 ...)'
-      )
+  // Bron qilishni yuborish
+  const handleSubmit = async () => {
+    if (!customerName.trim()) {
+      setErrorMsg('Iltimos, ismingizni kiriting')
+      return
+    }
+    if (customerPhone.replace(/\D/g, '').length < 9) {
+      setErrorMsg('Iltimos, telefon raqamingizni to‘liq kiriting')
       return
     }
 
@@ -264,45 +175,37 @@ export default function ReservationPage() {
       const [h, m] = selectedTime.split(':').map(Number)
       targetDate.setHours(h, m, 0, 0)
 
-      const preOrderList = Object.values(preOrderItems).map((it) => ({
-        menu_item_id: it.id,
-        name_uz: it.name_uz,
-        name_ru: it.name_ru,
-        price: String(it.price),
-        qty: it.qty,
-      }))
-
-      const tgUser = (window as any).Telegram?.WebApp?.initDataUnsafe?.user
-      const telegramId = tgUser?.id || null
+      const preOrderList = wantsFood
+        ? Object.values(preOrderItems).map((it) => ({
+            menu_item_id: it.id,
+            name_uz: it.name_uz,
+            price: String(it.price),
+            qty: it.qty,
+          }))
+        : null
 
       const res = await createReservation(rid!, {
         customer_name: customerName.trim(),
         customer_phone: customerPhone.trim(),
-        customer_telegram_id: telegramId,
+        customer_telegram_id: tgUser?.id || null,
         people_count: peopleCount,
         reserved_for: targetDate.toISOString(),
         duration_minutes: 120,
-        room_id: placeMode === 'room' && selectedRoom ? selectedRoom.id : null,
-        table_id: placeMode === 'table' && selectedTable ? selectedTable.id : null,
         note: note.trim() || null,
         language: lang as 'uz' | 'ru',
-        pre_order_items: preOrderList.length > 0 ? preOrderList : null,
-        pre_order_total: preOrderTotal,
-        preparation_timing: preparationTiming,
-        wishlist: selectedWishlist,
+        pre_order_items: preOrderList,
+        pre_order_total: wantsFood ? preOrderTotal : 0,
+        preparation_timing: wantsFood ? preparationTiming : 'ready_on_arrival',
         reminder_minutes_before: reminderMinutes,
       })
 
       setCreatedReservation(res)
       setStep(4)
+      myBookingsQuery.refetch()
       triggerHaptic('success')
     } catch (err: any) {
-      console.error(err)
       setErrorMsg(
-        err.response?.data?.detail ||
-          (lang === 'ru'
-            ? 'Ошибка при создании брони. Попробуйте еще раз.'
-            : 'Bron qilishda xatolik yuz berdi. Qayta urinib ko‘ring.')
+        err.response?.data?.detail || 'Bron qilishda xatolik yuz berdi. Qaytadan urinib ko‘ring.'
       )
     } finally {
       setSubmitting(false)
@@ -310,862 +213,678 @@ export default function ReservationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-stone-950 text-stone-100 pb-28 selection:bg-brand-500 selection:text-white">
-      <Header
-        title={data?.restaurant_name || 'ZAAD Bron'}
-        subtitle={lang === 'ru' ? 'Бронирование столов и предзаказ' : 'Stol bron qilish va dasturxon yozdirish'}
-        lang={lang}
-        onLangChange={setLang}
-      />
-      <CustomerNavTabs />
+    <div className="min-h-screen bg-[#f8fafc] text-stone-900 pb-20 font-sans select-none">
+      {/* ─── NATIVE TELEGRAM TOP HEADER (OQ, TOZA, SODDA) ─── */}
+      <header className="sticky top-0 z-30 bg-white border-b border-stone-200 px-4 py-3 shadow-xs">
+        <div className="max-w-md mx-auto flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => {
+              if (isCreating && step > 1) {
+                setStep((s) => (s - 1) as any)
+              } else if (isCreating) {
+                setIsCreating(false)
+              } else {
+                navigate(`/r/${rid}`)
+              }
+            }}
+            className="flex items-center gap-1.5 text-xs font-bold text-sky-600 hover:text-sky-700 active:scale-95"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>{isCreating ? 'Ortga' : 'Menyu'}</span>
+          </button>
 
-      <div className="max-w-xl mx-auto px-4 py-5 space-y-6">
-        {/* ─── STEP PROGRESS WIZARD ─── */}
-        {step !== 4 && (
-          <div className="flex items-center justify-between gap-1.5 p-1.5 bg-stone-900/90 backdrop-blur-md border border-stone-800/90 rounded-2xl shadow-soft-sm">
-            {[
-              { num: 1, label: lang === 'ru' ? '1. Время и Зал' : '1. Vaqt & Joy' },
-              { num: 2, label: lang === 'ru' ? '2. Меню стола' : '2. Dasturxon' },
-              { num: 3, label: lang === 'ru' ? '3. Подтвердить' : '3. Tasdiqlash' },
-            ].map((s) => (
-              <button
-                key={s.num}
-                type="button"
-                onClick={() => {
-                  if (step > s.num) setStep(s.num as any)
-                }}
-                className={`flex-1 py-2 rounded-xl text-[11px] font-bold transition-all ${
-                  step === s.num
-                    ? 'bg-brand-500 text-white shadow-soft font-extrabold'
-                    : step > s.num
-                    ? 'text-stone-300 bg-stone-800/70 hover:bg-stone-800 cursor-pointer'
-                    : 'text-stone-500 opacity-60 cursor-not-allowed'
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
-        )}
+          <h1 className="text-sm font-black text-stone-900 truncate">
+            {data?.restaurant_name || 'Stol Bron Qilish'}
+          </h1>
 
+          <button
+            type="button"
+            onClick={() => setLang(lang === 'uz' ? 'ru' : 'uz')}
+            className="px-2 py-1 rounded-lg bg-stone-100 text-[11px] font-bold text-stone-700 border border-stone-200"
+          >
+            {lang === 'uz' ? '🇷🇺 RU' : '🇺🇿 UZ'}
+          </button>
+        </div>
+      </header>
+
+      <main className="max-w-md mx-auto px-4 py-4 space-y-4">
         {/* ========================================================
-            1-QADAM: VAQT, SANA, MEHMONLAR & ESLATMA (Pre-reminder)
+            1. KIRGANDA: SODDA VA TUSHUNARLI BOSHLANG'ICH EKRAN
+            "➕ Yangi stol bron qilish" tugmasi bilan
             ======================================================== */}
-        {step === 1 && (
-          <div className="space-y-6 animate-in fade-in duration-200">
-            {/* Sarlavha */}
-            <div>
-              <h2 className="text-xl font-black text-white tracking-tight flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-brand-400" />
-                <span>{lang === 'ru' ? 'Когда и для скольких гостей?' : 'Qachon va necha kishi tashrif buyuradi?'}</span>
-              </h2>
-              <p className="text-xs text-stone-400 mt-1">
-                {lang === 'ru'
-                  ? 'Выберите удобную дату, время и желаемый формат размещения'
-                  : 'O‘zingizga qulay sana, kelish vaqti va eslatmani belgilang'}
-              </p>
-            </div>
-
-            {/* 1. Sana tanlash (Horizontal Dates) */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-stone-300 flex items-center justify-between">
-                <span>{lang === 'ru' ? '1. Дата визита' : '1. Qaysi kuni?'}</span>
-                <span className="text-[11px] font-semibold text-brand-400">
-                  {dateList[dateOffset].label} • {dateList[dateOffset].dayMonth}
-                </span>
-              </label>
-              <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
-                {dateList.map((d) => (
-                  <button
-                    key={d.offset}
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic('light')
-                      setDateOffset(d.offset)
-                    }}
-                    className={`px-4 py-3 rounded-2xl border text-center flex-shrink-0 min-w-[92px] transition-all active:scale-95 ${
-                      dateOffset === d.offset
-                        ? 'bg-brand-500 text-white border-brand-500 shadow-soft-sm'
-                        : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-white'
-                    }`}
-                  >
-                    <span className="text-[11px] font-bold block opacity-80 uppercase tracking-wider">{d.label}</span>
-                    <span className="text-sm font-black block mt-0.5">{d.dayMonth}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* 2. Soat tanlash (Time Slot Grid) */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-stone-300 flex items-center justify-between">
-                <span className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-amber-400" />
-                  <span>{lang === 'ru' ? '2. Время прибытия' : '2. Soat nechida?'}</span>
-                </span>
-                <span className="text-[11px] font-bold text-amber-400">{selectedTime}</span>
-              </label>
-              <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-                {timeSlots.map((time) => (
-                  <button
-                    key={time}
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic('light')
-                      setSelectedTime(time)
-                    }}
-                    className={`py-2.5 rounded-xl border text-xs font-bold transition-all active:scale-95 ${
-                      selectedTime === time
-                        ? 'bg-brand-500 text-white border-brand-500 shadow-soft'
-                        : 'bg-stone-900 border-stone-800 text-stone-300 hover:text-white'
-                    }`}
-                  >
-                    {time}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* 3. Mehmonlar soni (Guests Counter & Quick Presets) */}
-            <div className="p-4 bg-stone-900/90 border border-stone-800 rounded-3xl space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-bold text-white block flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-sky-400" />
-                    <span>{lang === 'ru' ? '3. Количество гостей' : '3. Necha kishi keladi?'}</span>
-                  </span>
-                  <span className="text-[11px] text-stone-400">
-                    {lang === 'ru' ? 'Взрослые и дети за столом' : 'Dasturxon atrofidagi umumiy mehmonlar'}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2.5 bg-stone-950 p-1 rounded-2xl border border-stone-800">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic('light')
-                      setPeopleCount((p) => Math.max(1, p - 1))
-                    }}
-                    className="w-8 h-8 rounded-xl bg-stone-800 hover:bg-stone-700 text-white flex items-center justify-center font-bold active:scale-95"
-                  >
-                    <Minus className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="text-base font-black text-white min-w-[28px] text-center">
-                    {peopleCount}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic('light')
-                      setPeopleCount((p) => Math.min(30, p + 1))
-                    }}
-                    className="w-8 h-8 rounded-xl bg-stone-800 hover:bg-stone-700 text-white flex items-center justify-center font-bold active:scale-95"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+        {!isCreating && (
+          <div className="space-y-4 animate-in fade-in duration-200">
+            {/* Katta Yagona Harakat Kartochkasi */}
+            <div className="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm text-center space-y-4">
+              <div className="w-16 h-16 rounded-3xl bg-sky-50 text-sky-600 mx-auto flex items-center justify-center text-3xl shadow-inner">
+                🍽️
               </div>
 
-              {/* Quick Presets */}
-              <div className="flex items-center gap-1.5 pt-1">
-                {[2, 4, 6, 8, 12].map((num) => (
-                  <button
-                    key={num}
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic('light')
-                      setPeopleCount(num)
-                    }}
-                    className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
-                      peopleCount === num
-                        ? 'bg-brand-500/20 text-brand-400 border-brand-500/50'
-                        : 'bg-stone-950 text-stone-400 border-stone-800 hover:text-white'
-                    }`}
-                  >
-                    {num} kishi
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* 4. Joylashuv: Oddiy stol yoki VIP Xona */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-stone-300">
-                  {lang === 'ru' ? '4. Формат размещения' : '4. Qayerda o‘tirishni xohlaysiz?'}
-                </label>
-                <div className="flex items-center gap-1 p-1 bg-stone-900 border border-stone-800 rounded-xl">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic('light')
-                      setPlaceMode('table')
-                      setSelectedRoom(null)
-                    }}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                      placeMode === 'table'
-                        ? 'bg-brand-500 text-white'
-                        : 'text-stone-400 hover:text-white'
-                    }`}
-                  >
-                    🍽️ Stol
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic('light')
-                      setPlaceMode('room')
-                      setSelectedTable(null)
-                    }}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                      placeMode === 'room'
-                        ? 'bg-brand-500 text-white'
-                        : 'text-stone-400 hover:text-white'
-                    }`}
-                  >
-                    🏢 VIP Xona
-                  </button>
-                </div>
+              <div>
+                <h2 className="text-lg font-black text-stone-900 leading-tight">
+                  Stol band qilish
+                </h2>
+                <p className="text-xs text-stone-500 mt-1 max-w-xs mx-auto leading-relaxed">
+                  O‘zingizga qulay vaqtni tanlang, xohlasangiz stoldagi taomlarni oldindan belgilang.
+                </p>
               </div>
 
-              {placeMode === 'table' && (
-                <div className="p-4 bg-stone-900/60 border border-stone-800 rounded-3xl flex items-center justify-between">
-                  <div>
-                    <span className="text-xs font-bold text-white block">
-                      {selectedTable ? `Tanlangan: Stol #${selectedTable.number}` : 'Asosiy qulay stol (Avtomatik)'}
-                    </span>
-                    <span className="text-[11px] text-stone-400">
-                      Administrator siz uchun eng shinam joyni hozirlaydi
-                    </span>
-                  </div>
-                  <span className="text-xs font-bold text-emerald-400 px-2.5 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                    Bepul bron
-                  </span>
-                </div>
-              )}
-
-              {placeMode === 'room' && (
-                <div className="space-y-2">
-                  {(!data?.rooms || data.rooms.length === 0) ? (
-                    <div className="p-5 text-center bg-stone-900/40 border border-stone-800 rounded-2xl text-xs text-stone-400">
-                      Hozircha bo‘sh VIP xonalar yo‘q, umumiy zaldagi stollar mavjud.
-                    </div>
-                  ) : (
-                    data.rooms.map((room) => {
-                      const isSelected = selectedRoom?.id === room.id
-                      return (
-                        <div
-                          key={room.id}
-                          onClick={() => {
-                            triggerHaptic('light')
-                            setSelectedRoom(room)
-                          }}
-                          className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                            isSelected
-                              ? 'bg-brand-500/10 border-brand-500 shadow-soft ring-1 ring-brand-500'
-                              : 'bg-stone-900 border-stone-800 hover:border-stone-700'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="font-extrabold text-sm text-white">{room.name}</span>
-                            <span className="text-xs font-bold text-brand-400">
-                              👥 {room.capacity} kishilik
-                            </span>
-                          </div>
-                          {room.description && (
-                            <p className="text-[11px] text-stone-400 mt-1">{room.description}</p>
-                          )}
-                        </div>
-                      )
-                    })
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* 5. ⏰ Qancha oldin eslatib qo'yish (Telegram Bot Pre-reminder) */}
-            <div className="space-y-2.5 p-4 bg-stone-900/90 border border-stone-800 rounded-3xl">
-              <label className="text-xs font-bold text-stone-200 flex items-center justify-between">
-                <span className="flex items-center gap-1.5">
-                  <Bell className="w-3.5 h-3.5 text-sky-400" />
-                  <span>{lang === 'ru' ? '5. Напоминание в Telegram' : '5. Telegram bot qancha oldin eslatib qo‘ysin?'}</span>
-                </span>
-                <span className="text-[10px] font-bold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md border border-sky-500/20">
-                  Smart Bot
-                </span>
-              </label>
-              <p className="text-[11px] text-stone-400 leading-relaxed">
-                Belgilangan vaqt yaqinlashganda Telegram botingizga eslatma, yo‘l xaritasi va bron kodi yuboriladi.
-              </p>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
-                {REMINDER_OPTIONS.map((r) => {
-                  const isSelected = reminderMinutes === r.value
-                  return (
-                    <button
-                      key={r.value}
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic('light')
-                        setReminderMinutes(r.value)
-                      }}
-                      className={`p-2.5 rounded-2xl border text-left transition-all active:scale-95 ${
-                        isSelected
-                          ? 'bg-sky-500/20 border-sky-500 text-white shadow-soft-sm'
-                          : 'bg-stone-950 border-stone-800 text-stone-400 hover:text-stone-200'
-                      }`}
-                    >
-                      <span className="text-xs font-black block text-white">{lang === 'ru' ? r.ru : r.uz}</span>
-                      <span className="text-[10px] text-stone-400 block mt-0.5">{r.sub}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Davom etish Tugmasi */}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic('medium')
-                setStep(2)
-              }}
-              className="w-full py-4 bg-brand-500 hover:bg-brand-600 text-white font-black text-sm rounded-2xl shadow-soft flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
-            >
-              <span>{lang === 'ru' ? 'Далее: Выбрать блюда к столу' : 'Davom etish: Stolda nima bo‘lsin?'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-
-        {/* ========================================================
-            2-QADAM: STOLDA NIMA BO'LISHINI MENYU ORQALI TANLASH
-            + "BORGANIMDA TAYYOR BO'LSIN" YOKI "KEYIN TAYYORLANSIN"
-            ======================================================== */}
-        {step === 2 && (
-          <div className="space-y-6 animate-in fade-in duration-200">
-            {/* Sarlavha */}
-            <div>
-              <h2 className="text-xl font-black text-white tracking-tight flex items-center gap-2">
-                <Utensils className="w-5 h-5 text-brand-400" />
-                <span>{lang === 'ru' ? 'Что приготовить к вашему столу?' : 'Stolda nimalar bo‘lishini tanlang'}</span>
-              </h2>
-              <p className="text-xs text-stone-400 mt-1">
-                {lang === 'ru'
-                  ? 'Выберите любимые блюда из меню и укажите режим подачи'
-                  : 'Taomlarni oldindan tanlang, oshpazlarimiz belgilangan vaqtga hozirlab qo‘yishadi'}
-              </p>
-            </div>
-
-            {/* 🔥 ASOSIY TALAB: Taom tayyorlanish tartibi (Preparation Timing) */}
-            <div className="space-y-2.5 p-4 bg-stone-900/90 border border-stone-800 rounded-3xl">
-              <label className="text-xs font-bold text-white flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-amber-400" />
-                <span>{lang === 'ru' ? 'Режим подачи блюд *' : 'Taomlar qanday tortilsin? *'}</span>
-              </label>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {/* Variant 1: Borganimda tayyor bo'lsin */}
-                <div
-                  onClick={() => {
-                    triggerHaptic('light')
-                    setPreparationTiming('ready_on_arrival')
-                  }}
-                  className={`p-3.5 rounded-2xl border transition-all cursor-pointer active:scale-98 ${
-                    preparationTiming === 'ready_on_arrival'
-                      ? 'bg-emerald-500/15 border-emerald-500 text-white shadow-soft ring-1 ring-emerald-500'
-                      : 'bg-stone-950 border-stone-800 text-stone-400 hover:border-stone-700'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="text-lg">🍽️</span>
-                    <span className="text-xs font-black text-emerald-400">
-                      Borganimda tayyor bo‘lsin
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-stone-300 mt-1.5 leading-relaxed">
-                    Siz kelgan daqiqangizda barcha issiq taomlar va salatlar dasturxonga tortilgan bo‘ladi. Kutishga vaqt ketmaydi!
-                  </p>
-                </div>
-
-                {/* Variant 2: Borganimdan keyin tayyorlansin */}
-                <div
-                  onClick={() => {
-                    triggerHaptic('light')
-                    setPreparationTiming('cook_on_arrival')
-                  }}
-                  className={`p-3.5 rounded-2xl border transition-all cursor-pointer active:scale-98 ${
-                    preparationTiming === 'cook_on_arrival'
-                      ? 'bg-amber-500/15 border-amber-500 text-white shadow-soft ring-1 ring-amber-500'
-                      : 'bg-stone-950 border-stone-800 text-stone-400 hover:border-stone-700'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="text-lg">⏳</span>
-                    <span className="text-xs font-black text-amber-400">
-                      Borganimdan keyin tayyorlansin
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-stone-300 mt-1.5 leading-relaxed">
-                    Siz yetib kelib, joylashganingizdan so‘ng oshpazlar taomlarni yangi pishirib, issiq holatda stolga tortishadi.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Tayyor Set Dasturxonlar (1-bosishda stolni to'ldirish) */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-stone-300 flex items-center justify-between">
-                <span className="flex items-center gap-1.5">
-                  <Gift className="w-3.5 h-3.5 text-brand-400" />
-                  <span>Tayyor "Set Dasturxon" to‘plamlari</span>
-                </span>
-                <span className="text-[10px] text-stone-400">Tezkor to‘ldirish</span>
-              </label>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div
-                  onClick={() => applyPredefinedSet('ziyofat')}
-                  className="p-3.5 bg-stone-900 border border-stone-800 rounded-2xl hover:border-brand-500/60 transition cursor-pointer active:scale-98"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-amber-400">👑 Shohona Ziyofat Seti</span>
-                    <span className="text-[10px] text-stone-400 font-bold">6-8 kishi</span>
-                  </div>
-                  <p className="text-[11px] text-stone-400 mt-1">Osh, Kaboblar, Achchiq-chuchuk, Non, Choy</p>
-                  <span className="text-[11px] font-bold text-brand-400 mt-2 block">+ Dasturxonga qo‘shish</span>
-                </div>
-
-                <div
-                  onClick={() => applyPredefinedSet('family')}
-                  className="p-3.5 bg-stone-900 border border-stone-800 rounded-2xl hover:border-brand-500/60 transition cursor-pointer active:scale-98"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-rose-400">👨‍👩‍👧 Oila Davrasida Seti</span>
-                    <span className="text-[10px] text-stone-400 font-bold">4 kishi</span>
-                  </div>
-                  <p className="text-[11px] text-stone-400 mt-1">Issiq taomlar, Salatlar, Tandir non, Choy</p>
-                  <span className="text-[11px] font-bold text-brand-400 mt-2 block">+ Dasturxonga qo‘shish</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Tanlangan taomlar ro'yxati (Pre-order Basket Bar) */}
-            {Object.keys(preOrderItems).length > 0 && (
-              <div className="p-4 bg-stone-900/95 border border-brand-500/40 rounded-3xl space-y-2.5 shadow-soft">
-                <div className="flex items-center justify-between border-b border-stone-800 pb-2">
-                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <Utensils className="w-3.5 h-3.5 text-brand-400" />
-                    <span>Dasturxonga tanlangan taomlar ({Object.keys(preOrderItems).length} xil)</span>
-                  </span>
-                  <span className="text-xs font-black text-brand-400 font-mono">
-                    {preOrderTotal.toLocaleString()} so‘m
-                  </span>
-                </div>
-
-                <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1 no-scrollbar">
-                  {Object.values(preOrderItems).map((it) => (
-                    <div key={it.id} className="flex items-center justify-between text-xs py-1">
-                      <span className="text-stone-200 font-medium truncate max-w-[200px]">
-                        {lang === 'ru' && it.name_ru ? it.name_ru : it.name_uz}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => removePreOrderItem(it.id)}
-                          className="w-6 h-6 rounded-lg bg-stone-800 text-stone-300 flex items-center justify-center font-bold"
-                        >
-                          -
-                        </button>
-                        <span className="font-black text-white px-1">{it.qty}</span>
-                        <button
-                          type="button"
-                          onClick={() => addPreOrderItem(it)}
-                          className="w-6 h-6 rounded-lg bg-brand-500 text-white flex items-center justify-center font-bold"
-                        >
-                          +
-                        </button>
-                        <span className="text-stone-400 w-20 text-right font-mono text-[11px]">
-                          {(it.price * it.qty).toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Menyu orqali taomlar tanlash */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-stone-300">
-                  Restoran menyusidan taomlar tanlash:
-                </label>
-                <input
-                  type="text"
-                  value={menuSearch}
-                  onChange={(e) => setMenuSearch(e.target.value)}
-                  placeholder="Taom qidirish..."
-                  className="px-3 py-1.5 text-xs bg-stone-900 border border-stone-800 rounded-xl text-white placeholder-stone-500 focus:outline-none focus:border-brand-500"
-                />
-              </div>
-
-              {/* Category pills */}
-              {menuQuery.data?.categories && menuQuery.data.categories.length > 1 && (
-                <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-                  <button
-                    type="button"
-                    onClick={() => setActiveCategory('all')}
-                    className={`px-3 py-1 rounded-xl text-xs font-bold shrink-0 transition-all ${
-                      activeCategory === 'all'
-                        ? 'bg-brand-500 text-white'
-                        : 'bg-stone-900 text-stone-400 border border-stone-800'
-                    }`}
-                  >
-                    Barchasi
-                  </button>
-                  {menuQuery.data.categories.map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setActiveCategory(c.id)}
-                      className={`px-3 py-1 rounded-xl text-xs font-bold shrink-0 transition-all ${
-                        activeCategory === c.id
-                          ? 'bg-brand-500 text-white'
-                          : 'bg-stone-900 text-stone-400 border border-stone-800'
-                      }`}
-                    >
-                      {c.name_uz}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {/* Food Items List */}
-              <div className="space-y-2 max-h-72 overflow-y-auto pr-1 no-scrollbar">
-                {menuFilteredCategories.flatMap((c) => c.items).map((item) => {
-                  const qty = preOrderItems[item.id]?.qty || 0
-                  return (
-                    <div
-                      key={item.id}
-                      className="p-3 bg-stone-900/90 border border-stone-800/80 rounded-2xl flex items-center justify-between gap-3"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <span className="text-xs font-bold text-white block truncate">
-                          {lang === 'ru' && item.name_ru ? item.name_ru : item.name_uz}
-                        </span>
-                        <span className="text-[11px] font-bold text-brand-400 block mt-0.5 font-mono">
-                          {Number(item.price).toLocaleString()} so‘m
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {qty > 0 ? (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => removePreOrderItem(item.id)}
-                              className="w-7 h-7 rounded-lg bg-stone-800 text-stone-300 flex items-center justify-center font-bold"
-                            >
-                              -
-                            </button>
-                            <span className="text-xs font-black text-white px-1.5">{qty}</span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                addPreOrderItem({
-                                  id: item.id,
-                                  name_uz: item.name_uz,
-                                  name_ru: item.name_ru,
-                                  price: Number(item.price),
-                                })
-                              }
-                              className="w-7 h-7 rounded-lg bg-brand-500 text-white flex items-center justify-center font-bold"
-                            >
-                              +
-                            </button>
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              addPreOrderItem({
-                                id: item.id,
-                                name_uz: item.name_uz,
-                                name_ru: item.name_ru,
-                                price: Number(item.price),
-                              })
-                            }
-                            className="px-3 py-1.5 bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold rounded-xl flex items-center gap-1 active:scale-95"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                            <span>Qo‘shish</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Maxsus istaklar (Wishlist) */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-stone-300 block">
-                {lang === 'ru' ? 'Особые пожелания (Wishlist)' : 'Maxsus istaklar (ixtiyoriy)'}
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {WISHLIST_OPTIONS.map((opt) => {
-                  const isChecked = selectedWishlist.includes(opt.id)
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => toggleWishlist(opt.id)}
-                      className={`p-2.5 rounded-2xl border text-left flex items-center gap-2.5 transition-all active:scale-98 ${
-                        isChecked
-                          ? 'bg-brand-500/20 border-brand-500 text-white shadow-soft-sm'
-                          : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
-                      }`}
-                    >
-                      <span className="text-base">{opt.icon}</span>
-                      <span className="text-xs font-semibold leading-tight">
-                        {lang === 'ru' ? opt.ru : opt.uz}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Navigatsiya Tugmalari */}
-            <div className="flex gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="px-5 py-4 bg-stone-900 hover:bg-stone-800 text-stone-300 font-bold rounded-2xl border border-stone-800 flex items-center gap-1.5"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Ortga</span>
-              </button>
+              {/* BITTGINA KATTA + BRON QILISH TUGMASI */}
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic('medium')
-                  setStep(3)
+                  setStep(1)
+                  setIsCreating(true)
                 }}
-                className="flex-1 py-4 bg-brand-500 hover:bg-brand-600 text-white font-black text-sm rounded-2xl shadow-soft flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
+                className="w-full py-4 px-6 rounded-2xl bg-sky-500 hover:bg-sky-600 active:scale-[0.98] text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2.5 transition-all"
               >
-                <span>{lang === 'ru' ? 'Далее: Контакты и подтверждение' : 'Davom etish: Ma‘lumotlarni kiritish'}</span>
-                <ArrowRight className="w-4 h-4" />
+                <Plus className="w-5 h-5 stroke-[3]" />
+                <span>Yangi stol bron qilish</span>
               </button>
+
+              {/* 3 ta qisqa tushuntirish */}
+              <div className="pt-2 border-t border-stone-100 grid grid-cols-3 gap-2 text-center text-[11px] text-stone-500">
+                <div>
+                  <span className="block text-base mb-0.5">⚡</span>
+                  <span className="font-semibold text-stone-700">1 daqiqada</span>
+                </div>
+                <div>
+                  <span className="block text-base mb-0.5">🍲</span>
+                  <span className="font-semibold text-stone-700">Taom bilan</span>
+                </div>
+                <div>
+                  <span className="block text-base mb-0.5">✅</span>
+                  <span className="font-semibold text-stone-700">Tasdiqlanadi</span>
+                </div>
+              </div>
             </div>
+
+            {/* Avvalgi Bronlar (agar mavjud bo'lsa) */}
+            {myBookings.length > 0 && (
+              <div className="space-y-2.5 pt-2">
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-xs font-black text-stone-700">
+                    Sizning buyurtmalaringiz:
+                  </span>
+                  <span className="text-[11px] text-stone-400">
+                    {myBookings.length} ta bron
+                  </span>
+                </div>
+
+                {myBookings.slice(0, 3).map((b) => (
+                  <div
+                    key={b.id}
+                    className="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs flex items-center justify-between gap-3"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-xs text-stone-900">
+                          {new Date(b.reserved_for).toLocaleDateString('uz-UZ', {
+                            day: 'numeric',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                        <span className="text-[10px] text-stone-500 font-bold">
+                          • {b.people_count} kishi
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-stone-500 block mt-0.5">
+                        {b.table_number ? `Stol #${b.table_number}` : 'Stol ajratilmoqda'}
+                        {b.pre_order_items?.length ? ` • ${b.pre_order_items.length} taom` : ''}
+                      </span>
+                    </div>
+
+                    <span
+                      className={`text-[11px] font-black px-2.5 py-1 rounded-xl border ${
+                        b.status === 'confirmed'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : b.status === 'pending'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-stone-100 text-stone-600 border-stone-200'
+                      }`}
+                    >
+                      {b.status === 'confirmed'
+                        ? 'Tasdiqlangan'
+                        : b.status === 'pending'
+                        ? 'Kutilmoqda'
+                        : 'Yakunlangan'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
         {/* ========================================================
-            3-QADAM: MA'LUMOTLARNI KIRITISH & YAKUNIY BRON CHEKI
+            2. TARTIBLI VA IXCHAM BRON FORMASI (QARI INSONLARGA HAM QULAY)
             ======================================================== */}
-        {step === 3 && (
-          <div className="space-y-6 animate-in fade-in duration-200">
-            <div>
-              <h2 className="text-xl font-black text-white tracking-tight flex items-center gap-2">
-                <User className="w-5 h-5 text-brand-400" />
-                <span>{lang === 'ru' ? 'Контакты и подтверждение' : 'Mijoz ma‘lumotlari va Tasdiqlash'}</span>
-              </h2>
-              <p className="text-xs text-stone-400 mt-1">
-                {lang === 'ru'
-                  ? 'Проверьте детали бронирования перед отправкой администратору'
-                  : 'Broningiz administratorga borishi uchun ma‘lumotlaringizni tasdiqlang'}
-              </p>
-            </div>
-
-            {/* Mijoz Ma'lumotlari Formasi */}
-            <div className="space-y-3 p-4 bg-stone-900/90 border border-stone-800 rounded-3xl">
-              <div>
-                <label className="text-xs font-bold text-stone-300 block mb-1 flex items-center gap-1">
-                  <User className="w-3.5 h-3.5 text-stone-400" />
-                  <span>{lang === 'ru' ? 'Ваше имя *' : 'Ismingiz *'}</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Azizbek Aliyev"
-                  className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-brand-500 transition"
-                />
+        {isCreating && step !== 4 && (
+          <div className="space-y-4 animate-in fade-in duration-200">
+            {/* Bosqich ko'rsatkichi (Sodda 3 ta tab) */}
+            <div className="flex items-center justify-between p-1 bg-stone-200/70 rounded-2xl text-xs font-bold">
+              <div
+                className={`flex-1 py-1.5 text-center rounded-xl transition-all ${
+                  step === 1 ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500'
+                }`}
+              >
+                1. Qachon?
               </div>
-
-              <div>
-                <label className="text-xs font-bold text-stone-300 block mb-1 flex items-center gap-1">
-                  <Phone className="w-3.5 h-3.5 text-stone-400" />
-                  <span>{lang === 'ru' ? 'Номер телефона *' : 'Telefon raqamingiz *'}</span>
-                </label>
-                <input
-                  type="tel"
-                  required
-                  value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
-                  placeholder="+998 90 123 45 67"
-                  className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-brand-500 transition font-mono font-bold"
-                />
+              <div
+                className={`flex-1 py-1.5 text-center rounded-xl transition-all ${
+                  step === 2 ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500'
+                }`}
+              >
+                2. Taomlar
               </div>
-
-              <div>
-                <label className="text-xs font-bold text-stone-300 block mb-1 flex items-center gap-1">
-                  <FileText className="w-3.5 h-3.5 text-stone-400" />
-                  <span>{lang === 'ru' ? 'Примечание к заказу' : 'Oshpazga yoki adminga izoh (ixtiyoriy)'}</span>
-                </label>
-                <textarea
-                  rows={2}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="Masalan: Achchiq bo‘lmasin, gazsiz ichimlik..."
-                  className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-brand-500 transition resize-none"
-                />
+              <div
+                className={`flex-1 py-1.5 text-center rounded-xl transition-all ${
+                  step === 3 ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-500'
+                }`}
+              >
+                3. Tasdiqlash
               </div>
             </div>
 
-            {/* 🎫 BRON KVITANSIYASI / XULOSA CHEKI (Ticket Card) */}
-            <div className="p-5 bg-gradient-to-br from-stone-900 via-stone-900 to-stone-950 border border-stone-800 rounded-3xl space-y-4 shadow-soft relative overflow-hidden">
-              <div className="flex items-center justify-between border-b border-stone-800 pb-3">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-brand-400 block">Bron Xulosasi</span>
-                  <h4 className="text-sm font-extrabold text-white">{data?.restaurant_name || 'Restoran'}</h4>
-                </div>
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 flex items-center gap-1">
-                  <Clock className="w-3 h-3" />
-                  <span>Tasdiqlash kutiladi</span>
-                </span>
-              </div>
+            {/* ─── 1-QADAM: QACHON VA NECHA KISHI? ─── */}
+            {step === 1 && (
+              <div className="space-y-4">
+                {/* 1. Qaysi kuni? */}
+                <div className="bg-white p-4 rounded-3xl border border-stone-200 shadow-xs space-y-2">
+                  <label className="text-xs font-black text-stone-800 flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4 text-sky-500" />
+                    <span>Qaysi kuni borasiz?</span>
+                  </label>
 
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <div>
-                  <span className="text-[11px] text-stone-400 block">Sana va Vaqt:</span>
-                  <span className="font-extrabold text-white">
-                    {dateList[dateOffset].label}, {selectedTime}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[11px] text-stone-400 block">Mehmonlar:</span>
-                  <span className="font-extrabold text-white">{peopleCount} kishilik</span>
-                </div>
-                <div>
-                  <span className="text-[11px] text-stone-400 block">Joy:</span>
-                  <span className="font-extrabold text-white">
-                    {placeMode === 'room' && selectedRoom ? selectedRoom.name : 'Asosiy Zal Stoli'}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[11px] text-stone-400 block">Eslatma:</span>
-                  <span className="font-extrabold text-sky-400">
-                    {reminderMinutes > 0 ? `${reminderMinutes >= 60 ? reminderMinutes / 60 + ' soat' : reminderMinutes + ' daqiqa'} oldin` : 'Eslatma yo‘q'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Tayyorlanish Tartibi */}
-              <div className="p-3 bg-stone-950/80 border border-stone-800 rounded-2xl flex items-center gap-2">
-                <span className="text-base">{preparationTiming === 'ready_on_arrival' ? '🍽️' : '⏳'}</span>
-                <div className="text-xs">
-                  <span className="font-bold text-white block">
-                    {preparationTiming === 'ready_on_arrival'
-                      ? 'Borganimda dasturxonda tayyor bo‘lsin'
-                      : 'Borganimdan keyin yangi pishirilsin'}
-                  </span>
-                  <span className="text-[10px] text-stone-400">Oshpazlar ushbu tartibga muvofiq taomlarni tayyorlaydilar</span>
-                </div>
-              </div>
-
-              {/* Pre-order ovqatlar xulosasi */}
-              {Object.keys(preOrderItems).length > 0 && (
-                <div className="pt-2 border-t border-stone-800 space-y-1">
-                  <div className="flex justify-between text-xs font-bold text-stone-300">
-                    <span>Tanlangan taomlar ({Object.keys(preOrderItems).length} xil):</span>
-                    <span className="font-mono text-brand-400">{preOrderTotal.toLocaleString()} so‘m</span>
-                  </div>
-                  <div className="text-[11px] text-stone-400">
-                    {Object.values(preOrderItems).map((it) => `${it.qty}x ${it.name_uz}`).join(', ')}
+                  <div className="grid grid-cols-3 gap-2">
+                    {dateList.slice(0, 3).map((d) => (
+                      <button
+                        key={d.offset}
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic('light')
+                          setDateOffset(d.offset)
+                        }}
+                        className={`py-3 px-2 rounded-2xl border text-center transition-all active:scale-95 ${
+                          dateOffset === d.offset
+                            ? 'bg-sky-500 text-white border-sky-500 shadow-sm'
+                            : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
+                        }`}
+                      >
+                        <span className="text-xs font-black block">{d.title}</span>
+                        <span className="text-[11px] opacity-80 block mt-0.5">{d.sub}</span>
+                      </button>
+                    ))}
                   </div>
                 </div>
-              )}
-            </div>
 
-            {errorMsg && (
-              <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-bold flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{errorMsg}</span>
+                {/* 2. Soat nechida? */}
+                <div className="bg-white p-4 rounded-3xl border border-stone-200 shadow-xs space-y-2">
+                  <label className="text-xs font-black text-stone-800 flex items-center justify-between">
+                    <span className="flex items-center gap-1.5">
+                      <Clock className="w-4 h-4 text-amber-500" />
+                      <span>Soat nechida?</span>
+                    </span>
+                    <span className="text-xs font-black text-sky-600">{selectedTime} da</span>
+                  </label>
+
+                  <div className="grid grid-cols-4 gap-2">
+                    {mainTimes.map((time) => (
+                      <button
+                        key={time}
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic('light')
+                          setSelectedTime(time)
+                        }}
+                        className={`py-2.5 rounded-xl border text-xs font-bold transition-all active:scale-95 ${
+                          selectedTime === time
+                            ? 'bg-sky-500 text-white border-sky-500 shadow-xs'
+                            : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'
+                        }`}
+                      >
+                        {time}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 3. Necha kishi? */}
+                <div className="bg-white p-4 rounded-3xl border border-stone-200 shadow-xs flex items-center justify-between">
+                  <div>
+                    <span className="text-xs font-black text-stone-800 block flex items-center gap-1.5">
+                      <Users className="w-4 h-4 text-emerald-500" />
+                      <span>Necha kishi bo‘lasiz?</span>
+                    </span>
+                    <span className="text-[11px] text-stone-400">Kattalar va bolalar</span>
+                  </div>
+
+                  <div className="flex items-center gap-3 bg-stone-100 p-1.5 rounded-2xl border border-stone-200">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('light')
+                        setPeopleCount((p) => Math.max(1, p - 1))
+                      }}
+                      className="w-9 h-9 rounded-xl bg-white text-stone-900 flex items-center justify-center font-black shadow-xs active:scale-95"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <span className="text-base font-black text-stone-900 min-w-[32px] text-center">
+                      {peopleCount}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('light')
+                        setPeopleCount((p) => Math.min(30, p + 1))
+                      }}
+                      className="w-9 h-9 rounded-xl bg-white text-stone-900 flex items-center justify-center font-black shadow-xs active:scale-95"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* 4. Eslatma */}
+                <div className="bg-white p-4 rounded-3xl border border-stone-200 shadow-xs flex items-center justify-between">
+                  <div className="pr-2">
+                    <span className="text-xs font-black text-stone-800 block">
+                      Telegram bot eslatsinmi?
+                    </span>
+                    <span className="text-[11px] text-stone-400">
+                      Tashrifingizdan 1 soat oldin bot xabar beradi
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('light')
+                      setReminderMinutes((prev) => (prev > 0 ? 0 : 60))
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-black border transition-all ${
+                      reminderMinutes > 0
+                        ? 'bg-sky-50 text-sky-700 border-sky-300'
+                        : 'bg-stone-100 text-stone-400 border-stone-200'
+                    }`}
+                  >
+                    {reminderMinutes > 0 ? '✓ Ha (1 soat oldin)' : 'Kerak emas'}
+                  </button>
+                </div>
+
+                {/* Keyingi Qadam Tugmasi */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('medium')
+                    setStep(2)
+                  }}
+                  className="w-full py-4 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 active:scale-[0.98]"
+                >
+                  <span>Davom etish: Taomlar</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </div>
             )}
 
-            {/* Navigatsiya Tugmalari */}
-            <div className="flex gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setStep(2)}
-                className="px-5 py-4 bg-stone-900 hover:bg-stone-800 text-stone-300 font-bold rounded-2xl border border-stone-800 flex items-center gap-1.5"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Ortga</span>
-              </button>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={handleCreateReservation}
-                className="flex-1 py-4 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-white font-black text-sm rounded-2xl shadow-soft flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
-              >
-                {submitting ? (
-                  <span>Bron yuborilmoqda...</span>
-                ) : (
-                  <>
-                    <CheckCircle2 className="w-5 h-5" />
-                    <span>{lang === 'ru' ? 'Забронировать стол' : '✅ Stolni bron qilish'}</span>
-                  </>
+            {/* ─── 2-QADAM: TAOMLAR KERAKMI? (IXTIYORIY VA SODDA) ─── */}
+            {step === 2 && (
+              <div className="space-y-4">
+                {/* 2 ta oddiy tanlov */}
+                <div className="bg-white p-4 rounded-3xl border border-stone-200 shadow-xs space-y-3">
+                  <label className="text-xs font-black text-stone-800 block">
+                    Stolda taomlar bo‘lishini xohlaysizmi?
+                  </label>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('light')
+                        setWantsFood(false)
+                      }}
+                      className={`p-3.5 rounded-2xl border text-left transition-all ${
+                        !wantsFood
+                          ? 'bg-sky-50 border-sky-500 text-sky-900 shadow-xs'
+                          : 'bg-stone-50 border-stone-200 text-stone-600'
+                      }`}
+                    >
+                      <span className="text-base block mb-1">❌</span>
+                      <span className="text-xs font-black block">Faqat stol</span>
+                      <span className="text-[10px] text-stone-400 block mt-0.5">
+                        Borganda tanlaymiz
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('light')
+                        setWantsFood(true)
+                      }}
+                      className={`p-3.5 rounded-2xl border text-left transition-all ${
+                        wantsFood
+                          ? 'bg-sky-50 border-sky-500 text-sky-900 shadow-xs'
+                          : 'bg-stone-50 border-stone-200 text-stone-600'
+                      }`}
+                    >
+                      <span className="text-base block mb-1">🍲</span>
+                      <span className="text-xs font-black block">Taom tanlash</span>
+                      <span className="text-[10px] text-stone-400 block mt-0.5">
+                        Dasturxon tayyorlansin
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Agar taom tanlashni xohlasa: */}
+                {wantsFood && (
+                  <div className="space-y-4">
+                    {/* Borganimda tayyor bo'lsin vs Keyin pishirilsin */}
+                    <div className="bg-white p-4 rounded-3xl border border-stone-200 shadow-xs space-y-2.5">
+                      <label className="text-xs font-black text-stone-800 block">
+                        Taomlar qanday tortilsin?
+                      </label>
+
+                      <div className="grid grid-cols-1 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic('light')
+                            setPreparationTiming('ready_on_arrival')
+                          }}
+                          className={`p-3 rounded-2xl border text-left flex items-center gap-3 transition-all ${
+                            preparationTiming === 'ready_on_arrival'
+                              ? 'bg-emerald-50 border-emerald-500 text-emerald-900 shadow-xs'
+                              : 'bg-stone-50 border-stone-200 text-stone-600'
+                          }`}
+                        >
+                          <span className="text-xl">🍽️</span>
+                          <div className="text-xs">
+                            <span className="font-extrabold block text-emerald-800">
+                              Borganimda stolda tayyor tursin
+                            </span>
+                            <span className="text-[11px] text-stone-500">
+                              Kelishingizga issiq taomlar tortib qo‘yiladi
+                            </span>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic('light')
+                            setPreparationTiming('cook_on_arrival')
+                          }}
+                          className={`p-3 rounded-2xl border text-left flex items-center gap-3 transition-all ${
+                            preparationTiming === 'cook_on_arrival'
+                              ? 'bg-amber-50 border-amber-500 text-amber-900 shadow-xs'
+                              : 'bg-stone-50 border-stone-200 text-stone-600'
+                          }`}
+                        >
+                          <span className="text-xl">⏳</span>
+                          <div className="text-xs">
+                            <span className="font-extrabold block text-amber-800">
+                              Borganimdan keyin pishirilsin
+                            </span>
+                            <span className="text-[11px] text-stone-500">
+                              Yetib borganingizdan so‘ng yangi pishiriladi
+                            </span>
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Menyu ro'yxati (oddiy va qulay) */}
+                    <div className="bg-white p-4 rounded-3xl border border-stone-200 shadow-xs space-y-2">
+                      <div className="flex items-center justify-between pb-1 border-b border-stone-100">
+                        <span className="text-xs font-black text-stone-800">
+                          Menyudan taom qo‘shing:
+                        </span>
+                        {preOrderTotal > 0 && (
+                          <span className="text-xs font-black text-emerald-600">
+                            Jami: {preOrderTotal.toLocaleString()} so‘m
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                        {(!menuQuery.data?.categories || menuQuery.data.categories.length === 0) ? (
+                          <p className="text-xs text-stone-400 py-3 text-center">
+                            Restoranda taomlar ro'yxati hozircha bo'sh.
+                          </p>
+                        ) : (
+                          menuQuery.data.categories.flatMap((c) => c.items).slice(0, 10).map((item) => {
+                            const qty = preOrderItems[item.id]?.qty || 0
+                            return (
+                              <div
+                                key={item.id}
+                                className="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 border border-stone-200/80 text-xs"
+                              >
+                                <div className="min-w-0 flex-1 pr-2">
+                                  <span className="font-bold text-stone-900 block truncate">
+                                    {item.name_uz}
+                                  </span>
+                                  <span className="text-[11px] text-stone-500 block">
+                                    {Number(item.price).toLocaleString()} so‘m
+                                  </span>
+                                </div>
+
+                                <div className="flex items-center gap-1.5">
+                                  {qty > 0 ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => removeDish(item.id)}
+                                        className="w-7 h-7 rounded-lg bg-white border border-stone-300 flex items-center justify-center font-black"
+                                      >
+                                        -
+                                      </button>
+                                      <span className="font-black px-1.5">{qty}</span>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          addDish({
+                                            id: item.id,
+                                            name_uz: item.name_uz,
+                                            price: Number(item.price),
+                                          })
+                                        }
+                                        className="w-7 h-7 rounded-lg bg-sky-500 text-white flex items-center justify-center font-black"
+                                      >
+                                        +
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        addDish({
+                                          id: item.id,
+                                          name_uz: item.name_uz,
+                                          price: Number(item.price),
+                                        })
+                                      }
+                                      className="px-2.5 py-1 rounded-lg bg-white border border-stone-300 text-[11px] font-bold text-stone-700 active:scale-95"
+                                    >
+                                      + Qo‘shish
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            )
+                          })
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 )}
-              </button>
-            </div>
+
+                {/* Tugmalar */}
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="px-5 py-4 rounded-2xl bg-stone-200 hover:bg-stone-300 font-bold text-stone-700 text-xs"
+                  >
+                    Ortga
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('medium')
+                      setStep(3)
+                    }}
+                    className="flex-1 py-4 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 active:scale-[0.98]"
+                  >
+                    <span>Davom etish: Ma‘lumotlar</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ─── 3-QADAM: ISM, TELEFON VA TASDIQLASH ─── */}
+            {step === 3 && (
+              <div className="space-y-4">
+                <div className="bg-white p-4 rounded-3xl border border-stone-200 shadow-xs space-y-3">
+                  <h3 className="text-xs font-black text-stone-800">
+                    Mijoz ma‘lumotlari:
+                  </h3>
+
+                  <div>
+                    <label className="text-[11px] font-bold text-stone-600 block mb-1">
+                      Ismingiz *
+                    </label>
+                    <input
+                      type="text"
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      placeholder="Ismingizni kiriting"
+                      className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-900 focus:outline-none focus:border-sky-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-bold text-stone-600 block mb-1">
+                      Telefon raqamingiz *
+                    </label>
+                    <input
+                      type="tel"
+                      value={customerPhone}
+                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      placeholder="+998 90 123 45 67"
+                      className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-900 font-bold font-mono focus:outline-none focus:border-sky-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-bold text-stone-600 block mb-1">
+                      Qo‘shimcha istak (ixtiyoriy)
+                    </label>
+                    <input
+                      type="text"
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder="Masalan: Deraza oldidagi stol bo‘lsin"
+                      className="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2 text-xs text-stone-900 focus:outline-none focus:border-sky-500"
+                    />
+                  </div>
+                </div>
+
+                {/* Kvitansiya Xulosasi */}
+                <div className="bg-sky-50/60 p-4 rounded-3xl border border-sky-200 text-xs space-y-2">
+                  <div className="flex justify-between font-bold text-stone-800 border-b border-sky-200/80 pb-1.5">
+                    <span>Tashrif vaqti:</span>
+                    <span>{dateList[dateOffset].title}, soat {selectedTime}</span>
+                  </div>
+                  <div className="flex justify-between text-stone-600">
+                    <span>Mehmonlar:</span>
+                    <span className="font-bold text-stone-800">{peopleCount} kishi</span>
+                  </div>
+                  <div className="flex justify-between text-stone-600">
+                    <span>Taomlar:</span>
+                    <span className="font-bold text-stone-800">
+                      {wantsFood && Object.keys(preOrderItems).length > 0
+                        ? `${Object.keys(preOrderItems).length} xil taom (${preparationTiming === 'ready_on_arrival' ? 'Kelguncha tayyor' : 'Kelgach pishiriladi'})`
+                        : 'Faqat stol bron'}
+                    </span>
+                  </div>
+                  {wantsFood && preOrderTotal > 0 && (
+                    <div className="flex justify-between font-extrabold text-emerald-700 pt-1 border-t border-sky-200/80">
+                      <span>Taomlar summasi:</span>
+                      <span>{preOrderTotal.toLocaleString()} so‘m</span>
+                    </div>
+                  )}
+                </div>
+
+                {errorMsg && (
+                  <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
+
+                {/* Tasdiqlash Tugmasi */}
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStep(2)}
+                    className="px-5 py-4 rounded-2xl bg-stone-200 hover:bg-stone-300 font-bold text-stone-700 text-xs"
+                  >
+                    Ortga
+                  </button>
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={handleSubmit}
+                    className="flex-1 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-white font-black text-sm shadow-md flex items-center justify-center gap-2 active:scale-[0.98]"
+                  >
+                    {submitting ? (
+                      <span>Yuborilmoqda...</span>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="w-5 h-5" />
+                        <span>✅ Stolni Bron Qilish</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
         {/* ========================================================
-            4-QADAM: MUVAFFAQIYATLI QABUL QILINDI & ADMIN TASDIQLASHI
+            3. 4-QADAM: BRON QABUL QILINDI
             ======================================================== */}
-        {step === 4 && (
-          <div className="space-y-6 text-center animate-in zoom-in-95 duration-300 py-6">
-            <div className="w-20 h-20 bg-emerald-500/20 border-2 border-emerald-500/60 rounded-full mx-auto flex items-center justify-center text-emerald-400 shadow-soft-lg animate-bounce">
-              <CheckCircle2 className="w-10 h-10" />
+        {isCreating && step === 4 && (
+          <div className="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm text-center space-y-4 animate-in zoom-in-95 duration-200">
+            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center text-3xl">
+              ✓
             </div>
 
-            <div className="space-y-1.5">
-              <h2 className="text-2xl font-black text-white tracking-tight">
-                {lang === 'ru' ? 'Бронь успешно отправлена!' : '🎉 Broningiz qabul qilindi!'}
+            <div className="space-y-1">
+              <h2 className="text-lg font-black text-stone-900">
+                🎉 Broningiz qabul qilindi!
               </h2>
-              <p className="text-xs text-stone-300 max-w-sm mx-auto leading-relaxed">
-                Restoran administratoriga bildirishnoma yuborildi. 3-5 daqiqada tasdiq xabari Telegram botingizga boradi.
+              <p className="text-xs text-stone-500 max-w-xs mx-auto">
+                Restoran administratoriga bildirishnoma bordi. 3-5 daqiqada tasdiqlanib, Telegram botingizga xabar yuboriladi.
               </p>
             </div>
 
-            {/* Status Card */}
-            <div className="p-4 bg-stone-900 border border-stone-800 rounded-3xl text-left space-y-3 max-w-md mx-auto">
-              <div className="flex items-center justify-between pb-2 border-b border-stone-800">
-                <span className="text-xs font-bold text-stone-400">Holat:</span>
-                <span className="px-2.5 py-1 rounded-full text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 animate-spin" />
-                  <span>Admin tasdiqlashi kutilmoqda</span>
-                </span>
-              </div>
-
-              <div className="text-xs space-y-1 text-stone-300">
-                <div><b>Tashrif:</b> {dateList[dateOffset].label}, {selectedTime}</div>
-                <div><b>Mehmonlar:</b> {peopleCount} kishi</div>
-                <div><b>Tayyorlanish:</b> {preparationTiming === 'ready_on_arrival' ? 'Borganida dasturxonda tayyor' : 'Kelgach pishiriladi'}</div>
-                {preOrderTotal > 0 && <div><b>Taomlar summasi:</b> {preOrderTotal.toLocaleString()} so‘m</div>}
-              </div>
+            <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200 text-xs text-stone-600 space-y-1 text-left">
+              <div><b>Vaqt:</b> {dateList[dateOffset].title}, {selectedTime}</div>
+              <div><b>Mehmonlar:</b> {peopleCount} kishi</div>
+              <div><b>Holat:</b> <span className="text-amber-600 font-bold">Admin tasdiqlashi kutilmoqda</span></div>
             </div>
 
-            {/* Harakat tugmalari */}
-            <div className="space-y-2.5 pt-4 max-w-md mx-auto">
+            <div className="space-y-2 pt-2">
               <button
                 type="button"
                 onClick={() => {
@@ -1175,23 +894,25 @@ export default function ReservationPage() {
                     // ignore
                   }
                 }}
-                className="w-full py-4 bg-brand-500 hover:bg-brand-600 text-white font-black text-sm rounded-2xl shadow-soft"
+                className="w-full py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-xs"
               >
-                📱 Telegram Botga Qaytish
+                📱 Telegram Botga qaytish
               </button>
 
               <button
                 type="button"
-                onClick={() => navigate(`/r/${rid}/my-bookings`)}
-                className="w-full py-3.5 bg-stone-900 hover:bg-stone-800 text-stone-300 font-bold text-xs rounded-2xl border border-stone-800 flex items-center justify-center gap-2"
+                onClick={() => {
+                  setIsCreating(false)
+                  setStep(1)
+                }}
+                className="w-full py-3 rounded-2xl bg-stone-100 text-stone-700 font-bold text-xs hover:bg-stone-200"
               >
-                <BookmarkCheck className="w-4 h-4 text-brand-400" />
-                <span>Mening Bronlarim Ro‘yxati</span>
+                Barcha bronlarimni ko‘rish
               </button>
             </div>
           </div>
         )}
-      </div>
+      </main>
     </div>
   )
 }

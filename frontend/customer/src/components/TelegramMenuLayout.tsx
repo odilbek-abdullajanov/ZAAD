@@ -321,36 +321,31 @@ export default function TelegramMenuLayout({
 
       {/* ─── 4. MAIN CONTENT AREA ─── */}
       <main className="max-w-md mx-auto px-4 pt-3.5 space-y-5">
-        {/* Quick Stol & Dasturxon Bron Banner */}
+        {/* Clean Stol & Dasturxon Bron Banner */}
         {!searchQuery && (
           <div
             onClick={() => {
               triggerHaptic('medium')
               onGoBook()
             }}
-            className="p-4 rounded-3xl bg-gradient-to-r from-amber-500/20 via-rose-500/15 to-sky-500/20 border border-amber-500/40 dark:border-amber-500/30 shadow-soft cursor-pointer active:scale-[0.99] transition-all relative overflow-hidden"
+            className="p-3.5 rounded-2xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 shadow-xs cursor-pointer active:scale-[0.99] transition-all flex items-center justify-between gap-3"
           >
-            <div className="flex items-center justify-between gap-3">
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-white uppercase tracking-wider">
-                    Aqlli Tizim
-                  </span>
-                  <span className="text-xs font-black text-amber-600 dark:text-amber-400">
-                    ⚡ Stol & Dasturxon Bron Qilish
-                  </span>
-                </div>
-                <h3 className="text-sm font-black text-stone-900 dark:text-white leading-snug">
-                  Stol band qilib, taomlarni oldindan tanlang
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 text-xl font-bold border border-sky-100 dark:border-sky-900/40">
+                📅
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-xs font-black text-stone-900 dark:text-white truncate">
+                  Stol band qilish (Bron)
                 </h3>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-tight">
-                  "Borganimda tayyor bo‘lsin" rejimi bilan kutmasdan ovqatlaning
+                <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate">
+                  O‘zingizga qulay vaqt va joyni tanlang
                 </p>
               </div>
-              <div className="w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-soft animate-pulse">
-                <Calendar className="w-5 h-5" />
-              </div>
             </div>
+            <span className="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-black shrink-0 shadow-xs">
+              + Bron qilish
+            </span>
           </div>
         )}
         {/* Search Query Header (if active) */}
