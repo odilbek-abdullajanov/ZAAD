@@ -72,25 +72,15 @@ function getCustomerBaseUrl(): string {
   return 'http://localhost:5174'
 }
 
-export type DesignChannel = 'table' | 'webapp'
-
-export const TABLE_TABS = [
+export const THEME_TABS = [
   { id: 'templates', label: 'Andozalar (Presets)', icon: Grid3x3 },
   { id: 'colors', label: 'Ranglar & Fon', icon: Palette },
-  { id: 'layout', label: 'Stol Layouti', icon: Layout },
+  { id: 'layout', label: 'Menyu Layouti', icon: Layout },
   { id: 'service', label: 'Ofitsiant & Charx', icon: UtensilsCrossed },
   { id: 'text', label: 'Matn & Rasmlar', icon: FileText },
 ] as const
 
-export const WEBAPP_TABS = [
-  { id: 'webapp_presets', label: 'WebApp Mavzulari', icon: Sparkles },
-  { id: 'webapp_cards', label: 'Taomlar & Toifalar', icon: LayoutGrid },
-  { id: 'webapp_header', label: 'Sarlavha & Qidiruv', icon: Search },
-  { id: 'webapp_features', label: 'Maxsus Imkoniyatlar', icon: Sliders },
-] as const
-
-export type TableTabId = (typeof TABLE_TABS)[number]['id']
-export type WebappTabId = (typeof WEBAPP_TABS)[number]['id']
+export type ThemeTabId = (typeof THEME_TABS)[number]['id']
 
 const LAYOUT_LABELS: Record<string, { uz: string; ru: string }> = {
   classic: { uz: 'Klassik', ru: 'Классический' },
@@ -1235,658 +1225,6 @@ function TextTab({
   )
 }
 
-function WebappPresetsTab({
-  theme,
-  patch,
-  lang,
-}: {
-  theme: RestaurantTheme
-  patch: (delta: Partial<RestaurantTheme>) => void
-  lang: 'uz' | 'ru'
-}) {
-  const [showPrimaryPicker, setShowPrimaryPicker] = useState(false)
-  const [showAccentPicker, setShowAccentPicker] = useState(false)
-
-  const PRESETS = [
-    {
-      id: 'telegram_native',
-      title: 'Telegram Native Clean',
-      desc:
-        lang === 'uz'
-          ? 'Telegram interfeysiga to‘liq mos, yengil va tezkor toza ko‘rinish'
-          : 'В стиле нативного Telegram, легкий и чистый',
-      icon: '⚡',
-      badge: 'Telegram Tavsiya 🔥',
-      config: {
-        webapp_theme_mode: 'telegram_native',
-        webapp_header_style: 'compact',
-        webapp_card_style: 'grid',
-        webapp_category_style: 'pill',
-        webapp_primary_color: '#0088cc',
-        webapp_accent_color: '#10b981',
-      },
-    },
-    {
-      id: 'dark_luxury',
-      title: 'Luxury Dark (Tungi Luks)',
-      desc:
-        lang === 'uz'
-          ? 'Qora fon, oltin va neon aksentlar bilan premium tungi rejim'
-          : 'Черный фон, золото и неон',
-      icon: '🌑',
-      badge: 'VIP ✨',
-      config: {
-        webapp_theme_mode: 'dark_luxury',
-        webapp_header_style: 'compact',
-        webapp_card_style: 'grid',
-        webapp_category_style: 'pill',
-        webapp_primary_color: '#f59e0b',
-        webapp_accent_color: '#eab308',
-      },
-    },
-    {
-      id: 'light_clean',
-      title: 'Clean Light (Yorug‘ & Toza)',
-      desc:
-        lang === 'uz'
-          ? 'Yorqin oppoq fon, yumshoq soyalar va yangi taassurot'
-          : 'Светлый чистый фон',
-      icon: '☀️',
-      badge: 'Yorqin 🌟',
-      config: {
-        webapp_theme_mode: 'light_clean',
-        webapp_header_style: 'compact',
-        webapp_card_style: 'grid',
-        webapp_category_style: 'pill',
-        webapp_primary_color: '#10b981',
-        webapp_accent_color: '#06b6d4',
-      },
-    },
-    {
-      id: 'liquid_glass',
-      title: 'Liquid Glass (VisionOS Muzli Shisha)',
-      desc:
-        lang === 'uz'
-          ? 'Shaffof blur, muzli shisha kartochkalar va neon nurlar'
-          : 'Стеклянный эффект и блюр',
-      icon: '💎',
-      badge: 'VisionOS 🔮',
-      config: {
-        webapp_theme_mode: 'liquid_glass',
-        webapp_header_style: 'banner',
-        webapp_card_style: 'grid',
-        webapp_category_style: 'pill',
-        webapp_primary_color: '#38bdf8',
-        webapp_accent_color: '#818cf8',
-      },
-    },
-  ]
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <div className="flex items-center gap-2 mb-3 text-sky-600 dark:text-sky-400">
-          <Sparkles className="w-4 h-4" />
-          <h3 className="text-sm font-bold">
-            {lang === 'uz'
-              ? '1-Bosishda Telegram WebApp Uslubini Tanlash'
-              : 'Выбор стиля Telegram WebApp в 1 клик'}
-          </h3>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {PRESETS.map((p) => {
-            const isSelected =
-              (theme.webapp_theme_mode || 'telegram_native') === p.id
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => patch(p.config as any)}
-                className={`p-4 rounded-2xl border-2 text-left transition-all relative flex flex-col justify-between ${
-                  isSelected
-                    ? 'border-sky-500 bg-sky-50/60 dark:bg-sky-950/40 shadow-md ring-2 ring-sky-500/20'
-                    : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-surface hover:border-sky-300 dark:hover:border-stone-700'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-2xl">{p.icon}</span>
-                    <span className="text-xs font-bold text-stone-900 dark:text-white">
-                      {p.title}
-                    </span>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 text-[10px] font-bold">
-                    {p.badge}
-                  </span>
-                </div>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
-                  {p.desc}
-                </p>
-                {isSelected && (
-                  <div className="mt-3 flex items-center gap-1.5 text-xs font-bold text-sky-600 dark:text-sky-400">
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Faol uslub</span>
-                  </div>
-                )}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      <div className="border-t border-stone-200/80 dark:border-stone-800 pt-5">
-        <h3 className="text-sm font-bold text-stone-900 dark:text-white mb-3 flex items-center gap-2">
-          🎨 Telegram WebApp Maxsus Ranglari
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <SectionCard
-            title={
-              lang === 'uz'
-                ? 'Asosiy Tugma & Header Rangi'
-                : 'Основной цвет кнопок и шапки'
-            }
-          >
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowPrimaryPicker(!showPrimaryPicker)}
-                  className="w-10 h-10 rounded-xl border-2 border-white shadow-md ring-1 ring-stone-200 shrink-0 cursor-pointer"
-                  style={{
-                    background: theme.webapp_primary_color || '#0088cc',
-                  }}
-                />
-                <input
-                  type="text"
-                  value={theme.webapp_primary_color || '#0088cc'}
-                  onChange={(e) =>
-                    patch({ webapp_primary_color: e.target.value })
-                  }
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 font-mono text-stone-900 dark:text-white"
-                />
-              </div>
-              {showPrimaryPicker && (
-                <div className="pt-2">
-                  <HexColorPicker
-                    color={theme.webapp_primary_color || '#0088cc'}
-                    onChange={(c) => patch({ webapp_primary_color: c })}
-                  />
-                </div>
-              )}
-            </div>
-          </SectionCard>
-
-          <SectionCard
-            title={
-              lang === 'uz' ? 'Aksent & Narxlar Rangi' : 'Цвет акцентов и цен'
-            }
-          >
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowAccentPicker(!showAccentPicker)}
-                  className="w-10 h-10 rounded-xl border-2 border-white shadow-md ring-1 ring-stone-200 shrink-0 cursor-pointer"
-                  style={{ background: theme.webapp_accent_color || '#10b981' }}
-                />
-                <input
-                  type="text"
-                  value={theme.webapp_accent_color || '#10b981'}
-                  onChange={(e) =>
-                    patch({ webapp_accent_color: e.target.value })
-                  }
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 font-mono text-stone-900 dark:text-white"
-                />
-              </div>
-              {showAccentPicker && (
-                <div className="pt-2">
-                  <HexColorPicker
-                    color={theme.webapp_accent_color || '#10b981'}
-                    onChange={(c) => patch({ webapp_accent_color: c })}
-                  />
-                </div>
-              )}
-            </div>
-          </SectionCard>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function WebappCardsTab({
-  theme,
-  patch,
-  lang,
-}: {
-  theme: RestaurantTheme
-  patch: (delta: Partial<RestaurantTheme>) => void
-  lang: 'uz' | 'ru'
-}) {
-  return (
-    <div className="space-y-6">
-      <SectionCard
-        title={
-          lang === 'uz'
-            ? '🍱 Telegram Taom Kartochkalari Formati'
-            : '🍱 Формат карточек блюд'
-        }
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {[
-            {
-              id: 'grid',
-              title: '2 Ustunli Grid (Tavsiya 🔥)',
-              desc: 'Yonma-yon 2 ta kartochka, taomlar tez topiladi va ekranni to‘ldiradi',
-              icon: '📐',
-            },
-            {
-              id: 'expanded',
-              title: 'Katta Kengaytirilgan Kartochka',
-              desc: 'Katta rasm yuqorida, to‘liq tavsif va narx pastda',
-              icon: '🍱',
-            },
-            {
-              id: 'horizontal',
-              title: 'Gorizontal Qator (Ixcham)',
-              desc: 'Chapda rasm, o‘ngda nom va tezkor + tugmasi',
-              icon: '📋',
-            },
-          ].map((opt) => {
-            const isSelected = (theme.webapp_card_style || 'grid') === opt.id
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => patch({ webapp_card_style: opt.id as any })}
-                className={`p-3.5 rounded-2xl border-2 text-left transition-all ${
-                  isSelected
-                    ? 'border-sky-500 bg-sky-50/60 dark:bg-sky-950/40 shadow-sm'
-                    : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800/80 hover:border-sky-300'
-                }`}
-              >
-                <span className="text-xl block mb-1">{opt.icon}</span>
-                <span className="text-xs font-bold text-stone-900 dark:text-white block">
-                  {opt.title}
-                </span>
-                <span className="text-[10px] text-stone-500 dark:text-stone-400 block mt-1 leading-relaxed">
-                  {opt.desc}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      </SectionCard>
-
-      <SectionCard
-        title={
-          lang === 'uz' ? '💊 Toifalar (Kategoriya) Ko‘rinishi' : '💊 Стиль категорий'
-        }
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {[
-            {
-              id: 'pill',
-              title: 'Suyuq Pilla (Liquid Pill)',
-              desc: 'Gorizontal silliq suriluvchi yumaloq kapsula tugmalar',
-              icon: '💊',
-            },
-            {
-              id: 'scroll',
-              title: 'Yopishqoq Lenta (Scroll)',
-              desc: 'Sahifa surilganda tepada qotib turuvchi toifalar',
-              icon: '📜',
-            },
-            {
-              id: 'chip',
-              title: 'Ixcham Chip Kapsulalar',
-              desc: 'Joy tejovchi kichik kapsulalar',
-              icon: '🗂️',
-            },
-          ].map((opt) => {
-            const isSelected =
-              (theme.webapp_category_style || 'pill') === opt.id
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => patch({ webapp_category_style: opt.id as any })}
-                className={`p-3.5 rounded-2xl border-2 text-left transition-all ${
-                  isSelected
-                    ? 'border-sky-500 bg-sky-50/60 dark:bg-sky-950/40 shadow-sm'
-                    : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800/80 hover:border-sky-300'
-                }`}
-              >
-                <span className="text-xl block mb-1">{opt.icon}</span>
-                <span className="text-xs font-bold text-stone-900 dark:text-white block">
-                  {opt.title}
-                </span>
-                <span className="text-[10px] text-stone-500 dark:text-stone-400 block mt-1 leading-relaxed">
-                  {opt.desc}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      </SectionCard>
-    </div>
-  )
-}
-
-function WebappHeaderTab({
-  theme,
-  patch,
-  lang,
-}: {
-  theme: RestaurantTheme
-  patch: (delta: Partial<RestaurantTheme>) => void
-  lang: 'uz' | 'ru'
-}) {
-  return (
-    <div className="space-y-6">
-      <SectionCard
-        title={
-          lang === 'uz'
-            ? '🏠 Telegram Bosh Sarlavhasi (Header) Uslubi'
-            : '🏠 Стиль шапки Telegram'
-        }
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {[
-            {
-              id: 'compact',
-              title: 'Ixcham Mini-Header (Telegram uchun qulay)',
-              desc: 'Kichik logo, restoran nomi, status va qidiruv — ekranni tejaydi',
-              icon: '📱',
-            },
-            {
-              id: 'banner',
-              title: 'Vizual Katta Banner',
-              desc: 'Katta fon rasmi va restoran sarlavhasi bilan',
-              icon: '🖼️',
-            },
-            {
-              id: 'minimal',
-              title: 'Ultra-Minimal',
-              desc: 'Faqat restoran nomi va til tanlash tugmasi',
-              icon: '◻️',
-            },
-          ].map((opt) => {
-            const isSelected = (theme.webapp_header_style || 'compact') === opt.id
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => patch({ webapp_header_style: opt.id as any })}
-                className={`p-3.5 rounded-2xl border-2 text-left transition-all ${
-                  isSelected
-                    ? 'border-sky-500 bg-sky-50/60 dark:bg-sky-950/40 shadow-sm'
-                    : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800/80 hover:border-sky-300'
-                }`}
-              >
-                <span className="text-xl block mb-1">{opt.icon}</span>
-                <span className="text-xs font-bold text-stone-900 dark:text-white block">
-                  {opt.title}
-                </span>
-                <span className="text-[10px] text-stone-500 dark:text-stone-400 block mt-1 leading-relaxed">
-                  {opt.desc}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      </SectionCard>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <SectionCard
-          title={
-            lang === 'uz'
-              ? '🔍 Jonli Qidiruv Maydoni (Instant Search)'
-              : '🔍 Строка поиска'
-          }
-        >
-          <div className="flex gap-2 p-1.5 bg-surface-elevated/40 border rounded-xl">
-            <button
-              type="button"
-              onClick={() => patch({ webapp_show_search: true })}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                theme.webapp_show_search !== false
-                  ? 'bg-sky-500 text-white shadow-sm'
-                  : 'text-stone-500 hover:bg-black/5 dark:hover:bg-white/5'
-              }`}
-            >
-              {lang === 'uz' ? 'Yoqilgan (Tavsiya)' : 'Включено'}
-            </button>
-            <button
-              type="button"
-              onClick={() => patch({ webapp_show_search: false })}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                theme.webapp_show_search === false
-                  ? 'bg-sky-500 text-white shadow-sm'
-                  : 'text-stone-500 hover:bg-black/5 dark:hover:bg-white/5'
-              }`}
-            >
-              {lang === 'uz' ? 'O‘chirilgan' : 'Выключено'}
-            </button>
-          </div>
-          <p className="text-[10px] text-stone-400 mt-2">
-            Mijozlar qidiruv yozganida taomlar darhol filtrlanadi.
-          </p>
-        </SectionCard>
-
-        <SectionCard
-          title={
-            lang === 'uz'
-              ? '⭐ Bugungi Tavsiyalar (Specials) Karuseli'
-              : '⭐ Блюда дня'
-          }
-        >
-          <div className="flex gap-2 p-1.5 bg-surface-elevated/40 border rounded-xl">
-            <button
-              type="button"
-              onClick={() => patch({ webapp_show_specials: true })}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                theme.webapp_show_specials !== false
-                  ? 'bg-sky-500 text-white shadow-sm'
-                  : 'text-stone-500 hover:bg-black/5 dark:hover:bg-white/5'
-              }`}
-            >
-              {lang === 'uz' ? 'Ko‘rsatilsin' : 'Показывать'}
-            </button>
-            <button
-              type="button"
-              onClick={() => patch({ webapp_show_specials: false })}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                theme.webapp_show_specials === false
-                  ? 'bg-sky-500 text-white shadow-sm'
-                  : 'text-stone-500 hover:bg-black/5 dark:hover:bg-white/5'
-              }`}
-            >
-              {lang === 'uz' ? 'Yashirilsin' : 'Скрыть'}
-            </button>
-          </div>
-          <p className="text-[10px] text-stone-400 mt-2">
-            Chef tavsiyasi va hit taomlar yuqori qismda gorizontal suriluvchi
-            karuseldan joy oladi.
-          </p>
-        </SectionCard>
-      </div>
-    </div>
-  )
-}
-
-function WebappFeaturesTab({
-  theme,
-  patch,
-  lang,
-}: {
-  theme: RestaurantTheme
-  patch: (delta: Partial<RestaurantTheme>) => void
-  lang: 'uz' | 'ru'
-}) {
-  return (
-    <div className="space-y-6">
-      <SectionCard
-        title={
-          lang === 'uz'
-            ? '⚡ Telegram Haptic Feedback (Telefon Vibratsiyasi)'
-            : '⚡ Вибрация (Haptic feedback)'
-        }
-      >
-        <div className="flex gap-2 p-1.5 bg-surface-elevated/40 border rounded-xl max-w-sm">
-          <button
-            type="button"
-            onClick={() => patch({ webapp_haptic_enabled: true })}
-            className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-              theme.webapp_haptic_enabled !== false
-                ? 'bg-sky-500 text-white shadow-sm'
-                : 'text-stone-500 hover:bg-black/5 dark:hover:bg-white/5'
-            }`}
-          >
-            {lang === 'uz' ? 'Yoqilgan (Tavsiya 🔥)' : 'Включено'}
-          </button>
-          <button
-            type="button"
-            onClick={() => patch({ webapp_haptic_enabled: false })}
-            className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-              theme.webapp_haptic_enabled === false
-                ? 'bg-sky-500 text-white shadow-sm'
-                : 'text-stone-500 hover:bg-black/5 dark:hover:bg-white/5'
-            }`}
-          >
-            {lang === 'uz' ? 'O‘chirilgan' : 'Выключено'}
-          </button>
-        </div>
-        <p className="text-[10px] text-stone-400 mt-2">
-          Mijoz savatga taom qo‘shganda yoki kategoriyani bosganda telefonda
-          yoqimli yengil vibratsiya bo‘ladi.
-        </p>
-      </SectionCard>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <SectionCard
-          title={
-            lang === 'uz'
-              ? '👑 Set Dasturxon To‘plamlari'
-              : '👑 Отображение Сетов'
-          }
-        >
-          <div className="space-y-2">
-            {[
-              { id: 'cards', title: 'Katta Kartochkalar', icon: '🎁' },
-              { id: 'grid', title: 'Ixcham 2 Ustun', icon: '📐' },
-              { id: 'compact', title: 'Minimal Qatorlar', icon: '📋' },
-            ].map((opt) => {
-              const isSelected = (theme.webapp_sets_style || 'cards') === opt.id
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => patch({ webapp_sets_style: opt.id as any })}
-                  className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition-all ${
-                    isSelected
-                      ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/40 font-bold'
-                      : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 text-xs">
-                    <span>{opt.icon}</span>
-                    <span className="text-stone-900 dark:text-white">
-                      {opt.title}
-                    </span>
-                  </div>
-                  {isSelected && <span className="text-sky-600 font-bold">✓</span>}
-                </button>
-              )
-            })}
-          </div>
-        </SectionCard>
-
-        <SectionCard
-          title={
-            lang === 'uz'
-              ? '🌸 Wishlist (Maxsus Istaklar)'
-              : '🌸 Вид Вишлиста'
-          }
-        >
-          <div className="space-y-2">
-            {[
-              { id: 'chips', title: 'Emotsional Badge‘lar', icon: '✨' },
-              { id: 'checkbox', title: 'Klassik Checkbox', icon: '☑️' },
-            ].map((opt) => {
-              const isSelected =
-                (theme.webapp_wishlist_style || 'chips') === opt.id
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() =>
-                    patch({ webapp_wishlist_style: opt.id as any })
-                  }
-                  className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition-all ${
-                    isSelected
-                      ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/40 font-bold'
-                      : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 text-xs">
-                    <span>{opt.icon}</span>
-                    <span className="text-stone-900 dark:text-white">
-                      {opt.title}
-                    </span>
-                  </div>
-                  {isSelected && <span className="text-sky-600 font-bold">✓</span>}
-                </button>
-              )
-            })}
-          </div>
-        </SectionCard>
-
-        <SectionCard
-          title={
-            lang === 'uz'
-              ? '💳 Depozit Karta Ko‘rinishi'
-              : '💳 Вид Карты Предоплаты'
-          }
-        >
-          <div className="space-y-2">
-            {[
-              { id: 'card_chip', title: 'Bank Karta Chip', icon: '💳' },
-              { id: 'text', title: 'Sodda Matn', icon: '📄' },
-            ].map((opt) => {
-              const isSelected =
-                (theme.webapp_card_display || 'card_chip') === opt.id
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() =>
-                    patch({ webapp_card_display: opt.id as any })
-                  }
-                  className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition-all ${
-                    isSelected
-                      ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/40 font-bold'
-                      : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-800'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 text-xs">
-                    <span>{opt.icon}</span>
-                    <span className="text-stone-900 dark:text-white">
-                      {opt.title}
-                    </span>
-                  </div>
-                  {isSelected && <span className="text-sky-600 font-bold">✓</span>}
-                </button>
-              )
-            })}
-          </div>
-        </SectionCard>
-      </div>
-    </div>
-  )
-}
-
 /* ─── Main Page Component ─── */
 
 export function ThemePage() {
@@ -1895,9 +1233,7 @@ export function ThemePage() {
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const [savedMsg, setSavedMsg] = useState<string | null>(null)
   const [lang, setLang] = useState<'uz' | 'ru'>('uz')
-  const [designChannel, setDesignChannel] = useState<DesignChannel>('table')
-  const [tableTab, setTableTab] = useState<TableTabId>('templates')
-  const [webappTab, setWebappTab] = useState<WebappTabId>('webapp_presets')
+  const [activeTab, setActiveTab] = useState<ThemeTabId>('templates')
   const [showPreview, setShowPreview] = useState(false)
 
   const { data: selfResto } = useQuery({
@@ -1931,10 +1267,10 @@ export function ThemePage() {
     const w = iframeRef.current?.contentWindow
     if (!w) return
     w.postMessage(
-      { type: 'theme-preview', payload: history.theme, mode: designChannel },
+      { type: 'theme-preview', payload: history.theme, mode: 'table' },
       '*'
     )
-  }, [history.theme, designChannel])
+  }, [history.theme])
 
   // Iframe'ga font link yuborish
   useEffect(() => {
@@ -2038,7 +1374,7 @@ export function ThemePage() {
   }
 
   const rid = me?.restaurant_id || selfResto?.id || 'demo'
-  const iframeUrl = `${getCustomerBaseUrl()}/r/${rid}/preview?mode=${designChannel}`
+  const iframeUrl = `${getCustomerBaseUrl()}/r/${rid}/preview?mode=table`
   const newTabUrl = `${iframeUrl}&theme=${encodeURIComponent(JSON.stringify(history.theme))}`
 
   return (
@@ -2139,180 +1475,72 @@ export function ThemePage() {
         <div
           className={`min-w-0 w-full ${showPreview ? 'hidden lg:block' : ''}`}
         >
-          {/* Sticky Top Bar for Channel Switcher & SubTabs */}
-          <div className="sticky top-0 z-30 bg-[#FDFCF8]/95 dark:bg-[#1C1917]/95 backdrop-blur-md pt-1 pb-3 mb-4 space-y-3">
-            {/* Top Primary Module Switcher: Oshxona QR vs Telegram Bot WebApp */}
-            <div className="p-1.5 rounded-3xl bg-stone-100 dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
-              <div className="grid grid-cols-2 gap-1.5">
+          {/* Sticky Top Bar for Tabs */}
+          <div className="sticky top-0 z-30 bg-[#FDFCF8]/95 dark:bg-[#1C1917]/95 backdrop-blur-md pt-1 pb-3 mb-4">
+            <div className="bg-stone-100 dark:bg-stone-900 rounded-2xl border border-stone-200/80 dark:border-stone-800 p-1.5 flex gap-1.5 shadow-soft-sm overflow-x-auto no-scrollbar">
+              {THEME_TABS.map(({ id, label, icon: Icon }) => (
                 <button
+                  key={id}
                   type="button"
                   onClick={() => {
-                    setDesignChannel('table')
-                    scrollPreview('top')
+                    setActiveTab(id)
+                    if (id === 'layout' || id === 'templates') scrollPreview('top')
                   }}
-                  className={`py-3 px-3 sm:px-4 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2.5 transition-all ${
-                    designChannel === 'table'
-                      ? 'bg-white dark:bg-[#24211E] text-stone-900 dark:text-white shadow-soft-md border border-stone-200/90 dark:border-stone-700 ring-2 ring-emerald-500/20'
-                      : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-black/5 dark:hover:bg-white/5'
+                  className={`flex-1 min-w-max inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all duration-200 font-outfit ${
+                    activeTab === id
+                      ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
+                      : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
                   }`}
                 >
-                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${designChannel === 'table' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400' : 'bg-stone-200/60 text-stone-500'}`}>
-                    <UtensilsCrossed className="w-4 h-4" />
-                  </div>
-                  <div className="text-left">
-                    <div className="leading-tight font-extrabold text-xs sm:text-sm">🍽️ Oshxona & Stol QR</div>
-                    <div className="text-[10px] font-normal text-stone-400 hidden sm:block">Stol QR menyusi dizayni</div>
-                  </div>
+                  <Icon className="w-4 h-4" />
+                  <span>{label}</span>
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDesignChannel('webapp')
-                    scrollPreview('top')
-                  }}
-                  className={`py-3 px-3 sm:px-4 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2.5 transition-all ${
-                    designChannel === 'webapp'
-                      ? 'bg-white dark:bg-[#24211E] text-sky-950 dark:text-sky-200 shadow-soft-md border border-sky-200 dark:border-sky-800 ring-2 ring-sky-500/30'
-                      : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 hover:bg-black/5 dark:hover:bg-white/5'
-                  }`}
-                >
-                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${designChannel === 'webapp' ? 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400' : 'bg-stone-200/60 text-stone-500'}`}>
-                    <Smartphone className="w-4 h-4" />
-                  </div>
-                  <div className="text-left">
-                    <div className="leading-tight font-extrabold text-xs sm:text-sm">📱 Telegram WebApp</div>
-                    <div className="text-[10px] font-normal text-stone-400 hidden sm:block">Telegram bot menyusi dizayni</div>
-                  </div>
-                </button>
-              </div>
+              ))}
             </div>
-
-            {/* SubTab bar */}
-            {designChannel === 'table' ? (
-              <div className="bg-stone-100 dark:bg-stone-900 rounded-2xl border border-stone-200/80 dark:border-stone-800 p-1.5 flex gap-1.5 shadow-soft-sm overflow-x-auto no-scrollbar">
-                {TABLE_TABS.map(({ id, label, icon: Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      setTableTab(id)
-                      if (id === 'layout' || id === 'templates') scrollPreview('top')
-                    }}
-                    className={`flex-1 min-w-max inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all duration-200 font-outfit ${
-                      tableTab === id
-                        ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
-                        : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span>{label}</span>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div className="bg-sky-50/60 dark:bg-sky-950/40 rounded-2xl border border-sky-200/80 dark:border-sky-900/50 p-1.5 flex gap-1.5 shadow-soft-sm overflow-x-auto no-scrollbar">
-                {WEBAPP_TABS.map(({ id, label, icon: Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      setWebappTab(id)
-                      scrollPreview('top')
-                    }}
-                    className={`flex-1 min-w-max inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all duration-200 font-outfit ${
-                      webappTab === id
-                        ? 'bg-sky-100 text-sky-900 border border-sky-300 shadow-soft-sm font-bold dark:bg-sky-900/60 dark:text-sky-200 dark:border-sky-700'
-                        : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white font-medium'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span>{label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
 
           {/* Tab content */}
           <div className="min-h-[400px]">
-            {designChannel === 'table' && (
-              <>
-                {tableTab === 'templates' && templates && (
-                  <TemplatesTab
-                    templates={templates}
-                    selectedId={history.theme.template_id}
-                    onSelect={(tmpl) => {
-                      applyTemplate(tmpl)
-                      scrollPreview('top')
-                    }}
-                    lang={lang}
-                  />
-                )}
-                {tableTab === 'templates' && !templates && (
-                  <div className="flex items-center justify-center h-40 text-stone-400 dark:text-stone-500">
-                    <RefreshCw className="w-5 h-5 animate-spin mr-2" />
-                    Templatelar yuklanmoqda...
-                  </div>
-                )}
-                {tableTab === 'colors' && (
-                  <ColorsTab theme={history.theme} patch={smartPatch} />
-                )}
-                {tableTab === 'layout' && (
-                  <LayoutTab
-                    theme={history.theme}
-                    patch={smartPatch}
-                    lang={lang}
-                  />
-                )}
-                {tableTab === 'service' && (
-                  <ServiceTab
-                    theme={history.theme}
-                    patch={smartPatch}
-                    lang={lang}
-                  />
-                )}
-                {tableTab === 'text' && (
-                  <TextTab
-                    theme={history.theme}
-                    patch={smartPatch}
-                    lang={lang}
-                  />
-                )}
-              </>
+            {activeTab === 'templates' && templates && (
+              <TemplatesTab
+                templates={templates}
+                selectedId={history.theme.template_id}
+                onSelect={(tmpl) => {
+                  applyTemplate(tmpl)
+                  scrollPreview('top')
+                }}
+                lang={lang}
+              />
             )}
-
-            {designChannel === 'webapp' && (
-              <>
-                {webappTab === 'webapp_presets' && (
-                  <WebappPresetsTab
-                    theme={history.theme}
-                    patch={smartPatch}
-                    lang={lang}
-                  />
-                )}
-                {webappTab === 'webapp_cards' && (
-                  <WebappCardsTab
-                    theme={history.theme}
-                    patch={smartPatch}
-                    lang={lang}
-                  />
-                )}
-                {webappTab === 'webapp_header' && (
-                  <WebappHeaderTab
-                    theme={history.theme}
-                    patch={smartPatch}
-                    lang={lang}
-                  />
-                )}
-                {webappTab === 'webapp_features' && (
-                  <WebappFeaturesTab
-                    theme={history.theme}
-                    patch={smartPatch}
-                    lang={lang}
-                  />
-                )}
-              </>
+            {activeTab === 'templates' && !templates && (
+              <div className="flex items-center justify-center h-40 text-stone-400 dark:text-stone-500">
+                <RefreshCw className="w-5 h-5 animate-spin mr-2" />
+                Templatelar yuklanmoqda...
+              </div>
+            )}
+            {activeTab === 'colors' && (
+              <ColorsTab theme={history.theme} patch={smartPatch} />
+            )}
+            {activeTab === 'layout' && (
+              <LayoutTab
+                theme={history.theme}
+                patch={smartPatch}
+                lang={lang}
+              />
+            )}
+            {activeTab === 'service' && (
+              <ServiceTab
+                theme={history.theme}
+                patch={smartPatch}
+                lang={lang}
+              />
+            )}
+            {activeTab === 'text' && (
+              <TextTab
+                theme={history.theme}
+                patch={smartPatch}
+                lang={lang}
+              />
             )}
           </div>
         </div>
@@ -2329,20 +1557,12 @@ export function ThemePage() {
             <div className="px-4 py-3 border-b border-stone-200/80 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <div className="flex gap-1.5">
-                  <span
-                    className={`w-3 h-3 rounded-full ${
-                      designChannel === 'webapp'
-                        ? 'bg-sky-400 ring-2 ring-sky-400/30'
-                        : 'bg-emerald-400 ring-2 ring-emerald-400/30'
-                    }`}
-                  />
+                  <span className="w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-emerald-400/30" />
                   <span className="w-3 h-3 rounded-full bg-amber-300" />
                   <span className="w-3 h-3 rounded-full bg-rose-300" />
                 </div>
                 <span className="text-xs font-bold text-[#292524] dark:text-[#FDFCF8] ml-1 font-outfit">
-                  {designChannel === 'webapp'
-                    ? '📱 Telegram Bot WebApp'
-                    : '🍽️ Oshxona (Stol #4)'}
+                  🍽️ Restoran Menyu Ko‘rinishi
                 </span>
               </div>
               {rid && (
