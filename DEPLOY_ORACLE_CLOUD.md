@@ -70,8 +70,27 @@ cp .env.production.example .env
 nano .env  # (Parol va Bot tokenlarni kiriting)
 
 # 3. Deploy skriptini ishga tushirish
-chmod +x deploy.sh
+chmod +x deploy.sh scripts/*.sh rollback.sh
 ./deploy.sh
+```
+
+---
+
+## 📌 6-QADAM: Avtomatik Zaxira (Backup) va Telegram Qorovul (Watchdog)ni Yoqish
+
+Serverda ma'lumotlar va rasmlar yo'qolmasligi, muammo bo'lganda Telegramga ogohlantirish kelishi uchun Crontab sozlang:
+
+```bash
+# 1. Telegram aloqasini sinab ko'rish
+./scripts/watchdog.sh --test
+
+# 2. Avtomatik reja qo'shish
+crontab -e
+```
+Fayl oxiriga quyidagi 2 qatorni yozib saqlang:
+```cron
+*/2 * * * * /bin/bash /home/ubuntu/zaad/scripts/watchdog.sh >> /var/log/zaad_watchdog.log 2>&1
+0 3 * * * /bin/bash /home/ubuntu/zaad/scripts/backup.sh >> /var/log/zaad_backup.log 2>&1
 ```
 
 ---
@@ -90,3 +109,5 @@ Tizim holatini tekshirish:
 docker compose -f docker-compose.prod.yml ps
 docker compose -f docker-compose.prod.yml logs -f
 ```
+Avariya holati va tiklash bo'yicha to'liq qo'llanma: [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md)
+

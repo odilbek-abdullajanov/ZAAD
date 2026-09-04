@@ -37,68 +37,68 @@ export function DashboardPage() {
 
   const cards = [
     {
-      label: t('dashboard.today_revenue'),
+      title: 'Bugungi Tushum',
+      subtitle: 'Kunlik tushum',
       value: formatMoney(stats.today_revenue) + " so'm",
       icon: DollarSign,
       color: 'bg-[#FFE4E1] text-[#292524] border-[#FFB7B2]/40',
-      badge: 'Bugungi Tushum',
       highlight: true,
     },
     {
-      label: t('dashboard.today_orders'),
+      title: 'Jami Buyurtmalar',
+      subtitle: 'Bugun qabul qilingan',
       value: stats.today_orders,
       icon: ShoppingBag,
       color: 'bg-[#E8EFE8] text-[#292524] border-stone-200 dark:border-stone-700',
-      badge: 'Jami Buyurtmalar',
     },
     {
-      label: t('dashboard.pending'),
+      title: 'Kutilayotgan',
+      subtitle: 'Tasdiqlash kutilmoqda',
       value: stats.pending_orders,
       icon: Clock,
       color: 'bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border-amber-200 dark:border-amber-800/40',
-      badge: 'Kutilayotgan',
     },
     {
-      label: t('dashboard.cooking'),
+      title: 'Tayyorlanmoqda',
+      subtitle: 'Oshxonada jarayonda',
       value: stats.cooking_orders,
       icon: ChefHat,
       color: 'bg-[#EFEDF4] text-[#292524] border-stone-200 dark:border-stone-700',
-      badge: 'Tayyorlanmoqda',
     },
     {
-      label: t('dashboard.ready'),
+      title: 'Tayyor',
+      subtitle: 'Mijozga yetkazishga tayyor',
       value: stats.ready_orders,
       icon: CheckCircle2,
       color: 'bg-[#FFE4E1] text-[#292524] border-[#FFB7B2]/40',
-      badge: 'Tayyor',
     },
     {
-      label: t('dashboard.completed_today'),
+      title: 'Yakunlandi',
+      subtitle: 'Muvaffaqiyatli to\'langan',
       value: stats.completed_orders_today,
       icon: CheckCheck,
       color: 'bg-[#E8EFE8] text-[#292524] border-stone-200 dark:border-stone-700',
-      badge: 'Yakunlandi',
     },
     {
-      label: t('dashboard.menu_items'),
+      title: 'Taomlar Soni',
+      subtitle: 'Faol menyu taomlari',
       value: stats.total_menu_items,
       icon: BookOpen,
       color: 'bg-[#EFEDF4] text-[#292524] border-stone-200 dark:border-stone-700',
-      badge: 'Taomlar Soni',
     },
     {
-      label: t('dashboard.occupied_tables'),
+      title: 'Band Stollar',
+      subtitle: 'Hozirgi bandlik',
       value: `${stats.occupied_tables} / ${stats.available_tables + stats.occupied_tables}`,
       icon: Grid3X3,
       color: 'bg-stone-100 dark:bg-stone-800 text-[#292524] dark:text-stone-200 border-stone-200 dark:border-stone-700',
-      badge: 'Band Stollar',
     },
   ]
 
   return (
     <div className="space-y-6 sm:space-y-8 font-outfit">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-2xl relative overflow-hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-8 rounded-3xl bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-2xl relative overflow-hidden">
         <div className="space-y-1.5 relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE4E1] dark:bg-[#FFB7B2]/15 border border-[#FFB7B2]/40 text-[#292524] dark:text-[#FFB7B2] text-[11px] font-semibold tracking-wide mb-1 shadow-soft-sm">
             <span className="w-2 h-2 rounded-full bg-[#FF857F] animate-pulse" />
@@ -133,36 +133,36 @@ export function DashboardPage() {
       </div>
 
       {/* 8 KPI Cards Grid (Mobile 2-columns, Desktop 4-columns) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         {cards.map((c, idx) => {
           const Icon = c.icon
           return (
             <div
               key={idx}
-              className={`p-4.5 sm:p-6 rounded-[1.75rem] border transition-all duration-300 relative overflow-hidden flex flex-col justify-between group shadow-soft-sm hover:shadow-soft-md hover:-translate-y-0.5 bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 backdrop-blur-xl ${
+              className={`p-4 sm:p-5 rounded-2xl sm:rounded-3xl border transition-all duration-300 relative flex flex-col justify-between group shadow-soft-sm hover:shadow-soft-md hover:-translate-y-0.5 bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 backdrop-blur-xl ${
                 c.highlight
                   ? 'col-span-2 sm:col-span-1 border-[#FFB7B2]/60 shadow-soft'
                   : ''
               }`}
             >
-              <div className="flex items-center justify-between mb-3 sm:mb-4 relative z-10">
-                <span className="text-[10px] sm:text-[11px] font-semibold text-[#78716C] dark:text-[#A8A29E] truncate">
-                  {c.badge}
+              <div className="flex items-center justify-between gap-2 mb-3 relative z-10">
+                <span className="text-xs sm:text-[13px] font-semibold text-[#78716C] dark:text-[#A8A29E] tracking-tight leading-tight truncate">
+                  {c.title}
                 </span>
                 <div
-                  className={`w-9 h-9 sm:w-11 sm:h-11 rounded-2xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 duration-200 shadow-soft-sm ${c.color}`}
+                  className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 duration-200 shadow-soft-sm ${c.color}`}
                 >
                   <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
               </div>
 
-              <div className="relative z-10">
-                <div className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#292524] dark:text-[#FDFCF8] mb-0.5 sm:mb-1 truncate tracking-tight">
+              <div className="relative z-10 space-y-1">
+                <div className="text-lg sm:text-2xl lg:text-3xl font-bold text-[#292524] dark:text-[#FDFCF8] tracking-tight leading-none truncate">
                   {c.value}
                 </div>
 
-                <p className="text-[11px] sm:text-xs text-[#78716C] dark:text-[#A8A29E] font-medium truncate">
-                  {c.label}
+                <p className="text-[11px] text-[#A8A29E] dark:text-[#78716C] font-medium truncate leading-normal">
+                  {c.subtitle}
                 </p>
               </div>
             </div>
@@ -172,3 +172,4 @@ export function DashboardPage() {
     </div>
   )
 }
+
