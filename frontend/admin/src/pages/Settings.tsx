@@ -358,8 +358,9 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl font-outfit">
+    <div className="space-y-6 w-full font-outfit">
       {/* Title Header Banner */}
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE4E1] dark:bg-[#FFB7B2]/15 border border-[#FFB7B2]/40 text-[#292524] dark:text-[#FFB7B2] text-[11px] font-semibold tracking-wide mb-1 shadow-soft-sm">
@@ -452,7 +453,8 @@ export function SettingsPage() {
           TAB 1: GENERAL SETTINGS
           ======================================================== */}
       {activeTab === 'general' && (
-        <Card className="max-w-2xl rounded-[2rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
+        <Card className="w-full rounded-[2rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
+
           <CardHeader>
             <CardTitle className="text-xl font-bold text-[#292524] dark:text-[#FDFCF8]">{r.name}</CardTitle>
             {r.bot_username && <div className="text-sm text-[#78716C] dark:text-[#A8A29E]">@{r.bot_username}</div>}
@@ -636,8 +638,9 @@ export function SettingsPage() {
           TAB: TERMINALS & STANDALONE PORTALS (KDS / WAITER)
           ======================================================== */}
       {activeTab === 'portals' && (
-        <div className="space-y-6 max-w-3xl">
+        <div className="space-y-6 w-full">
           {/* Intro Card */}
+
           <Card className="rounded-[2rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg font-bold flex items-center gap-2 text-[#292524] dark:text-[#FDFCF8]">

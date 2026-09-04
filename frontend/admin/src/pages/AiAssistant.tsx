@@ -118,7 +118,8 @@ export function AiAssistantPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl h-[calc(100vh-8rem)] flex flex-col font-outfit pb-6">
+    <div className="space-y-6 w-full h-[calc(100vh-8rem)] flex flex-col font-outfit pb-6">
+
       {/* Title Header Banner */}
       <div className="flex items-center justify-between p-6 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl shrink-0">
         <div className="space-y-1">

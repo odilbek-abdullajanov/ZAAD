@@ -248,7 +248,8 @@ export function KitchenPage() {
   const totalActive = (grouped.confirmed?.length || 0) + (grouped.cooking?.length || 0)
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto font-outfit pb-24">
+    <div className="space-y-6 w-full font-outfit pb-24">
+
       <audio
         ref={audioRef}
         src="data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA="

@@ -257,9 +257,10 @@ export function Layout() {
         </header>
 
         {/* Page Body Viewport */}
-        <div className="p-3.5 sm:p-6 lg:p-8 space-y-6 pb-32 lg:pb-8 max-w-7xl mx-auto font-outfit">
+        <div className="p-3.5 sm:p-6 lg:p-8 space-y-6 pb-32 lg:pb-8 w-full font-outfit">
           <Outlet />
         </div>
+
 
 
         {/* ========================================================

@@ -159,7 +159,8 @@ export function WaiterTerminal() {
   const itemCount = Object.values(selectedItems).reduce((a, b) => a + b, 0)
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto font-outfit pb-24">
+    <div className="space-y-6 w-full font-outfit pb-24">
+
       {/* Top Header Card Banner */}
       <div className="flex items-center justify-between p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl">
         <div className="space-y-1.5">

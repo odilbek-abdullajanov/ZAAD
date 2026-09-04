@@ -104,7 +104,8 @@ export function OrdersPage() {
   const lang = i18n.language as 'uz' | 'ru'
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto font-outfit pb-24">
+    <div className="space-y-6 w-full font-outfit pb-24">
+
       {/* Title Header Banner */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl">
         <div className="space-y-1.5">
