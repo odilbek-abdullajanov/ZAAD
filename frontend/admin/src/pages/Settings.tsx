@@ -383,9 +383,7 @@ export function SettingsPage() {
       <div className="inline-flex flex-wrap items-center gap-1.5 bg-stone-100 dark:bg-stone-900 p-1.5 rounded-2xl border border-stone-200/80 dark:border-stone-800 shadow-soft-sm">
         <button
           type="button"
-          onClick={() => {
-            setActiveTab('general')
-          }}
+          onClick={() => setActiveTab('general')}
           className={cn(
             'inline-flex items-center gap-2 py-2 px-4 text-xs sm:text-sm rounded-xl transition-all font-outfit shrink-0',
             activeTab === 'general'
@@ -399,31 +397,11 @@ export function SettingsPage() {
 
         <button
           type="button"
-          onClick={() => {
-            setActiveTab('general')
-            setRightPanelTab('portals')
-          }}
+          onClick={() => setActiveTab('gallery')}
           className={cn(
             'inline-flex items-center gap-2 py-2 px-4 text-xs sm:text-sm rounded-xl transition-all font-outfit shrink-0',
-            activeTab === 'general' && rightPanelTab === 'portals'
-              ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] font-bold shadow-soft-sm'
-              : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
-          )}
-        >
-          <Monitor className="h-4 w-4" />
-          <span>Terminallar</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('general')
-            setRightPanelTab('gallery')
-          }}
-          className={cn(
-            'inline-flex items-center gap-2 py-2 px-4 text-xs sm:text-sm rounded-xl transition-all font-outfit shrink-0',
-            activeTab === 'general' && rightPanelTab === 'gallery'
-              ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] font-bold shadow-soft-sm'
+            activeTab === 'gallery'
+              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
               : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
           )}
         >
@@ -438,14 +416,11 @@ export function SettingsPage() {
 
         <button
           type="button"
-          onClick={() => {
-            setActiveTab('general')
-            setRightPanelTab('waiters')
-          }}
+          onClick={() => setActiveTab('waiters')}
           className={cn(
             'inline-flex items-center gap-2 py-2 px-4 text-xs sm:text-sm rounded-xl transition-all font-outfit shrink-0',
-            activeTab === 'general' && rightPanelTab === 'waiters'
-              ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] font-bold shadow-soft-sm'
+            activeTab === 'waiters'
+              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
               : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
           )}
         >
@@ -660,375 +635,223 @@ export function SettingsPage() {
             </Card>
           </div>
 
-          {/* Operations Panel (Right: 5 cols on desktop - Terminallar / Galereya / Ofitsiantlar) */}
-          <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
+          {/* Dedicated Terminals & Portals Section (Right: 5 cols on desktop) */}
+          <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
             <Card className="rounded-[2rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm overflow-hidden">
-              {/* Header with Segmented Switcher */}
-              <div className="p-3 border-b border-stone-100 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-900/50">
-                <div className="p-1 bg-stone-100 dark:bg-stone-900 rounded-2xl border border-stone-200/80 dark:border-stone-800 flex items-center gap-1 w-full">
-                  <button
-                    type="button"
-                    onClick={() => setRightPanelTab('portals')}
-                    className={cn(
-                      "flex-1 py-1.5 px-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5",
-                      rightPanelTab === 'portals'
-                        ? "bg-white dark:bg-[#292524] text-[#292524] dark:text-[#FFB7B2] shadow-soft-sm border border-stone-200/60 dark:border-[#FFB7B2]/30"
-                        : "text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white"
-                    )}
-                  >
-                    <Monitor className="w-3.5 h-3.5" />
-                    <span>Terminallar</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setRightPanelTab('gallery')}
-                    className={cn(
-                      "flex-1 py-1.5 px-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5",
-                      rightPanelTab === 'gallery'
-                        ? "bg-white dark:bg-[#292524] text-[#292524] dark:text-[#FFB7B2] shadow-soft-sm border border-stone-200/60 dark:border-[#FFB7B2]/30"
-                        : "text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white"
-                    )}
-                  >
-                    <Images className="w-3.5 h-3.5" />
-                    <span>Galereya</span>
-                    {images.length > 0 && (
-                      <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-stone-200 dark:bg-stone-800 text-[#292524] dark:text-[#FFB7B2]">
-                        {images.length}
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setRightPanelTab('waiters')}
-                    className={cn(
-                      "flex-1 py-1.5 px-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5",
-                      rightPanelTab === 'waiters'
-                        ? "bg-white dark:bg-[#292524] text-[#292524] dark:text-[#FFB7B2] shadow-soft-sm border border-stone-200/60 dark:border-[#FFB7B2]/30"
-                        : "text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white"
-                    )}
-                  >
-                    <Users className="w-3.5 h-3.5" />
-                    <span>Ofitsiantlar</span>
-                    {waiters.length > 0 && (
-                      <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-stone-200 dark:bg-stone-800 text-[#292524] dark:text-[#FFB7B2]">
-                        {waiters.length}
-                      </span>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <CardContent className="p-4 space-y-4">
-                {/* 1. TERMINALLAR (PORTALS) */}
-                {rightPanelTab === 'portals' && (
-                  <div className="space-y-3.5">
-                    {/* KDS (Oshxona Ekrani) */}
-                    <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-xl bg-[#FFE4E1] text-[#292524] flex items-center justify-center font-bold">
-                            <ChefHat className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <h4 className="text-xs font-bold text-[#292524] dark:text-[#FDFCF8]">Oshxona Ekrani (KDS)</h4>
-                            <p className="text-[10px] text-[#78716C] dark:text-[#A8A29E]">Oshpazlar uchun buyurtmalar navbati</p>
-                          </div>
-                        </div>
-                        <span className={cn("text-[10px] px-2 py-0.5 rounded-full font-semibold border", showKdsNav ? 'bg-[#E8EFE8] text-emerald-800 border-emerald-200' : 'bg-stone-100 text-stone-600 border-stone-200')}>
-                          {showKdsNav ? "Menyuda Faol" : "Yashirilgan"}
-                        </span>
-                      </div>
-
-                      <div className="space-y-1">
-                        <Label className="text-[10px] font-semibold text-[#78716C] dark:text-[#A8A29E]">Alohida havola (Planshet / Monitor):</Label>
-                        <div className="flex items-center gap-1.5">
-                          <Input
-                            readOnly
-                            value={`${window.location.origin}/standalone/kitchen`}
-                            className="font-mono text-[11px] h-8 bg-white dark:bg-stone-950 border-stone-200 dark:border-stone-800 rounded-xl"
-                          />
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            type="button"
-                            onClick={() => copyPortalLink(`${window.location.origin}/standalone/kitchen`, 'kds')}
-                            className="h-8 px-2.5 rounded-xl border-stone-200 dark:border-stone-700 shrink-0"
-                          >
-                            {copiedKds ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                          </Button>
-                          <Button
-                            size="sm"
-                            type="button"
-                            onClick={() => window.open(`${window.location.origin}/standalone/kitchen`, '_blank')}
-                            className="h-8 px-2.5 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-xl shadow-soft shrink-0"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5 mr-1" /> Ochish
-                          </Button>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between pt-2 border-t border-stone-200/60 dark:border-stone-800">
-                        <span className="text-[11px] text-[#78716C] dark:text-[#A8A29E]">Admin menyuda ko'rsatish:</span>
-                        <button
-                          type="button"
-                          onClick={toggleKdsNav}
-                          className={cn(
-                            "w-9 h-5 rounded-full transition-colors relative p-0.5",
-                            showKdsNav ? "bg-[#292524] dark:bg-[#FFB7B2]" : "bg-stone-300 dark:bg-stone-700"
-                          )}
-                        >
-                          <div
-                            className={cn(
-                              "w-4 h-4 rounded-full bg-white dark:bg-[#1C1917] transition-transform shadow-md",
-                              showKdsNav ? "translate-x-4" : "translate-x-0"
-                            )}
-                          />
-                        </button>
-                      </div>
+              <CardHeader className="pb-4 border-b border-stone-100 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-900/50">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-2xl bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2] flex items-center justify-center font-bold shadow-soft-sm">
+                      <Monitor className="w-5 h-5" />
                     </div>
-
-                    {/* Waiter Terminal */}
-                    <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-xl bg-[#EFEDF4] text-[#292524] flex items-center justify-center font-bold">
-                            <Smartphone className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <h4 className="text-xs font-bold text-[#292524] dark:text-[#FDFCF8]">Ofitsiant Mobil Terminali</h4>
-                            <p className="text-[10px] text-[#78716C] dark:text-[#A8A29E]">Smartfonlar uchun jonli stollar va feed</p>
-                          </div>
-                        </div>
-                        <span className={cn("text-[10px] px-2 py-0.5 rounded-full font-semibold border", showWaiterNav ? 'bg-[#E8EFE8] text-emerald-800 border-emerald-200' : 'bg-stone-100 text-stone-600 border-stone-200')}>
-                          {showWaiterNav ? "Menyuda Faol" : "Yashirilgan"}
-                        </span>
-                      </div>
-
-                      <div className="space-y-1">
-                        <Label className="text-[10px] font-semibold text-[#78716C] dark:text-[#A8A29E]">Alohida havola (Ofitsiant Telefoni):</Label>
-                        <div className="flex items-center gap-1.5">
-                          <Input
-                            readOnly
-                            value={`${window.location.origin}/standalone/waiter`}
-                            className="font-mono text-[11px] h-8 bg-white dark:bg-stone-950 border-stone-200 dark:border-stone-800 rounded-xl"
-                          />
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            type="button"
-                            onClick={() => copyPortalLink(`${window.location.origin}/standalone/waiter`, 'waiter')}
-                            className="h-8 px-2.5 rounded-xl border-stone-200 dark:border-stone-700 shrink-0"
-                          >
-                            {copiedWaiter ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                          </Button>
-                          <Button
-                            size="sm"
-                            type="button"
-                            onClick={() => window.open(`${window.location.origin}/standalone/waiter`, '_blank')}
-                            className="h-8 px-2.5 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-xl shadow-soft shrink-0"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5 mr-1" /> Ochish
-                          </Button>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between pt-2 border-t border-stone-200/60 dark:border-stone-800">
-                        <span className="text-[11px] text-[#78716C] dark:text-[#A8A29E]">Admin menyuda ko'rsatish:</span>
-                        <button
-                          type="button"
-                          onClick={toggleWaiterNav}
-                          className={cn(
-                            "w-9 h-5 rounded-full transition-colors relative p-0.5",
-                            showWaiterNav ? "bg-[#292524] dark:bg-[#FFB7B2]" : "bg-stone-300 dark:bg-stone-700"
-                          )}
-                        >
-                          <div
-                            className={cn(
-                              "w-4 h-4 rounded-full bg-white dark:bg-[#1C1917] transition-transform shadow-md",
-                              showWaiterNav ? "translate-x-4" : "translate-x-0"
-                            )}
-                          />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Smart QR Menu Quick Copy */}
-                    <div className="pt-2 border-t border-stone-100 dark:border-stone-800 space-y-1.5">
-                      <Label className="text-[10px] font-bold text-[#78716C] dark:text-[#A8A29E] uppercase tracking-wider">
-                        Smart QR Menyu Havolasi
-                      </Label>
-                      <div className="flex items-center gap-1.5">
-                        <Input
-                          readOnly
-                          value={`${window.location.origin.replace('admin.', 'menu.')}/r/${r.id}`}
-                          className="text-[11px] font-mono h-8 bg-stone-50 dark:bg-stone-900 rounded-xl"
-                        />
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          type="button"
-                          onClick={() => {
-                            navigator.clipboard.writeText(`${window.location.origin.replace('admin.', 'menu.')}/r/${r.id}`)
-                            alert('Havola nusxalandi!')
-                          }}
-                          className="h-8 px-2.5 rounded-xl border-stone-200 dark:border-stone-700 shrink-0"
-                        >
-                          <Copy className="w-3.5 h-3.5" />
-                        </Button>
-                      </div>
+                    <div>
+                      <CardTitle className="text-base sm:text-lg font-bold text-[#292524] dark:text-[#FDFCF8]">
+                        Terminallar va Portallar
+                      </CardTitle>
+                      <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">
+                        Oshxona monitori va ofitsiantlar uchun mustaqil ishchi oynalar
+                      </p>
                     </div>
                   </div>
-                )}
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    Faol
+                  </span>
+                </div>
+              </CardHeader>
 
-                {/* 2. GALEREYA (GALLERY) */}
-                {rightPanelTab === 'gallery' && (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
-                        Yuklangan rasmlar: {images.length} ta
-                      </span>
+              <CardContent className="p-5 space-y-5">
+                {/* 1. KDS (Oshxona Ekrani) */}
+                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 space-y-3.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-2xl bg-[#FFE4E1] text-[#292524] flex items-center justify-center font-bold shadow-soft-sm">
+                        <ChefHat className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Oshxona Ekrani (KDS)</h4>
+                        <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Oshpazlar uchun buyurtmalar navbati va pishirish holati</p>
+                      </div>
+                    </div>
+                    <span className={cn(
+                      "text-[10px] px-2.5 py-1 rounded-full font-semibold border shrink-0",
+                      showKdsNav ? 'bg-[#E8EFE8] text-emerald-800 border-emerald-200' : 'bg-stone-100 text-stone-600 border-stone-200'
+                    )}>
+                      {showKdsNav ? "Menyuda Faol" : "Yashirilgan"}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                      Alohida to'liq ekranli havola (Planshet / Monitor):
+                    </Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        readOnly
+                        value={`${window.location.origin}/standalone/kitchen`}
+                        className="font-mono text-xs h-10 bg-white dark:bg-stone-950 border-stone-200 dark:border-stone-800 rounded-xl"
+                      />
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        type="button"
+                        onClick={() => copyPortalLink(`${window.location.origin}/standalone/kitchen`, 'kds')}
+                        className="h-10 px-3 rounded-xl border-stone-200 dark:border-stone-700 shrink-0"
+                      >
+                        {copiedKds ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                      </Button>
                       <Button
                         size="sm"
                         type="button"
-                        onClick={() => setAddingImage(true)}
-                        className="h-8 px-3 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-xl shadow-soft"
+                        onClick={() => window.open(`${window.location.origin}/standalone/kitchen`, '_blank')}
+                        className="h-10 px-3.5 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-xl shadow-soft shrink-0"
                       >
-                        <Plus className="w-3.5 h-3.5 mr-1" /> Rasm qo‘shish
+                        <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> Ochish
                       </Button>
                     </div>
-
-                    {images.length === 0 ? (
-                      <div className="p-6 text-center rounded-2xl bg-stone-50 dark:bg-stone-900 border border-dashed border-stone-200 dark:border-stone-800 space-y-2">
-                        <ImagePlus className="w-8 h-8 mx-auto text-[#FFB7B2]" />
-                        <p className="text-xs font-bold text-[#292524] dark:text-[#FDFCF8]">Hozircha rasmlar yo‘q</p>
-                        <p className="text-[11px] text-[#78716C] dark:text-[#A8A29E]">Restoraningiz interyeri yoki taomlari rasmini yuklang</p>
-                        <Button
-                          size="sm"
-                          type="button"
-                          onClick={() => setAddingImage(true)}
-                          className="mt-1 text-xs bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] rounded-xl"
-                        >
-                          Birinchi rasmni qo'shish
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[360px] overflow-y-auto pr-1">
-                        {images.map((img) => (
-                          <div key={img.id} className="group relative rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 aspect-square">
-                            <img src={img.url} alt={img.caption || ''} className="w-full h-full object-cover" />
-                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-1.5">
-                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-black/60 text-white self-start">
-                                {TYPE_LABELS[img.image_type] ?? img.image_type}
-                              </span>
-                              <Button
-                                size="icon"
-                                variant="destructive"
-                                type="button"
-                                className="h-6 w-6 self-end rounded-lg"
-                                onClick={() => {
-                                  if (confirm("Rasmni o‘chirishni tasdiqlaysizmi?")) removeImage.mutate(img.id)
-                                }}
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </Button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
                   </div>
-                )}
 
-                {/* 3. OFITSIANTLAR (WAITERS) */}
-                {rightPanelTab === 'waiters' && (
-                  <div className="space-y-3.5">
-                    {/* Bot link and Join Code */}
-                    <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#292524] dark:text-[#FDFCF8] flex items-center gap-1.5">
-                          <Users className="w-3.5 h-3.5 text-[#292524] dark:text-[#FFB7B2]" />
-                          Ofitsiant Telegram Boti
-                        </span>
-                        {waiterBotLink && (
-                          <a href={waiterBotLink} target="_blank" rel="noreferrer" className="text-[11px] font-bold text-[#292524] dark:text-[#FFB7B2] underline">
-                            Botni ochish ↗
-                          </a>
+                  <div className="flex items-center justify-between pt-3 border-t border-stone-200/60 dark:border-stone-800">
+                    <div>
+                      <div className="text-xs font-bold text-[#292524] dark:text-[#FDFCF8]">Admin panel yon menyusida ko'rsatish</div>
+                      <div className="text-[11px] text-[#78716C] dark:text-[#A8A29E]">O'chirilsa, chap menyuda yashiriladi va faqat alohida oynada ochiladi</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={toggleKdsNav}
+                      className={cn(
+                        "w-12 h-6 rounded-full transition-colors relative p-0.5 shrink-0",
+                        showKdsNav ? "bg-[#292524] dark:bg-[#FFB7B2]" : "bg-stone-300 dark:bg-stone-700"
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "w-5 h-5 rounded-full bg-white dark:bg-[#1C1917] transition-transform shadow-md",
+                          showKdsNav ? "translate-x-6" : "translate-x-0"
                         )}
-                      </div>
+                      />
+                    </button>
+                  </div>
+                </div>
 
-                      {waiterConfig?.join_code && (
-                        <div className="flex items-center justify-between bg-white dark:bg-stone-950 p-2.5 rounded-xl border border-stone-200 dark:border-stone-800">
-                          <div>
-                            <span className="text-[10px] text-[#78716C] dark:text-[#A8A29E] block">Oshxona ulanish kodi:</span>
-                            <span className="font-mono text-base font-bold text-[#292524] dark:text-[#FFB7B2]">{waiterConfig.join_code}</span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              type="button"
-                              onClick={() => {
-                                navigator.clipboard.writeText(waiterConfig.join_code || '')
-                                alert("Kod nusxalandi!")
-                              }}
-                              className="h-7 px-2 text-xs rounded-lg"
-                            >
-                              Nusxalash
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              type="button"
-                              onClick={() => {
-                                if (confirm("Ulanish kodini yangilamoqchimisiz? Eski kod bekor bo'ladi.")) regenerateJoinCode.mutate()
-                              }}
-                              disabled={regenerateJoinCode.isPending}
-                              className="h-7 px-2 text-xs"
-                            >
-                              {regenerateJoinCode.isPending ? '...' : 'Yangilash'}
-                            </Button>
-                          </div>
-                        </div>
-                      )}
+                {/* 2. Waiter Terminal */}
+                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 space-y-3.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-2xl bg-[#EFEDF4] text-[#292524] flex items-center justify-center font-bold shadow-soft-sm">
+                        <Smartphone className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Ofitsiant Mobil Terminali</h4>
+                        <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Smartfonlar uchun jonli stollar, chaqiruvlar va feed</p>
+                      </div>
                     </div>
+                    <span className={cn(
+                      "text-[10px] px-2.5 py-1 rounded-full font-semibold border shrink-0",
+                      showWaiterNav ? 'bg-[#E8EFE8] text-emerald-800 border-emerald-200' : 'bg-stone-100 text-stone-600 border-stone-200'
+                    )}>
+                      {showWaiterNav ? "Menyuda Faol" : "Yashirilgan"}
+                    </span>
+                  </div>
 
-                    {/* Connected Waiters list */}
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs font-bold text-[#292524] dark:text-[#FDFCF8]">
-                        <span>Ulangan ofitsiantlar ({waiters.length})</span>
-                      </div>
-                      {waiters.length === 0 ? (
-                        <div className="p-4 text-center rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200/60 dark:border-stone-800 text-[11px] text-[#78716C] dark:text-[#A8A29E]">
-                          Hozircha ofitsiantlar ulanmagan.
-                        </div>
-                      ) : (
-                        <div className="space-y-1.5 max-h-[220px] overflow-y-auto pr-1">
-                          {waiters.map((w) => (
-                            <div key={w.id} className="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200/70 dark:border-stone-800 text-xs">
-                              <div>
-                                <span className="font-bold text-[#292524] dark:text-[#FDFCF8] block">{w.full_name}</span>
-                                <span className="text-[10px] text-[#78716C] dark:text-[#A8A29E]">{w.phone || (w.username ? `@${w.username}` : 'Ulangan')}</span>
-                              </div>
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                type="button"
-                                className="h-6 w-6 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg"
-                                onClick={() => {
-                                  if (confirm("Ushbu ofitsiantni tizimdan uzishni tasdiqlaysizmi?")) removeWaiter.mutate(w.id)
-                                }}
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </Button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                      Alohida havola (Ofitsiant telefoni):
+                    </Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        readOnly
+                        value={`${window.location.origin}/standalone/waiter`}
+                        className="font-mono text-xs h-10 bg-white dark:bg-stone-950 border-stone-200 dark:border-stone-800 rounded-xl"
+                      />
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        type="button"
+                        onClick={() => copyPortalLink(`${window.location.origin}/standalone/waiter`, 'waiter')}
+                        className="h-10 px-3 rounded-xl border-stone-200 dark:border-stone-700 shrink-0"
+                      >
+                        {copiedWaiter ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                      </Button>
+                      <Button
+                        size="sm"
+                        type="button"
+                        onClick={() => window.open(`${window.location.origin}/standalone/waiter`, '_blank')}
+                        className="h-10 px-3.5 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-xl shadow-soft shrink-0"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> Ochish
+                      </Button>
                     </div>
                   </div>
-                )}
+
+                  <div className="flex items-center justify-between pt-3 border-t border-stone-200/60 dark:border-stone-800">
+                    <div>
+                      <div className="text-xs font-bold text-[#292524] dark:text-[#FDFCF8]">Admin panel yon menyusida ko'rsatish</div>
+                      <div className="text-[11px] text-[#78716C] dark:text-[#A8A29E]">Ofitsiantlar telefonida to'liq ekranli alohida ochiladi</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={toggleWaiterNav}
+                      className={cn(
+                        "w-12 h-6 rounded-full transition-colors relative p-0.5 shrink-0",
+                        showWaiterNav ? "bg-[#292524] dark:bg-[#FFB7B2]" : "bg-stone-300 dark:bg-stone-700"
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "w-5 h-5 rounded-full bg-white dark:bg-[#1C1917] transition-transform shadow-md",
+                          showWaiterNav ? "translate-x-6" : "translate-x-0"
+                        )}
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                {/* 3. Smart QR Menyu */}
+                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="text-xs sm:text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Smart QR Menyu Havolasi</h4>
+                      <p className="text-[11px] text-[#78716C] dark:text-[#A8A29E]">Mijozlar stolidagi QR-kod skanerlanganda ochiladigan veb-menyu</p>
+                    </div>
+                    <span className="text-[10px] px-2.5 py-0.5 rounded-full font-semibold bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2] border border-[#FFB7B2]/30">
+                      Mijozlar
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      readOnly
+                      value={`${window.location.origin.replace('admin.', 'menu.')}/r/${r.id}`}
+                      className="font-mono text-xs h-10 bg-white dark:bg-stone-950 border-stone-200 dark:border-stone-800 rounded-xl"
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(`${window.location.origin.replace('admin.', 'menu.')}/r/${r.id}`)
+                        alert('Havola nusxalandi!')
+                      }}
+                      className="h-10 px-3 rounded-xl border-stone-200 dark:border-stone-700 shrink-0"
+                    >
+                      <Copy className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      type="button"
+                      onClick={() => window.open(`${window.location.origin.replace('admin.', 'menu.')}/r/${r.id}`, '_blank')}
+                      className="h-10 px-3.5 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-xl shadow-soft shrink-0"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> Ochish
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Info Note */}
+                <div className="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/30 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-2.5">
+                  <span className="text-base leading-none">💡</span>
+                  <span><b>Eslatma:</b> Oshxona (KDS) va Ofitsiant havolalari alohida to'liq ekranda ishlaydi. Ushbu havolalarda kassaning moliyaviy hisobotlari yoki restoran boshqaruv sozlamalari ko'rinmaydi.</span>
+                </div>
               </CardContent>
             </Card>
           </div>
