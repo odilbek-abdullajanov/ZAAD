@@ -29,7 +29,9 @@ import {
   Monitor,
   Sparkles,
   CreditCard,
+  Store,
 } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import QRCode from 'qrcode'
@@ -376,13 +378,13 @@ export function SettingsPage() {
         </div>
       </div>
 
-      {/* Segmented Modern Tab Bar (Full-Width Responsive Pill Bar) */}
-      <div className="bg-stone-100 dark:bg-stone-900 p-1.5 rounded-2xl border border-stone-200/80 dark:border-stone-800 grid grid-cols-2 sm:grid-cols-5 gap-1.5 shadow-soft-sm">
+      {/* Segmented Modern Tab Bar - Compact & Elegant (No wide stretched gaps) */}
+      <div className="inline-flex flex-wrap items-center gap-1.5 bg-stone-100 dark:bg-stone-900 p-1.5 rounded-2xl border border-stone-200/80 dark:border-stone-800 shadow-soft-sm">
         <button
           type="button"
           onClick={() => setActiveTab('general')}
           className={cn(
-            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm rounded-xl transition-all font-outfit',
+            'inline-flex items-center gap-2 py-2 px-4 text-xs sm:text-sm rounded-xl transition-all font-outfit shrink-0',
             activeTab === 'general'
               ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
               : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
@@ -396,7 +398,7 @@ export function SettingsPage() {
           type="button"
           onClick={() => setActiveTab('portals')}
           className={cn(
-            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm rounded-xl transition-all font-outfit',
+            'inline-flex items-center gap-2 py-2 px-4 text-xs sm:text-sm rounded-xl transition-all font-outfit shrink-0',
             activeTab === 'portals'
               ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
               : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
@@ -410,7 +412,7 @@ export function SettingsPage() {
           type="button"
           onClick={() => setActiveTab('gallery')}
           className={cn(
-            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm rounded-xl transition-all font-outfit',
+            'inline-flex items-center gap-2 py-2 px-4 text-xs sm:text-sm rounded-xl transition-all font-outfit shrink-0',
             activeTab === 'gallery'
               ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
               : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
@@ -424,7 +426,7 @@ export function SettingsPage() {
           type="button"
           onClick={() => setActiveTab('waiters')}
           className={cn(
-            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm rounded-xl transition-all font-outfit',
+            'inline-flex items-center gap-2 py-2 px-4 text-xs sm:text-sm rounded-xl transition-all font-outfit shrink-0',
             activeTab === 'waiters'
               ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
               : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
@@ -438,7 +440,7 @@ export function SettingsPage() {
           type="button"
           onClick={() => setActiveTab('payments')}
           className={cn(
-            'flex items-center justify-center gap-2 py-2.5 px-3 text-xs sm:text-sm rounded-xl transition-all font-outfit',
+            'inline-flex items-center gap-2 py-2 px-4 text-xs sm:text-sm rounded-xl transition-all font-outfit shrink-0',
             activeTab === 'payments'
               ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
               : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
@@ -450,188 +452,271 @@ export function SettingsPage() {
       </div>
 
       {/* ========================================================
-          TAB 1: GENERAL SETTINGS
+          TAB 1: GENERAL SETTINGS (Responsive Balanced Layout)
           ======================================================== */}
       {activeTab === 'general' && (
-        <Card className="w-full rounded-[2rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Main Settings Form (Left: 8 cols on desktop) */}
+          <div className="lg:col-span-8">
+            <Card className="rounded-[2rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-xl font-bold text-[#292524] dark:text-[#FDFCF8]">{r.name}</CardTitle>
+                {r.bot_username && <div className="text-sm text-[#78716C] dark:text-[#A8A29E]">@{r.bot_username}</div>}
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={saveGeneralSettings} className="space-y-5">
+                  {errorMsg && (
+                    <div className="p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40 rounded-2xl text-xs font-medium text-rose-700 dark:text-rose-300">
+                      {errorMsg}
+                    </div>
+                  )}
 
-          <CardHeader>
-            <CardTitle className="text-xl font-bold text-[#292524] dark:text-[#FDFCF8]">{r.name}</CardTitle>
-            {r.bot_username && <div className="text-sm text-[#78716C] dark:text-[#A8A29E]">@{r.bot_username}</div>}
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={saveGeneralSettings} className="space-y-4">
-              {errorMsg && (
-                <div className="p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40 rounded-2xl text-xs font-medium text-rose-700 dark:text-rose-300">
-                  {errorMsg}
-                </div>
-              )}
-
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.name')}</Label>
-                <Input value={r.name} onChange={(e) => setR({ ...r, name: e.target.value })} required className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.description')}</Label>
-                <Textarea value={r.description || ''} onChange={(e) => setR({ ...r, description: e.target.value })} rows={3} className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.phone')}</Label>
-                  <Input value={r.phone || ''} onChange={(e) => setR({ ...r, phone: e.target.value })} className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.default_language')}</Label>
-                  <Select value={r.default_language} onValueChange={(v) => setR({ ...r, default_language: v as 'uz' | 'ru' })}>
-                    <SelectTrigger className="rounded-2xl border-stone-200 dark:border-stone-800"><SelectValue /></SelectTrigger>
-                    <SelectContent className="rounded-2xl border-stone-200 dark:border-stone-800 bg-white dark:bg-[#1C1917]">
-                      <SelectItem value="uz">O'zbek</SelectItem>
-                      <SelectItem value="ru">Русский</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.address')}</Label>
-                <Input value={r.address || ''} onChange={(e) => setR({ ...r, address: e.target.value })} className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.logo_url')}</Label>
-                <Input value={r.logo_url || ''} onChange={(e) => setR({ ...r, logo_url: e.target.value })} placeholder="https://..." className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
-              </div>
-
-              {/* Working Hours & Reservation Config */}
-              <div className="border-t border-stone-100 dark:border-stone-800 pt-4 mt-4 space-y-4">
-                <h3 className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8]">Ish vaqti va Bron sozlamalari</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Ochilish vaqti (HH:MM)</Label>
-                    <Input 
-                      value={r.working_hours_open || '09:00'} 
-                      onChange={(e) => setR({ ...r, working_hours_open: e.target.value })} 
-                      placeholder="09:00" 
-                      pattern="^\d{2}:\d{2}$"
-                      required
-                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.name')}</Label>
+                      <Input value={r.name} onChange={(e) => setR({ ...r, name: e.target.value })} required className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
+                    </div>
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.description')}</Label>
+                      <Textarea value={r.description || ''} onChange={(e) => setR({ ...r, description: e.target.value })} rows={2} className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.phone')}</Label>
+                      <Input value={r.phone || ''} onChange={(e) => setR({ ...r, phone: e.target.value })} className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.default_language')}</Label>
+                      <Select value={r.default_language} onValueChange={(v) => setR({ ...r, default_language: v as 'uz' | 'ru' })}>
+                        <SelectTrigger className="rounded-2xl border-stone-200 dark:border-stone-800"><SelectValue /></SelectTrigger>
+                        <SelectContent className="rounded-2xl border-stone-200 dark:border-stone-800 bg-white dark:bg-[#1C1917]">
+                          <SelectItem value="uz">O'zbek</SelectItem>
+                          <SelectItem value="ru">Русский</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.address')}</Label>
+                      <Input value={r.address || ''} onChange={(e) => setR({ ...r, address: e.target.value })} className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
+                    </div>
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.logo_url')}</Label>
+                      <Input value={r.logo_url || ''} onChange={(e) => setR({ ...r, logo_url: e.target.value })} placeholder="https://..." className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
+                    </div>
                   </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Yopilish vaqti (HH:MM)</Label>
-                    <Input 
-                      value={r.working_hours_close || '22:00'} 
-                      onChange={(e) => setR({ ...r, working_hours_close: e.target.value })} 
-                      placeholder="22:00" 
-                      pattern="^\d{2}:\d{2}$"
-                      required
-                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Bron oldindan (soat)</Label>
-                    <Input 
-                      type="number" 
-                      min="0" 
-                      max="72"
-                      value={r.reservation_advance_min_hours ?? 2} 
-                      onChange={(e) => setR({ ...r, reservation_advance_min_hours: Number(e.target.value) })} 
-                      required
-                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]"
-                    />
-                  </div>
-                </div>
-              </div>
 
-              {/* Bot Tokens Configurations */}
-              <div className="border-t border-stone-100 dark:border-stone-800 pt-4 mt-4 space-y-4">
-                <h3 className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8]">Telegram Bot Sozlamalari</h3>
-                <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Mijozlar (Bron qilish) boti tokeni</Label>
-                    <Input 
-                      type="password"
-                      value={r.bot_token || ''} 
-                      onChange={(e) => setR({ ...r, bot_token: e.target.value })} 
-                      placeholder="Telegram BotToken (masalan, 123456:ABC...)"
-                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] font-mono text-xs"
-                    />
-                    {r.bot_username && (
-                      <div className="text-xs text-[#292524] dark:text-[#FFB7B2] font-semibold">
-                        Bot ulandi: <a href={`https://t.me/${r.bot_username}`} target="_blank" rel="noreferrer" className="underline">@{r.bot_username}</a>
+                  {/* Working Hours & Reservation Config */}
+                  <div className="border-t border-stone-100 dark:border-stone-800 pt-4 mt-4 space-y-4">
+                    <h3 className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8]">Ish vaqti va Bron sozlamalari</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Ochilish vaqti (HH:MM)</Label>
+                        <Input 
+                          value={r.working_hours_open || '09:00'} 
+                          onChange={(e) => setR({ ...r, working_hours_open: e.target.value })} 
+                          placeholder="09:00" 
+                          pattern="^\d{2}:\d{2}$"
+                          required
+                          className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]"
+                        />
                       </div>
-                    )}
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Yopilish vaqti (HH:MM)</Label>
+                        <Input 
+                          value={r.working_hours_close || '22:00'} 
+                          onChange={(e) => setR({ ...r, working_hours_close: e.target.value })} 
+                          placeholder="22:00" 
+                          pattern="^\d{2}:\d{2}$"
+                          required
+                          className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Bron oldindan (soat)</Label>
+                        <Input 
+                          type="number" 
+                          min="0" 
+                          max="72"
+                          value={r.reservation_advance_min_hours ?? 2} 
+                          onChange={(e) => setR({ ...r, reservation_advance_min_hours: Number(e.target.value) })} 
+                          required
+                          className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]"
+                        />
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
-                      Oshxona egasining Telegram ID raqami (Hisobotlar uchun)
-                    </Label>
-                    <Input 
-                      type="number"
-                      value={r.owner_telegram_id || ''} 
-                      onChange={(e) => setR({ ...r, owner_telegram_id: e.target.value ? Number(e.target.value) : undefined })} 
-                      placeholder="Masalan: 123456789 (Telegram @userinfobot orqali olish mumkin)"
-                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] text-xs"
-                    />
+                  {/* Bot Tokens Configurations */}
+                  <div className="border-t border-stone-100 dark:border-stone-800 pt-4 mt-4 space-y-4">
+                    <h3 className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8]">Telegram Bot Sozlamalari</h3>
+                    <div className="space-y-4">
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Mijozlar (Bron qilish) boti tokeni</Label>
+                        <Input 
+                          type="password"
+                          value={r.bot_token || ''} 
+                          onChange={(e) => setR({ ...r, bot_token: e.target.value })} 
+                          placeholder="Telegram BotToken (masalan, 123456:ABC...)"
+                          className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] font-mono text-xs"
+                        />
+                        {r.bot_username && (
+                          <div className="text-xs text-[#292524] dark:text-[#FFB7B2] font-semibold">
+                            Bot ulandi: <a href={`https://t.me/${r.bot_username}`} target="_blank" rel="noreferrer" className="underline">@{r.bot_username}</a>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                          Oshxona egasining Telegram ID raqami (Hisobotlar uchun)
+                        </Label>
+                        <Input 
+                          type="number"
+                          value={r.owner_telegram_id || ''} 
+                          onChange={(e) => setR({ ...r, owner_telegram_id: e.target.value ? Number(e.target.value) : undefined })} 
+                          placeholder="Masalan: 123456789 (Telegram @userinfobot orqali olish mumkin)"
+                          className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] text-xs"
+                        />
+                        <p className="text-[11px] text-stone-500">
+                          Ushbu ID raqamga bot har kuni <b>kunlik hisobot</b>, yakshanbada <b>haftalik</b>, oy oxirida <b>oylik</b> va yil yakunida <b>yillik hisobotlarni</b> yuboradi.
+                        </p>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Ofitsiantlar boti tokeni</Label>
+                        <Input 
+                          type="password"
+                          value={r.waiter_bot_token || ''} 
+                          onChange={(e) => setR({ ...r, waiter_bot_token: e.target.value })} 
+                          placeholder="Waiter BotToken (masalan, 987654:XYZ...)"
+                          className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] font-mono text-xs"
+                        />
+                        {r.waiter_bot_username && (
+                          <div className="text-xs text-[#292524] dark:text-[#FFB7B2] font-semibold">
+                            Ofitsiantlar boti ulandi: <a href={`https://t.me/${r.waiter_bot_username}`} target="_blank" rel="noreferrer" className="underline">@{r.waiter_bot_username}</a>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Deposit Card Details */}
+                  <div className="border-t border-stone-100 dark:border-stone-800 pt-4 mt-4 space-y-4">
+                    <h3 className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8]">Bron Depoziti Karta Ma'lumotlari</h3>
                     <p className="text-[11px] text-stone-500">
-                      Ushbu ID raqamga bot har kuni <b>kunlik hisobot</b>, yakshanbada <b>haftalik</b>, oy oxirida <b>oylik</b> va yil yakunida <b>yillik hisobotlarni</b> yuboradi.
+                      Mijoz WebApp orqali bron qilayotganda depozit to'lash uchun karta raqami (masalan 8600 •••• •••• 1234) va ism-familiyangizning bosh harflari (A. B.) xavfsiz ko'rsatiladi.
                     </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Karta raqami (Uzcard / Humo)</Label>
+                        <Input 
+                          value={r.card_number || ''} 
+                          onChange={(e) => setR({ ...r, card_number: e.target.value })} 
+                          placeholder="8600 0000 0000 0000"
+                          className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] text-xs font-mono"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Karta egasining ism-sharifi</Label>
+                        <Input 
+                          value={r.card_holder || ''} 
+                          onChange={(e) => setR({ ...r, card_holder: e.target.value })} 
+                          placeholder="Azizbek Aliyev"
+                          className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] text-xs"
+                        />
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Ofitsiantlar boti tokeni</Label>
-                    <Input 
-                      type="password"
-                      value={r.waiter_bot_token || ''} 
-                      onChange={(e) => setR({ ...r, waiter_bot_token: e.target.value })} 
-                      placeholder="Waiter BotToken (masalan, 987654:XYZ...)"
-                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] font-mono text-xs"
-                    />
-                    {r.waiter_bot_username && (
-                      <div className="text-xs text-[#292524] dark:text-[#FFB7B2] font-semibold">
-                        Ofitsiantlar boti ulandi: <a href={`https://t.me/${r.waiter_bot_username}`} target="_blank" rel="noreferrer" className="underline">@{r.waiter_bot_username}</a>
-                      </div>
+                  <div className="flex items-center gap-3 pt-4 border-t border-stone-100 dark:border-stone-800">
+                    <Button type="submit" disabled={saving} className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold rounded-2xl shadow-soft">
+                      {saving ? '...' : t('settings.save')}
+                    </Button>
+                    {saved && <span className="text-sm text-stone-700 dark:text-stone-300 font-semibold">✓ {t('settings.saved')}</span>}
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Live Preview & Info Card (Right: 4 cols on desktop - Fills the empty space productively) */}
+          <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+            <Card className="rounded-[2rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm overflow-hidden">
+              <div className="h-20 bg-gradient-to-r from-[#FFE4E1] via-[#FFE4E1]/80 to-[#FFB7B2]/30 dark:from-[#292524] dark:to-[#FFB7B2]/10 p-4 flex items-start justify-between">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/90 dark:bg-stone-900/90 text-[#292524] dark:text-[#FFB7B2] border border-[#FFB7B2]/30 shadow-soft-sm">
+                  Jonli Profil
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Faol Restoran
+                </span>
+              </div>
+              <CardContent className="pt-0 -mt-7 space-y-4">
+                <div className="flex items-end gap-3">
+                  <div className="w-14 h-14 rounded-2xl border-2 border-white dark:border-[#24211E] shadow-soft-md bg-stone-100 dark:bg-stone-800 overflow-hidden flex items-center justify-center shrink-0">
+                    {r.logo_url ? (
+                      <img src={r.logo_url} alt={r.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <Store className="w-6 h-6 text-stone-400" />
                     )}
                   </div>
-                </div>
-              </div>
-
-              {/* Deposit Card Details */}
-              <div className="border-t border-stone-100 dark:border-stone-800 pt-4 mt-4 space-y-4">
-                <h3 className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8]">Bron Depoziti Karta Ma'lumotlari</h3>
-                <p className="text-[11px] text-stone-500">
-                  Mijoz WebApp orqali bron qilayotganda depozit to'lash uchun karta raqami (masalan 8600 •••• •••• 1234) va ism-familiyangizning bosh harflari (A. B.) xavfsiz ko'rsatiladi.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Karta raqami (Uzcard / Humo)</Label>
-                    <Input 
-                      value={r.card_number || ''} 
-                      onChange={(e) => setR({ ...r, card_number: e.target.value })} 
-                      placeholder="8600 0000 0000 0000"
-                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] text-xs font-mono"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Karta egasining ism-sharifi</Label>
-                    <Input 
-                      value={r.card_holder || ''} 
-                      onChange={(e) => setR({ ...r, card_holder: e.target.value })} 
-                      placeholder="Azizbek Aliyev"
-                      className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] text-xs"
-                    />
+                  <div className="min-w-0 pb-0.5">
+                    <h3 className="font-bold text-base text-[#292524] dark:text-[#FDFCF8] truncate">{r.name || 'Restoran Nomi'}</h3>
+                    <p className="text-xs text-[#78716C] dark:text-[#A8A29E] truncate">{r.address || 'Manzil kiritilmagan'}</p>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex items-center gap-3 pt-4 border-t border-stone-100 dark:border-stone-800">
-                <Button type="submit" disabled={saving} className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold rounded-2xl shadow-soft">
-                  {saving ? '...' : t('settings.save')}
-                </Button>
-                {saved && <span className="text-sm text-stone-700 dark:text-stone-300 font-semibold">✓ {t('settings.saved')}</span>}
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+                <div className="space-y-2.5 pt-3 border-t border-stone-100 dark:border-stone-800 text-xs">
+                  <div className="flex items-center justify-between text-[#78716C] dark:text-[#A8A29E]">
+                    <span>Telefon:</span>
+                    <span className="font-medium text-[#292524] dark:text-[#FDFCF8]">{r.phone || '—'}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[#78716C] dark:text-[#A8A29E]">
+                    <span>Ish vaqti:</span>
+                    <span className="font-medium text-[#292524] dark:text-[#FDFCF8]">{r.working_hours_open || '09:00'} — {r.working_hours_close || '22:00'}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[#78716C] dark:text-[#A8A29E]">
+                    <span>Asosiy til:</span>
+                    <span className="font-medium text-[#292524] dark:text-[#FDFCF8]">{r.default_language === 'uz' ? "O'zbekcha" : 'Русский'}</span>
+                  </div>
+                  {r.bot_username && (
+                    <div className="flex items-center justify-between text-[#78716C] dark:text-[#A8A29E]">
+                      <span>Telegram Bot:</span>
+                      <a href={`https://t.me/${r.bot_username}`} target="_blank" rel="noreferrer" className="font-bold text-[#292524] dark:text-[#FFB7B2] underline">
+                        @{r.bot_username}
+                      </a>
+                    </div>
+                  )}
+                </div>
+
+                {/* Quick Menu Link */}
+                <div className="pt-3 border-t border-stone-100 dark:border-stone-800 space-y-2">
+                  <div className="text-[11px] font-bold text-[#78716C] dark:text-[#A8A29E] uppercase tracking-wider">
+                    Smart QR Menyu Havolasi
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      readOnly
+                      value={`${window.location.origin.replace('admin.', 'menu.')}/r/${r.id}`}
+                      className="text-[11px] font-mono h-9 bg-stone-50 dark:bg-stone-900 rounded-xl"
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(`${window.location.origin.replace('admin.', 'menu.')}/r/${r.id}`)
+                        alert('Havola nusxalandi!')
+                      }}
+                      className="h-9 px-3 rounded-xl border-stone-200 dark:border-stone-700 shrink-0"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       )}
 
       {/* ========================================================
