@@ -265,15 +265,29 @@ export const MESSAGES: Dict = {
   register_phone: { uz: 'Telefon raqami (Login sifatida)', ru: 'Телефон (логин)', en: 'Phone Number (Login)' },
   register_username: { uz: 'Admin taxallusi (Username)', ru: 'Логин администратора', en: 'Admin Username' },
   register_password: { uz: 'Xavfsiz parol', ru: 'Пароль', en: 'Password' },
+  register_bot_token: { uz: 'Telegram Bot API Token', ru: 'API токен Telegram бота', en: 'Telegram Bot API Token' },
+  register_bot_token_help: {
+    uz: '@BotFather orqali yaratilgan bot tokeni',
+    ru: 'Токен бота, полученный через @BotFather',
+    en: 'Bot token obtained from @BotFather',
+  },
+  register_owner_telegram_id: { uz: 'Oshxona egasining Telegram ID raqami', ru: 'Telegram ID владельца ресторана', en: "Restaurant Owner's Telegram User ID" },
+  register_owner_telegram_id_help: {
+    uz: '@userinfobot orqali aniqlanadigan raqamli ID',
+    ru: 'Числовой ID, определяемый через @userinfobot',
+    en: 'Numeric ID obtained from @userinfobot',
+  },
   register_tariff: { uz: 'Tanlangan tarif', ru: 'Выбранный тариф', en: 'Selected Plan' },
   register_submit: { uz: 'Ro‘yxatdan o‘tish va Boshlash', ru: 'Зарегистрироваться и Начать', en: 'Register & Get Started' },
   register_submitting: { uz: 'Ro‘yxatdan o‘tkazilmoqda...', ru: 'Регистрация...', en: 'Registering...' },
   register_success_title: { uz: 'Tabriklaymiz! 🎉', ru: 'Поздравляем! 🎉', en: 'Congratulations! 🎉' },
   register_success_subtitle: {
-    uz: 'Restoraningiz muvaffaqiyatli ro‘yxatdan o‘tdi. Endi admin panelga o‘tib menyuni sozlang.',
-    ru: 'Ваш ресторан успешно зарегистрирован. Перейдите в админ-панель для настройки меню.',
-    en: 'Your restaurant has been registered successfully. Proceed to the admin panel to set up your menu.',
+    uz: 'Restoraningiz muvaffaqiyatli ro‘yxatdan o‘tdi va Telegram botingiz shu zahotiyoq ishga tushirildi! Endi admin panelga o‘tib menyuni sozlang.',
+    ru: 'Ваш ресторан успешно зарегистрирован, и ваш Telegram бот мгновенно запущен! Перейдите в админ-панель для настройки меню.',
+    en: 'Your restaurant has been registered successfully, and your Telegram bot is live immediately! Proceed to the admin panel to set up your menu.',
   },
+  register_bot_live_badge: { uz: 'Telegram Bot Ishga Tushdi!', ru: 'Telegram бот запущен!', en: 'Telegram Bot is Live!' },
+  register_open_bot: { uz: 'Telegram Botni ochish', ru: 'Открыть Telegram бота', en: 'Open Telegram Bot' },
   register_go_admin: { uz: 'Admin panelga o‘tish ➔', ru: 'Перейти в админ-панель ➔', en: 'Go to Admin Panel ➔' },
 
   // Footer

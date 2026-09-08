@@ -17,6 +17,8 @@ from bot_runner.middlewares import (
     RestaurantCtxMiddleware,
 )
 from shared.config import settings
+from shared.db import SessionLocal
+from shared.models import Restaurant
 
 logger = logging.getLogger("bot_runner.runner")
 
@@ -141,6 +143,41 @@ class MultiBotRunner:
                 restaurant_id=restaurant_id,
                 dispatcher=dispatcher,
                 storage=storage,
+            )
+
+            # Oshxona egasiga bot ishga tushgani haqida xabar berish
+            asyncio.create_task(
+                self._notify_owner_bot_started(bot, restaurant_id, me.username),
+                name=f"notify-owner-{restaurant_id}",
+            )
+
+    async def _notify_owner_bot_started(
+        self, bot: Bot, restaurant_id: UUID, bot_username: str | None
+    ) -> None:
+        try:
+            await asyncio.sleep(1.0)
+            async with SessionLocal() as session:
+                resto = await session.get(Restaurant, restaurant_id)
+                if resto and resto.owner_telegram_id:
+                    uname_str = f" (@{bot_username})" if bot_username else ""
+                    msg = (
+                        f"🎉 <b>Tabriklaymiz!</b>\n\n"
+                        f"<b>{resto.name}</b> Telegram boti{uname_str} muvaffaqiyatli ishga tushirildi! ✅\n\n"
+                        f"Endi buyurtmalar va bildirishnomalar ushbu bot orqali sizga yetkaziladi."
+                    )
+                    await bot.send_message(
+                        chat_id=resto.owner_telegram_id,
+                        text=msg,
+                    )
+                    logger.info(
+                        "Ownerga bot ishga tushgani haqida xabar yuborildi: resto=%s owner_id=%s",
+                        resto.name,
+                        resto.owner_telegram_id,
+                    )
+        except Exception as e:
+            logger.info(
+                "Ownerga xush kelibsiz xabari yuborilmadi (bot hali /start qilinmagan bo'lishi mumkin): %s",
+                e,
             )
 
     async def _run_polling(self, bot: Bot, dispatcher: Dispatcher) -> None:

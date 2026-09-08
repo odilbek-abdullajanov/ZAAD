@@ -17,6 +17,8 @@ export interface RegisterRestaurantPayload {
   phone: string
   username: string
   password: string
+  bot_token: string
+  owner_telegram_id: number
   address?: string
   description?: string
   tariff?: string
@@ -29,6 +31,7 @@ export interface RegisterRestaurantResult {
   username: string
   tariff?: string
   access_token: string
+  bot_username?: string | null
   message: string
 }
 
