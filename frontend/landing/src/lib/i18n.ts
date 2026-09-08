@@ -17,6 +17,7 @@ export const MESSAGES: Dict = {
   nav_faq: { uz: 'FAQ', ru: 'FAQ', en: 'FAQ' },
   nav_contact: { uz: 'Bog‘lanish', ru: 'Контакты', en: 'Contact' },
   nav_start: { uz: 'Bepul boshlash', ru: 'Начать бесплатно', en: 'Start Free' },
+  nav_register: { uz: 'Ro‘yxatdan o‘tish', ru: 'Регистрация', en: 'Register' },
   nav_admin_login: { uz: 'Kirish', ru: 'Войти', en: 'Login' },
 
   // Hero
