@@ -16,8 +16,7 @@ export const MESSAGES: Dict = {
   nav_pricing: { uz: 'Tariflar', ru: 'Тарифы', en: 'Pricing' },
   nav_faq: { uz: 'FAQ', ru: 'FAQ', en: 'FAQ' },
   nav_contact: { uz: 'Bog‘lanish', ru: 'Контакты', en: 'Contact' },
-  nav_start: { uz: 'Bepul boshlash', ru: 'Начать бесплатно', en: 'Start Free' },
-  nav_register: { uz: 'Ro‘yxatdan o‘tish', ru: 'Регистрация', en: 'Register' },
+  nav_start: { uz: 'Ro‘yxatdan o‘tish', ru: 'Регистрация', en: 'Register' },
   nav_admin_login: { uz: 'Kirish', ru: 'Войти', en: 'Login' },
 
   // Hero
@@ -47,9 +46,9 @@ export const MESSAGES: Dict = {
     en: 'Smart QR menu, table & room reservations via Telegram bot, and kitchen display system — all in one serene digital ecosystem.',
   },
   hero_cta_primary: {
-    uz: 'Bepul boshlash',
-    ru: 'Начать бесплатно',
-    en: 'Start for Free',
+    uz: 'Ro‘yxatdan o‘tish',
+    ru: 'Регистрация',
+    en: 'Register',
   },
   hero_cta_secondary: {
     uz: 'Imkoniyatlarni ko‘rish',

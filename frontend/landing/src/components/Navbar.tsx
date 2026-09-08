@@ -52,8 +52,8 @@ export default function Navbar({ lang, setLang, onOpenRegister }: Props) {
           ))}
         </div>
 
-        {/* Right Actions: Segmented Language Switcher + Compact Register & Login CTAs */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        {/* Right Actions: Segmented Language Switcher + Dark Stone Pill CTA */}
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           {/* Segmented Language Switcher (UZ | RU | EN) with Instant Switching */}
           <div className="flex items-center bg-stone-100/90 rounded-full p-1 border border-stone-200/70 shadow-soft-sm">
             <button
@@ -91,19 +91,10 @@ export default function Navbar({ lang, setLang, onOpenRegister }: Props) {
             </button>
           </div>
 
-          {/* Compact Register Button */}
-          <button
-            type="button"
-            onClick={onOpenRegister}
-            className="hidden sm:inline-flex items-center px-3 sm:px-3.5 py-1.5 rounded-full bg-[#FFB7B2] hover:bg-[#ffa9a3] text-[#292524] text-xs font-outfit font-semibold transition-all shadow-soft-sm hover:shadow-soft active:scale-95 whitespace-nowrap shrink-0"
-          >
-            <span>{t('nav_register')}</span>
-          </button>
-
-          {/* Compact Dark Stone Login CTA Button */}
+          {/* Dark Stone CTA Button (Non-breaking, crisp) */}
           <a
             href={adminUrl}
-            className="hidden sm:inline-flex items-center gap-1 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#292524] hover:bg-[#3d3835] text-white text-xs font-outfit font-medium transition-all shadow-soft hover:shadow-soft-md active:scale-95 whitespace-nowrap shrink-0"
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#292524] hover:bg-[#3d3835] text-white text-[13px] font-outfit font-medium transition-all shadow-soft hover:shadow-soft-md active:scale-95 whitespace-nowrap shrink-0"
           >
             <span>{t('nav_admin_login')}</span>
             <ArrowUpRight className="w-3.5 h-3.5 text-stone-300" />

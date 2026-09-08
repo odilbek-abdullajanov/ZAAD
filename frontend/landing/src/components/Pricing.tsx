@@ -48,7 +48,7 @@ export default function Pricing({ onOpenRegister }: Props) {
                   'Kunlik sotuv hisobotlari',
                   'Standart texnik qo‘llab-quvvatlash',
                 ]),
-      btnText: lang === 'ru' ? 'Начать бесплатно' : (lang === 'en' ? 'Start Free' : 'Bepul Boshlash'),
+      btnText: lang === 'ru' ? 'Регистрация' : (lang === 'en' ? 'Register' : 'Ro‘yxatdan o‘tish'),
       btnStyle: 'bg-stone-100 hover:bg-stone-200 text-[#292524]',
     },
     {
