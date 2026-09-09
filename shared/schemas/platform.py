@@ -80,6 +80,8 @@ class BroadcastResult(BaseModel):
 
 
 class LandingTextEntry(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     uz: str = ""
     ru: str = ""
 
@@ -91,6 +93,8 @@ SocialPlatform = Literal[
 
 
 class LandingSocialLink(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     platform: SocialPlatform
     label_uz: str = ""
     label_ru: str = ""
@@ -100,15 +104,19 @@ class LandingSocialLink(BaseModel):
 
 
 class LandingTariff(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     id: str = Field(..., min_length=1, max_length=50)
     name_uz: str = ""
     name_ru: str = ""
+    description_uz: str | None = ""
+    description_ru: str | None = ""
     price_uz: str = ""
     price_ru: str = ""
     period_uz: str = ""
     period_ru: str = ""
-    badge_uz: str = ""
-    badge_ru: str = ""
+    badge_uz: str | None = ""
+    badge_ru: str | None = ""
     features_uz: list[str] = []
     features_ru: list[str] = []
     cta_text_uz: str = "Boshlash"

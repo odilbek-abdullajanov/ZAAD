@@ -9,16 +9,41 @@ interface LandingContentAdmin {
 }
 
 export default function TariffsPage() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['landing-content-admin'],
     queryFn: async () =>
       (await api.get<LandingContentAdmin>('/super/landing/content')).data,
   })
 
-  if (isLoading || !data) {
+  if (isLoading) {
     return (
-      <div className="flex items-center justify-center p-16 text-[#78716C] font-medium text-sm font-outfit">
-        Tariflar yuklanmoqda...
+      <div className="flex flex-col items-center justify-center p-16 gap-3 text-[#78716C] font-medium text-sm font-outfit">
+        <div className="w-8 h-8 border-3 border-stone-300 border-t-[#FF857F] rounded-full animate-spin" />
+        <span>Tariflar yuklanmoqda...</span>
+      </div>
+    )
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="p-12 text-center space-y-4 font-outfit bg-white/80 dark:bg-[#24211E]/80 rounded-[2rem] border border-stone-200 dark:border-stone-800 shadow-soft-sm max-w-lg mx-auto mt-10">
+        <div className="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950/50 text-rose-500 mx-auto flex items-center justify-center font-bold text-xl">
+          !
+        </div>
+        <div>
+          <h3 className="text-base font-bold text-[#292524] dark:text-[#FDFCF8]">
+            Tariflarni yuklashda xatolik yuz berdi
+          </h3>
+          <p className="text-xs text-stone-500 mt-1">
+            {(error as any)?.response?.data?.detail || (error as any)?.message || 'Serverdan maʼlumot olib bo‘lmadi'}
+          </p>
+        </div>
+        <button
+          onClick={() => refetch()}
+          className="px-5 py-2.5 rounded-xl bg-[#FF857F] hover:bg-[#ff716a] text-white text-xs font-bold transition shadow-soft-sm"
+        >
+          Qayta urinish
+        </button>
       </div>
     )
   }
