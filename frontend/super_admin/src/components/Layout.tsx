@@ -15,6 +15,7 @@ import {
   Users,
   X,
   Sparkles,
+  Gem,
 } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { useWebSocket, type WSEvent } from '../lib/useWebSocket'
@@ -51,6 +52,7 @@ export default function Layout() {
   const nav = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/restaurants', label: 'Restoranlar', icon: Building2 },
+    { to: '/tariffs', label: 'Tariflar va Narxlar', icon: Gem },
     { to: '/leads', label: 'Murojaatlar', icon: Inbox },
     { to: '/users', label: 'Foydalanuvchilar', icon: Users },
     { to: '/broadcast', label: 'Telegram Broadcast', icon: Megaphone },

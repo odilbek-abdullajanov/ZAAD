@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Building2, Power, PowerOff, Sparkles, Phone, MapPin, Search } from 'lucide-react'
+import { Plus, Building2, Power, PowerOff, Sparkles, Phone, MapPin, Search, Zap } from 'lucide-react'
 import { api, type Restaurant } from '../lib/api'
 import CredentialsModal from '../components/CredentialsModal'
 
@@ -32,6 +32,7 @@ export default function RestaurantsPage() {
   const [form, setForm] = useState({
     name: '',
     description: '',
+    tariff: 'starter',
     bot_token: '',
     waiter_bot_token: '',
     phone: '',
@@ -70,6 +71,7 @@ export default function RestaurantsPage() {
       setForm({
         name: '',
         description: '',
+        tariff: 'starter',
         bot_token: '',
         waiter_bot_token: '',
         phone: '',
@@ -98,6 +100,25 @@ export default function RestaurantsPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['restaurants'] })
       qc.invalidateQueries({ queryKey: ['platform-stats'] })
+    },
+  })
+
+  const toggleTariff = useMutation({
+    mutationFn: async ({
+      id,
+      tariff,
+    }: {
+      id: string
+      tariff: 'starter' | 'pro'
+    }) => {
+      await api.patch(`/super/restaurants/${id}`, { tariff })
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['restaurants'] })
+      qc.invalidateQueries({ queryKey: ['platform-stats'] })
+    },
+    onError: (e: any) => {
+      alert(e?.response?.data?.detail || "Tarifni o'zgartirishda xatolik yuz berdi")
     },
   })
 
@@ -190,13 +211,25 @@ export default function RestaurantsPage() {
                       </p>
                     )}
                   </div>
-                  <span
-                    className={`text-[11px] px-3 py-1 rounded-full font-semibold border ${
-                      STATUS_COLOR[r.status] ?? 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
-                    }`}
-                  >
-                    {r.status === 'active' ? 'Faol' : r.status === 'suspended' ? "To'xtatilgan" : r.status}
-                  </span>
+                  <div className="flex flex-col items-end gap-1.5 shrink-0">
+                    <span
+                      className={`text-[11px] px-3 py-1 rounded-full font-semibold border ${
+                        STATUS_COLOR[r.status] ?? 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
+                      }`}
+                    >
+                      {r.status === 'active' ? 'Faol' : r.status === 'suspended' ? "To'xtatilgan" : r.status}
+                    </span>
+                    {r.tariff === 'pro' ? (
+                      <span className="inline-flex items-center gap-1 text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-[#FFE4E1] text-[#292524] dark:bg-[#FFB7B2]/20 dark:text-[#FFB7B2] border border-[#FFB7B2] shadow-soft-sm">
+                        <Zap className="w-3 h-3 text-[#FF857F] fill-current" />
+                        Pro
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[10px] px-2.5 py-0.5 rounded-full font-medium bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 border border-stone-200 dark:border-stone-700">
+                        Bepul
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 {r.description && (
@@ -224,6 +257,41 @@ export default function RestaurantsPage() {
               </div>
 
               <div className="flex gap-2 mt-4 pt-3 border-t border-stone-100 dark:border-stone-800">
+                {/* Tariff Toggle (Pro / Bepul) */}
+                {r.tariff === 'pro' ? (
+                  <button
+                    type="button"
+                    disabled={toggleTariff.isPending}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      if (confirm(`"${r.name}" restoranini Bepul (Starter) rejimiga o'tkazmoqchimisiz?`)) {
+                        toggleTariff.mutate({ id: r.id, tariff: 'starter' })
+                      }
+                    }}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-stone-100 hover:bg-stone-200 text-stone-700 dark:bg-stone-800 dark:hover:bg-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 transition-all font-outfit"
+                    title="Bepul rejimga o'tkazish"
+                  >
+                    <span>Bepulga o'tkazish</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={toggleTariff.isPending}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      if (confirm(`"${r.name}" restoranini PRO rejimiga o'tkazmoqchimisiz?\n(Cheksiz stollar va alohida xonalar faollashadi)`)) {
+                        toggleTariff.mutate({ id: r.id, tariff: 'pro' })
+                      }
+                    }}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#FFE4E1] hover:bg-[#FFB7B2] text-[#292524] border border-[#FFB7B2] shadow-soft-sm transition-all font-outfit"
+                    title="Pro rejimga o'tkazish"
+                  >
+                    <Zap className="w-3.5 h-3.5 fill-current text-[#FF857F]" />
+                    <span>Pro ga o'tkazish</span>
+                  </button>
+                )}
+
+                {/* Status Toggle */}
                 {r.status === 'active' ? (
                   <button
                     type="button"
@@ -288,6 +356,20 @@ export default function RestaurantsPage() {
                   placeholder="Masalan: Sultan Lounge"
                   className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-sm focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all font-outfit"
                 />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
+                  Tarif Rejimi *
+                </label>
+                <select
+                  value={form.tariff}
+                  onChange={(e) => setForm({ ...form, tariff: e.target.value })}
+                  className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-sm focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all font-outfit font-medium"
+                >
+                  <option value="starter">Bepul (Starter - max 10 stol)</option>
+                  <option value="pro">⚡ Pro Restoran (Cheksiz stollar, xonalar)</option>
+                </select>
               </div>
 
               <div>

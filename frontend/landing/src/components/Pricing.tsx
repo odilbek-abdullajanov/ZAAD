@@ -8,7 +8,7 @@ interface Props {
 }
 
 export default function Pricing({ onOpenRegister }: Props) {
-  const { lang, t } = useLang()
+  const { lang, t, tariffs } = useLang()
   const [activeMobileIndex, setActiveMobileIndex] = useState(1) // Pro Restoran as default
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
@@ -132,6 +132,42 @@ export default function Pricing({ onOpenRegister }: Props) {
     },
   ]
 
+  const effectivePlans = tariffs && tariffs.length > 0
+    ? tariffs.map((item) => {
+        const isRu = lang === 'ru'
+        const isEn = lang === 'en'
+        const name = isRu ? (item.name_ru || item.name_uz) : item.name_uz
+        const price = isRu ? (item.price_ru || item.price_uz) : item.price_uz
+        const period = isRu ? (item.period_ru || item.period_uz) : item.period_uz
+        const badge = isRu ? (item.badge_ru || item.badge_uz) : item.badge_uz
+        const features = (isRu && item.features_ru && item.features_ru.length > 0)
+          ? item.features_ru
+          : (item.features_uz || [])
+        const isHighlighted = !!item.is_highlighted
+        const btnText = isRu
+          ? (item.cta_text_ru || 'Подключить ⚡')
+          : (isEn ? 'Get Started ⚡' : (item.cta_text_uz || 'Ulanish ⚡'))
+
+        const fallback = plans.find((p) => p.id === item.id)
+
+        return {
+          id: item.id,
+          name,
+          subtitle: fallback?.subtitle || '',
+          price,
+          period,
+          badge,
+          badgeColor: isHighlighted ? 'bg-[#FFB7B2] text-[#292524]' : 'bg-stone-100 text-stone-700',
+          isPopular: isHighlighted,
+          features,
+          btnText,
+          btnStyle: isHighlighted
+            ? 'bg-[#FFB7B2] hover:bg-[#ffa9a3] text-[#292524] shadow-soft'
+            : 'bg-stone-100 hover:bg-stone-200 text-[#292524]',
+        }
+      })
+    : plans
+
   const handleSelectMobileTab = (index: number) => {
     setActiveMobileIndex(index)
     if (scrollContainerRef.current) {
@@ -191,7 +227,7 @@ export default function Pricing({ onOpenRegister }: Props) {
 
           {/* Mobile Plan Switcher Tabs */}
           <div className="md:hidden mt-6 flex items-center justify-center gap-1.5 p-1 rounded-full bg-white border border-stone-200/90 shadow-soft-sm max-w-xs mx-auto">
-            {plans.map((p, idx) => (
+            {effectivePlans.map((p, idx) => (
               <button
                 key={p.id}
                 type="button"
@@ -213,7 +249,7 @@ export default function Pricing({ onOpenRegister }: Props) {
           ref={scrollContainerRef}
           className="flex md:grid md:grid-cols-3 gap-6 overflow-x-auto md:overflow-visible pb-6 md:pb-0 px-2 md:px-0 snap-x snap-mandatory no-scrollbar"
         >
-          {plans.map((plan, index) => {
+          {effectivePlans.map((plan, index) => {
             const isHighlighted = plan.isPopular
             return (
               <motion.div

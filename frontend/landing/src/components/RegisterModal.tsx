@@ -11,7 +11,6 @@ import {
   AlertCircle,
   ArrowRight,
   Sparkles,
-  Zap,
   ShieldCheck,
   Bot,
   Hash,
@@ -53,10 +52,8 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
   } | null>(null)
 
   useEffect(() => {
-    if (initialPlan) {
-      setForm((prev) => ({ ...prev, tariff: initialPlan }))
-    }
-  }, [initialPlan, isOpen])
+    setForm((prev) => ({ ...prev, tariff: 'starter' }))
+  }, [isOpen])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -279,32 +276,6 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                   </p>
                 </div>
 
-                {/* Plan Selector Pills */}
-                <div className="grid grid-cols-2 gap-2.5 p-1 bg-stone-100 border border-stone-200/80 rounded-full">
-                  <button
-                    type="button"
-                    onClick={() => setForm({ ...form, tariff: 'starter' })}
-                    className={`py-2 px-3 rounded-full text-xs font-medium transition-all flex items-center justify-center gap-1.5 ${
-                      form.tariff === 'starter'
-                        ? 'bg-white text-[#292524] shadow-soft-sm font-semibold'
-                        : 'text-stone-500 hover:text-stone-900'
-                    }`}
-                  >
-                    <span>Starter</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setForm({ ...form, tariff: 'pro' })}
-                    className={`py-2 px-3 rounded-full text-xs font-medium transition-all flex items-center justify-center gap-1.5 ${
-                      form.tariff === 'pro'
-                        ? 'bg-[#FFB7B2] text-[#292524] shadow-soft-sm font-semibold'
-                        : 'text-stone-500 hover:text-stone-900'
-                    }`}
-                  >
-                    <Zap className="w-3 h-3 fill-current" />
-                    <span>Pro Restoran</span>
-                  </button>
-                </div>
 
                 {error && (
                   <div className="p-3.5 rounded-2xl bg-[#FFE4E1] border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2.5">

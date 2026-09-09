@@ -11,6 +11,7 @@ import SettingsPage from './pages/SettingsPage'
 import AuditLogPage from './pages/AuditLogPage'
 import BroadcastPage from './pages/BroadcastPage'
 import LandingContentPage from './pages/LandingContentPage'
+import TariffsPage from './pages/TariffsPage'
 
 function Protected({ children }: { children: React.ReactNode }) {
   const { me, loading } = useAuth()
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="leads" element={<LeadsPage />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="broadcast" element={<BroadcastPage />} />
+          <Route path="tariffs" element={<TariffsPage />} />
           <Route path="audit-log" element={<AuditLogPage />} />
           <Route path="landing" element={<LandingContentPage />} />
           <Route path="settings" element={<SettingsPage />} />
