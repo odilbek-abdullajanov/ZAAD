@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Building2, Power, PowerOff, Sparkles, Phone, MapPin, Search, Zap } from 'lucide-react'
+import { Plus, Building2, Power, PowerOff, Sparkles, Phone, MapPin, Search, Zap, Eye, EyeOff } from 'lucide-react'
 import { api, type Restaurant } from '../lib/api'
 import CredentialsModal from '../components/CredentialsModal'
 
@@ -42,6 +42,7 @@ export default function RestaurantsPage() {
     admin_full_name: '',
   })
   const [error, setError] = useState<string | null>(null)
+  const [showAdminPassword, setShowAdminPassword] = useState(false)
   const [createdCreds, setCreatedCreds] = useState<CreatedCreds | null>(null)
 
   const { data: restaurants = [] } = useQuery({
@@ -466,17 +467,31 @@ export default function RestaurantsPage() {
                     <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
                       Admin Parol *
                     </label>
-                    <input
-                      type="password"
-                      value={form.admin_password}
-                      onChange={(e) =>
-                        setForm({ ...form, admin_password: e.target.value })
-                      }
-                      required
-                      minLength={6}
-                      placeholder="••••••••"
-                      className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-sm focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all font-outfit"
-                    />
+                    <div className="relative">
+                      <input
+                        type={showAdminPassword ? 'text' : 'password'}
+                        value={form.admin_password}
+                        onChange={(e) =>
+                          setForm({ ...form, admin_password: e.target.value })
+                        }
+                        required
+                        minLength={6}
+                        placeholder="••••••••"
+                        className="w-full px-4 pr-10 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-sm focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all font-outfit"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowAdminPassword((prev) => !prev)}
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 transition focus:outline-none"
+                        title={showAdminPassword ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+                      >
+                        {showAdminPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">

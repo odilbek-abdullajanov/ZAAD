@@ -16,6 +16,8 @@ import {
   Hash,
   Send,
   ExternalLink,
+  Eye,
+  EyeOff,
 } from 'lucide-react'
 import { registerRestaurant } from '../lib/api'
 import { getAdminUrl } from '../lib/urls'
@@ -42,6 +44,7 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
     tariff: 'starter',
   })
   const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [successData, setSuccessData] = useState<{
     restaurant_name: string
@@ -453,15 +456,27 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                       <div className="relative">
                         <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
                         <input
-                          type="password"
+                          type={showPassword ? 'text' : 'password'}
                           required
                           value={form.password}
                           onChange={(e) =>
                             setForm({ ...form, password: e.target.value })
                           }
                           placeholder="••••••••"
-                          className="w-full bg-stone-50 border border-stone-200/90 rounded-xl pl-10 pr-3.5 py-2.5 text-[#292524] text-xs placeholder-stone-400 focus:outline-none focus:border-stone-400 transition"
+                          className="w-full bg-stone-50 border border-stone-200/90 rounded-xl pl-10 pr-10 py-2.5 text-[#292524] text-xs placeholder-stone-400 focus:outline-none focus:border-stone-400 transition"
                         />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 transition focus:outline-none"
+                          title={showPassword ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+                        >
+                          {showPassword ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </button>
                       </div>
                     </div>
                   </div>

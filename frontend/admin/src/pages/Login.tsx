@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Store, Lock, User, ArrowRight, AlertCircle, Sparkles } from 'lucide-react'
+import { Store, Lock, User, ArrowRight, AlertCircle, Sparkles, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import ThemeToggle from '@/components/ThemeToggle'
 import { ZaadBadge } from '@/components/ZaadLogo'
@@ -12,6 +12,7 @@ export function LoginPage() {
   const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -101,14 +102,26 @@ export function LoginPage() {
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 dark:text-stone-500" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 id="p"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 placeholder="••••••••"
-                className="w-full bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl pl-11 pr-4 py-3 text-[#292524] dark:text-white text-sm placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all font-outfit"
+                className="w-full bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl pl-11 pr-11 py-3 text-[#292524] dark:text-white text-sm placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:border-[#FFB7B2] focus:ring-2 focus:ring-[#FFB7B2]/20 transition-all font-outfit"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 transition focus:outline-none"
+                title={showPassword ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+              >
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
+              </button>
             </div>
           </div>
 
