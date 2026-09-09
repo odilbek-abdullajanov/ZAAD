@@ -17,14 +17,27 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 @router.post("/login", response_model=TokenResponse)
 async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)) -> TokenResponse:
     username = body.username.strip()
+    # 1. Avval aniq (exact) mos keluvchi username bo'yicha qidiramiz
     admin = await db.scalar(
-        select(AdminUser).where(func.lower(AdminUser.username) == func.lower(username))
+        select(AdminUser).where(AdminUser.username == username)
     )
-    if not admin or not verify_password(body.password, admin.password_hash):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Login yoki parol noto'g'ri",
-        )
+    if admin and verify_password(body.password, admin.password_hash):
+        pass
+    else:
+        # 2. Agar aniq topilmasa yoki paroli to'g'ri kelmasa, barcha case-insensitive foydalanuvchilarni tekshiramiz
+        candidates = (await db.scalars(
+            select(AdminUser).where(func.lower(AdminUser.username) == func.lower(username))
+        )).all()
+        admin = None
+        for cand in candidates:
+            if verify_password(body.password, cand.password_hash):
+                admin = cand
+                break
+        if not admin:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Login yoki parol noto'g'ri",
+            )
     if not admin.is_active:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

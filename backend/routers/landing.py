@@ -77,8 +77,15 @@ async def register_restaurant(
     Ro'yxatdan o'tgach, bot shu zahotiyoq ishga tushiriladi.
     """
     # 1. Login band emasligini tekshirish
+    clean_username = body.username.strip()
+    if clean_username.lower() in {"admin", "superadmin", "root", "administrator", "support"}:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Ushbu login tizim tomonidan band qilingan. Boshqa login tanlang.",
+        )
+
     existing_user = await db.scalar(
-        select(AdminUser).where(AdminUser.username == body.username.strip())
+        select(AdminUser).where(func.lower(AdminUser.username) == func.lower(clean_username))
     )
     if existing_user:
         raise HTTPException(
