@@ -27,10 +27,14 @@ import CredentialsModal from '../components/CredentialsModal'
 
 const ADMIN_URL =
   (import.meta.env.VITE_ADMIN_BASE_URL as string | undefined) ||
-  'http://localhost:5173'
+  (typeof window !== 'undefined' && window.location.hostname.includes('zaad.uz')
+    ? 'https://admin.zaad.uz'
+    : 'http://localhost:5173')
 const CUSTOMER_URL =
   (import.meta.env.VITE_CUSTOMER_BASE_URL as string | undefined) ||
-  'http://localhost:5174'
+  (typeof window !== 'undefined' && window.location.hostname.includes('zaad.uz')
+    ? 'https://menu.zaad.uz'
+    : 'http://localhost:5174')
 
 interface AdminUserInfo {
   id: string
@@ -456,7 +460,11 @@ export default function RestaurantDetailPage() {
               <span>{resto.kitchen_credentials?.password ? "Parolni o'zgartirish" : "Parol o'rnatish"}</span>
             </button>
             <a
-              href={`${ADMIN_URL}/standalone/kitchen`}
+              href={
+                resto.kitchen_credentials?.kitchen_url && !resto.kitchen_credentials.kitchen_url.includes('localhost')
+                  ? resto.kitchen_credentials.kitchen_url
+                  : `${ADMIN_URL}/standalone/kitchen`
+              }
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] text-xs font-bold shadow-soft transition-all shrink-0"
@@ -476,13 +484,17 @@ export default function RestaurantDetailPage() {
             </span>
             <div className="flex items-center justify-between gap-2 pt-0.5">
               <code className="text-xs font-mono text-[#292524] dark:text-stone-200 truncate">
-                {resto.kitchen_credentials?.kitchen_url || `${ADMIN_URL}/standalone/kitchen`}
+                {resto.kitchen_credentials?.kitchen_url && !resto.kitchen_credentials.kitchen_url.includes('localhost')
+                  ? resto.kitchen_credentials.kitchen_url
+                  : `${ADMIN_URL}/standalone/kitchen`}
               </code>
               <button
                 type="button"
                 onClick={() =>
                   copyText(
-                    resto.kitchen_credentials?.kitchen_url || `${ADMIN_URL}/standalone/kitchen`,
+                    resto.kitchen_credentials?.kitchen_url && !resto.kitchen_credentials.kitchen_url.includes('localhost')
+                      ? resto.kitchen_credentials.kitchen_url
+                      : `${ADMIN_URL}/standalone/kitchen`,
                     'url'
                   )
                 }
@@ -505,7 +517,7 @@ export default function RestaurantDetailPage() {
             </span>
             <div className="flex items-center justify-between gap-2 pt-0.5">
               <code className="text-xs font-mono font-bold text-[#292524] dark:text-white truncate">
-                {resto.kitchen_credentials?.username || `chef_${resto.name.toLowerCase()}`}
+                {resto.kitchen_credentials?.username || '—'}
               </code>
               <button
                 type="button"

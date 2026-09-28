@@ -147,3 +147,24 @@ async def auto_upgrade_db_schema() -> None:
         except Exception as e:
             logger.debug("Schema stmt '%s' info: %s", stmt[:40].strip(), e)
     logger.info("DB Schema avtomatik tekshirildi va yangilandi")
+
+    # 12. Barcha mavjud restoranlar uchun oshxona (CHEF) hisoblarini kafolatlash
+    try:
+        from shared.db import SessionLocal
+        from shared.models import Restaurant
+        from backend.routers.super_admin import ensure_kitchen_credentials
+        from sqlalchemy import select
+
+        async with SessionLocal() as session:
+            result = await session.scalars(select(Restaurant))
+            restaurants = list(result.all())
+            updated = False
+            for r in restaurants:
+                if not r.kitchen_credentials or not r.kitchen_credentials.get("password") or not r.kitchen_credentials.get("username"):
+                    await ensure_kitchen_credentials(r, session)
+                    updated = True
+            if updated:
+                await session.commit()
+                logger.info("Oshxona hisoblari barcha restoranlar uchun muvaffaqiyatli saqlandi")
+    except Exception as e:
+        logger.warning(f"Oshxona hisoblarini avto-yaratishda xatolik: {e}")

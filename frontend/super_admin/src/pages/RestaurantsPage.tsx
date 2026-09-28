@@ -22,12 +22,28 @@ import {
 import { api, type Restaurant } from '../lib/api'
 import CredentialsModal from '../components/CredentialsModal'
 
-const ADMIN_URL =
-  (import.meta.env.VITE_ADMIN_BASE_URL as string | undefined) ||
-  'http://localhost:5173'
-const CUSTOMER_URL =
-  (import.meta.env.VITE_CUSTOMER_BASE_URL as string | undefined) ||
-  'http://localhost:5174'
+export function getAdminBaseUrl(): string {
+  if (import.meta.env.VITE_ADMIN_BASE_URL) {
+    return (import.meta.env.VITE_ADMIN_BASE_URL as string).replace(/\/$/, '')
+  }
+  if (typeof window !== 'undefined' && window.location.hostname.includes('zaad.uz')) {
+    return 'https://admin.zaad.uz'
+  }
+  return 'http://localhost:5173'
+}
+
+export function getCustomerBaseUrl(): string {
+  if (import.meta.env.VITE_CUSTOMER_BASE_URL) {
+    return (import.meta.env.VITE_CUSTOMER_BASE_URL as string).replace(/\/$/, '')
+  }
+  if (typeof window !== 'undefined' && window.location.hostname.includes('zaad.uz')) {
+    return 'https://menu.zaad.uz'
+  }
+  return 'http://localhost:5174'
+}
+
+const ADMIN_URL = getAdminBaseUrl()
+const CUSTOMER_URL = getCustomerBaseUrl()
 
 interface CreatedCreds {
   restaurant: Restaurant
@@ -376,21 +392,23 @@ export default function RestaurantsPage() {
                       <div className="min-w-0 flex-1 mr-1">
                         <span className="text-[10px] text-stone-400 block -mb-0.5">Login:</span>
                         <span className="font-mono text-xs font-semibold text-[#292524] dark:text-stone-200 truncate block">
-                          {r.kitchen_credentials?.username || `chef_${r.name.toLowerCase()}`}
+                          {r.kitchen_credentials?.username || '—'}
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => copyText(r.kitchen_credentials?.username || '', `user-${r.id}`)}
-                        className="p-1 hover:text-[#FF857F] text-stone-400 transition"
-                        title="Loginni nusxalash"
-                      >
-                        {copiedKey === `user-${r.id}` ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                      </button>
+                      {r.kitchen_credentials?.username && (
+                        <button
+                          type="button"
+                          onClick={() => copyText(r.kitchen_credentials?.username || '', `user-${r.id}`)}
+                          className="p-1 hover:text-[#FF857F] text-stone-400 transition"
+                          title="Loginni nusxalash"
+                        >
+                          {copiedKey === `user-${r.id}` ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      )}
                     </div>
 
                     {/* Password with eye toggle */}
@@ -455,7 +473,11 @@ export default function RestaurantsPage() {
                       Planshet ekrani:
                     </span>
                     <a
-                      href={`${ADMIN_URL}/standalone/kitchen`}
+                      href={
+                        r.kitchen_credentials?.kitchen_url && !r.kitchen_credentials.kitchen_url.includes('localhost')
+                          ? r.kitchen_credentials.kitchen_url
+                          : `${ADMIN_URL}/standalone/kitchen`
+                      }
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 font-bold text-amber-900 dark:text-amber-300 hover:text-amber-700 dark:hover:text-amber-200"
