@@ -2,6 +2,7 @@ from shared.models.admin_user import AdminUser
 from shared.models.audit_log import AuditLog
 from shared.models.base import Base
 from shared.models.bot_user import BotUser
+from shared.models.cashier_shift import CashierShift
 from shared.models.expense import Expense
 from shared.models.lead import Lead, LeadSource, LeadStatus
 from shared.models.loyalty_ledger import LoyaltyLedger
@@ -24,6 +25,7 @@ __all__ = [
     "AuditLog",
     "Base",
     "BotUser",
+    "CashierShift",
     "Expense",
     "Lead",
     "LeadSource",

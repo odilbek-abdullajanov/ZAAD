@@ -27,8 +27,10 @@ import {
   ChefHat, 
   CheckCircle2, 
   ListOrdered,
-  AlertCircle
+  AlertCircle,
+  Printer
 } from 'lucide-react'
+import { PosReceiptModal } from '@/components/PosReceipt'
 
 const STATUSES: OrderStatus[] = ['pending', 'confirmed', 'cooking', 'ready', 'completed', 'cancelled']
 
@@ -50,6 +52,8 @@ export function OrdersPage() {
   const [newStatus, setNewStatus] = useState<OrderStatus>('pending')
   const [prep, setPrep] = useState<string>('')
   const [saving, setSaving] = useState(false)
+  const [receiptModalOpen, setReceiptModalOpen] = useState(false)
+  const [receiptOrder, setReceiptOrder] = useState<Order | null>(null)
   const focusId = useFocusHighlight()
 
   async function load() {
@@ -182,7 +186,23 @@ export function OrdersPage() {
                 <CardHeader className="pb-3 pt-4 px-4 sm:px-6">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-xl font-bold text-[#292524] dark:text-[#FDFCF8]">#{o.order_number}</CardTitle>
-                    <Badge variant={o.status as any}>{t(`status.${o.status}`)}</Badge>
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-7 px-2 text-[10px] font-bold rounded-lg border-stone-200 dark:border-stone-800"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setReceiptOrder(o)
+                          setReceiptModalOpen(true)
+                        }}
+                        title="Chek chiqarish"
+                      >
+                        <Printer className="w-3.5 h-3.5 mr-1" />
+                        Chek
+                      </Button>
+                      <Badge variant={o.status as any}>{t(`status.${o.status}`)}</Badge>
+                    </div>
                   </div>
                   <div className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-1">{formatDateTime(o.created_at)}</div>
                 </CardHeader>
@@ -378,6 +398,14 @@ export function OrdersPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Printable Receipt Modal */}
+      <PosReceiptModal
+        open={receiptModalOpen}
+        onOpenChange={setReceiptModalOpen}
+        type="customer"
+        order={receiptOrder}
+      />
     </div>
   )
 }

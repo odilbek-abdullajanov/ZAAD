@@ -78,6 +78,7 @@ export interface OrderItem {
   name_ru: string
   price: string
   qty: number
+  note?: string | null
 }
 
 export interface Order {
@@ -98,6 +99,11 @@ export interface Order {
   paid_at?: string | null
   items: OrderItem[]
   total_amount: string
+  discount_amount?: string
+  service_fee_amount?: string
+  service_fee_percent?: string
+  promo_code?: string | null
+  cashier_shift_id?: string | null
   prep_minutes: number | null
   note: string | null
   confirmed_at: string | null
@@ -329,3 +335,52 @@ export interface AnalyticsReport {
   weekday: WeekdayStat[]
   expenses_by_category: ExpenseByCategory[]
 }
+
+// ===== POS & Cashier =====
+
+export interface CashierShift {
+  id: string
+  restaurant_id: string
+  cashier_id?: string | null
+  cashier_name: string
+  opened_at: string
+  closed_at?: string | null
+  opening_cash: string
+  closing_cash_actual?: string | null
+  closing_cash_expected?: string | null
+  total_orders_count: number
+  total_cash_sales: string
+  total_card_sales: string
+  total_other_sales: string
+  total_discount_amount: string
+  status: 'open' | 'closed'
+  note?: string | null
+  current_cash_in_drawer: string
+  discrepancy?: string | null
+}
+
+export interface POSSettings {
+  service_fee_percent: number
+  tax_percent: number
+  receipt_header?: string | null
+  receipt_footer?: string | null
+  receipt_printer_width: number
+  auto_print_receipt: boolean
+  auto_print_kitchen: boolean
+}
+
+export interface POSTableInfo {
+  table_id: string
+  number: number
+  capacity: number
+  status: 'available' | 'occupied' | 'reserved' | 'pending_order' | 'dirty'
+  room_id?: string | null
+  room_name?: string | null
+  active_order_id?: string | null
+  active_order_number?: number | null
+  active_order_total: string
+  active_order_items_count: number
+  active_order_created_at?: string | null
+  waiter_name?: string | null
+}
+

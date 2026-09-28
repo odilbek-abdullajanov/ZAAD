@@ -112,6 +112,31 @@ async def auto_upgrade_db_schema() -> None:
         "ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_code VARCHAR(50);",
         "ALTER TABLE orders ADD COLUMN IF NOT EXISTS loyalty_points_earned INTEGER DEFAULT 0;",
         "ALTER TABLE orders ADD COLUMN IF NOT EXISTS loyalty_points_redeemed INTEGER DEFAULT 0;",
+        "ALTER TABLE orders ADD COLUMN IF NOT EXISTS service_fee_amount NUMERIC(12, 2) DEFAULT 0;",
+        "ALTER TABLE orders ADD COLUMN IF NOT EXISTS service_fee_percent NUMERIC(5, 2) DEFAULT 0;",
+        "ALTER TABLE orders ADD COLUMN IF NOT EXISTS cashier_shift_id UUID;",
+
+        # 11. Cashier Shifts (Kassa smenalari)
+        """CREATE TABLE IF NOT EXISTS cashier_shifts (
+            id UUID PRIMARY KEY,
+            restaurant_id UUID REFERENCES restaurants(id) ON DELETE CASCADE,
+            cashier_id UUID REFERENCES admin_users(id) ON DELETE SET NULL,
+            cashier_name VARCHAR(200) DEFAULT 'Kassir' NOT NULL,
+            opened_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+            closed_at TIMESTAMPTZ,
+            opening_cash NUMERIC(12, 2) DEFAULT 0 NOT NULL,
+            closing_cash_actual NUMERIC(12, 2),
+            closing_cash_expected NUMERIC(12, 2),
+            total_orders_count INTEGER DEFAULT 0 NOT NULL,
+            total_cash_sales NUMERIC(12, 2) DEFAULT 0 NOT NULL,
+            total_card_sales NUMERIC(12, 2) DEFAULT 0 NOT NULL,
+            total_other_sales NUMERIC(12, 2) DEFAULT 0 NOT NULL,
+            total_discount_amount NUMERIC(12, 2) DEFAULT 0 NOT NULL,
+            status VARCHAR(20) DEFAULT 'open' NOT NULL,
+            note TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW()
+        );""",
     ]
 
     for stmt in statements:

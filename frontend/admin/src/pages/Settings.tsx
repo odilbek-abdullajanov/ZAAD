@@ -90,10 +90,19 @@ export function SettingsPage() {
   })
 
   // Portals nav toggles state
+  const [showPosNav, setShowPosNav] = useState(() => localStorage.getItem('zaad_show_pos_in_nav') !== 'false')
   const [showKdsNav, setShowKdsNav] = useState(() => localStorage.getItem('zaad_show_kds_in_nav') !== 'false')
   const [showWaiterNav, setShowWaiterNav] = useState(() => localStorage.getItem('zaad_show_waiter_in_nav') !== 'false')
+  const [copiedPos, setCopiedPos] = useState(false)
   const [copiedKds, setCopiedKds] = useState(false)
   const [copiedWaiter, setCopiedWaiter] = useState(false)
+
+  const togglePosNav = () => {
+    const next = !showPosNav
+    setShowPosNav(next)
+    localStorage.setItem('zaad_show_pos_in_nav', String(next))
+    window.dispatchEvent(new Event('zaad-portal-settings-changed'))
+  }
 
   const toggleKdsNav = () => {
     const next = !showKdsNav
@@ -109,9 +118,12 @@ export function SettingsPage() {
     window.dispatchEvent(new Event('zaad-portal-settings-changed'))
   }
 
-  const copyPortalLink = (url: string, type: 'kds' | 'waiter') => {
+  const copyPortalLink = (url: string, type: 'pos' | 'kds' | 'waiter') => {
     navigator.clipboard.writeText(url)
-    if (type === 'kds') {
+    if (type === 'pos') {
+      setCopiedPos(true)
+      setTimeout(() => setCopiedPos(false), 2000)
+    } else if (type === 'kds') {
       setCopiedKds(true)
       setTimeout(() => setCopiedKds(false), 2000)
     } else {
@@ -661,6 +673,79 @@ export function SettingsPage() {
               </CardHeader>
 
               <CardContent className="p-5 space-y-5">
+                {/* 0. POS Kassa Terminali */}
+                <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 space-y-3.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-2xl bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2] flex items-center justify-center font-bold shadow-soft-sm">
+                        <Store className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Kassa (POS) Terminali</h4>
+                        <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Tezkor savdo, stollar hisobi, smena va 80mm/58mm cheklar</p>
+                      </div>
+                    </div>
+                    <span className={cn(
+                      "text-[10px] px-2.5 py-1 rounded-full font-semibold border shrink-0",
+                      showPosNav ? 'bg-[#E8EFE8] text-emerald-800 border-emerald-200' : 'bg-stone-100 text-stone-600 border-stone-200'
+                    )}>
+                      {showPosNav ? "Menyuda Faol" : "Yashirilgan"}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                      Alohida to'liq ekranli havola (POS Monitor / Planshet / Noutbuk):
+                    </Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        readOnly
+                        value={`${window.location.origin}/standalone/pos`}
+                        className="font-mono text-xs h-10 bg-white dark:bg-stone-950 border-stone-200 dark:border-stone-800 rounded-xl"
+                      />
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        type="button"
+                        onClick={() => copyPortalLink(`${window.location.origin}/standalone/pos`, 'pos')}
+                        className="h-10 px-3 rounded-xl border-stone-200 dark:border-stone-700 shrink-0"
+                      >
+                        {copiedPos ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                      </Button>
+                      <Button
+                        size="sm"
+                        type="button"
+                        onClick={() => window.open(`${window.location.origin}/standalone/pos`, '_blank')}
+                        className="h-10 px-3.5 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-xl shadow-soft shrink-0"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 mr-1.5" /> Ochish
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-3 border-t border-stone-200/60 dark:border-stone-800">
+                    <div>
+                      <div className="text-xs font-bold text-[#292524] dark:text-[#FDFCF8]">Admin panel yon menyusida ko'rsatish</div>
+                      <div className="text-[11px] text-[#78716C] dark:text-[#A8A29E]">Kassa bo'limini chap menyuda yoqish yoki faqat alohida sayt qilish</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={togglePosNav}
+                      className={cn(
+                        "w-12 h-6 rounded-full transition-colors relative p-0.5 shrink-0",
+                        showPosNav ? "bg-[#292524] dark:bg-[#FFB7B2]" : "bg-stone-300 dark:bg-stone-700"
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "w-5 h-5 rounded-full bg-white dark:bg-[#1C1917] transition-transform shadow-md",
+                          showPosNav ? "translate-x-6" : "translate-x-0"
+                        )}
+                      />
+                    </button>
+                  </div>
+                </div>
+
                 {/* 1. KDS (Oshxona Ekrani) */}
                 <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 space-y-3.5">
                   <div className="flex items-center justify-between">
@@ -879,6 +964,76 @@ export function SettingsPage() {
               <p className="text-xs text-[#292524] dark:text-[#FFB7B2] font-semibold mt-2">
                 💡 Alohida havolada ochilganda admin menyulari (kassa, hisobotlar, sozlamalar) ko'rinmaydi va to'liq ekranli (Fullscreen) maxsus rejimda ishlaydi.
               </p>
+            </CardContent>
+          </Card>
+
+          {/* 0. Kassa (POS) Terminali */}
+          <Card className="rounded-[2rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2] flex items-center justify-center font-bold shadow-soft-sm">
+                    <Store className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base font-bold text-[#292524] dark:text-[#FDFCF8]">Kassa (POS) Terminali</CardTitle>
+                    <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Tezkor savdo, stollar hisobi, smena va 80mm/58mm cheklar</p>
+                  </div>
+                </div>
+
+                <span className={`text-[11px] px-3 py-1 rounded-full font-semibold border ${showPosNav ? 'bg-[#E8EFE8] text-[#292524] border-stone-200' : 'bg-stone-100 text-stone-600 border-stone-200'}`}>
+                  {showPosNav ? "Admin Menyu: Faol" : "Admin Menyu: Yashirilgan"}
+                </span>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4 pt-2">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Alohida Oynada Ochish Havolasi (POS Monitor/Planshet):</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    readOnly
+                    value={`${window.location.origin}/standalone/pos`}
+                    className="font-mono text-xs bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800 rounded-2xl"
+                  />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => copyPortalLink(`${window.location.origin}/standalone/pos`, 'pos')}
+                    className="shrink-0 rounded-2xl border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-[#292524] dark:text-[#FDFCF8]"
+                  >
+                    {copiedPos ? <Check className="w-4 h-4 text-[#292524] dark:text-[#FFB7B2]" /> : <Copy className="w-4 h-4" />}
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => window.open(`${window.location.origin}/standalone/pos`, '_blank')}
+                    className="shrink-0 bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-2xl shadow-soft"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 mr-1" /> Ochish
+                  </Button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
+                <div>
+                  <div className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Admin Panel Yon Menyusida Ko'rsatish</div>
+                  <div className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5">Kassa terminalini chap menyuda ko'rsatish yoki faqat alohida mustaqil havola qilish.</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={togglePosNav}
+                  className={cn(
+                    "w-12 h-6 rounded-full transition-colors relative p-0.5 shrink-0",
+                    showPosNav ? "bg-[#292524] dark:bg-[#FFB7B2]" : "bg-stone-300 dark:bg-stone-700"
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "w-5 h-5 rounded-full bg-white dark:bg-[#1C1917] transition-transform shadow-md",
+                      showPosNav ? "translate-x-6" : "translate-x-0"
+                    )}
+                  />
+                </button>
+              </div>
             </CardContent>
           </Card>
 

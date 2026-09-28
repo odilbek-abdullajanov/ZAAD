@@ -70,9 +70,21 @@ class Order(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     discount_amount: Mapped[Decimal] = mapped_column(
         Numeric(12, 2), default=Decimal("0"), nullable=False
     )
+    service_fee_amount: Mapped[Decimal] = mapped_column(
+        Numeric(12, 2), default=Decimal("0"), nullable=False
+    )
+    service_fee_percent: Mapped[Decimal] = mapped_column(
+        Numeric(5, 2), default=Decimal("0"), nullable=False
+    )
     promo_code: Mapped[str | None] = mapped_column(String(40), nullable=True)
     loyalty_points_earned: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     loyalty_points_redeemed: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+    cashier_shift_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("cashier_shifts.id", ondelete="SET NULL"),
+        nullable=True,
+    )
 
     prep_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)

@@ -15,6 +15,7 @@ const resources = {
       nav: {
         dashboard: 'Boshqaruv paneli',
         orders: 'Buyurtmalar',
+        pos: 'Kassa (POS)',
         kitchen: 'Oshxona',
         menu: 'Menyu',
         tables_and_rooms: 'Stollar va Xonalar',
@@ -187,6 +188,7 @@ const resources = {
       nav: {
         dashboard: 'Панель управления',
         orders: 'Заказы',
+        pos: 'Касса (POS)',
         kitchen: 'Кухня',
         menu: 'Меню',
         tables_and_rooms: 'Столы и Залы',

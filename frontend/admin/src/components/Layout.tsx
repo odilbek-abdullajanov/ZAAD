@@ -58,6 +58,9 @@ export function Layout() {
           qc.invalidateQueries({ queryKey: ['dashboard'] })
           qc.invalidateQueries({ queryKey: ['kitchen-orders'] })
           qc.invalidateQueries({ queryKey: ['orders-waiter'] })
+          qc.invalidateQueries({ queryKey: ['pos-tables'] })
+          qc.invalidateQueries({ queryKey: ['pos-orders'] })
+          qc.invalidateQueries({ queryKey: ['pos-current-shift'] })
           break
         case 'reservation_created':
         case 'reservation_updated':
@@ -82,11 +85,13 @@ export function Layout() {
 
   const [showKds, setShowKds] = useState(() => localStorage.getItem('zaad_show_kds_in_nav') !== 'false')
   const [showWaiter, setShowWaiter] = useState(() => localStorage.getItem('zaad_show_waiter_in_nav') !== 'false')
+  const [showPos, setShowPos] = useState(() => localStorage.getItem('zaad_show_pos_in_nav') !== 'false')
 
   useEffect(() => {
     const handlePortalChange = () => {
       setShowKds(localStorage.getItem('zaad_show_kds_in_nav') !== 'false')
       setShowWaiter(localStorage.getItem('zaad_show_waiter_in_nav') !== 'false')
+      setShowPos(localStorage.getItem('zaad_show_pos_in_nav') !== 'false')
     }
     window.addEventListener('zaad-portal-settings-changed', handlePortalChange)
     window.addEventListener('storage', handlePortalChange)
@@ -99,6 +104,7 @@ export function Layout() {
   const nav = [
     { to: '/', label: t('nav.dashboard'), icon: LayoutDashboard },
     { to: '/orders', label: t('nav.orders'), icon: ListOrdered },
+    ...(showPos ? [{ to: '/pos', label: 'Kassa (POS) ⚡', icon: Store }] : []),
     ...(showKds ? [{ to: '/kitchen', label: t('nav.kitchen', { defaultValue: 'Oshxona (KDS)' }), icon: ChefHat }] : []),
     ...(showWaiter ? [{ to: '/waiter', label: 'Ofitsiant Terminali 📱', icon: Smartphone }] : []),
     { to: '/menu', label: t('nav.menu'), icon: BookOpen },

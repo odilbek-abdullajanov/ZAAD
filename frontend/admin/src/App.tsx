@@ -13,6 +13,7 @@ import { AnalyticsPage } from '@/pages/Analytics'
 import { ThemePage } from '@/pages/Theme'
 import { KitchenPage } from '@/pages/Kitchen'
 import { WaiterTerminal } from '@/pages/WaiterTerminal'
+import { PosTerminal } from '@/pages/PosTerminal'
 import { PromosPage } from '@/pages/Promos'
 import { SettingsPage } from '@/pages/Settings'
 
@@ -32,6 +33,8 @@ export function App() {
           >
             <Route index element={<DashboardPage />} />
             <Route path="orders" element={<OrdersPage />} />
+            <Route path="pos" element={<PosTerminal />} />
+            <Route path="kassa" element={<Navigate to="/pos" replace />} />
             <Route path="kitchen" element={<KitchenPage />} />
             <Route path="kds" element={<KitchenPage />} />
             <Route path="waiter" element={<WaiterTerminal />} />
@@ -47,7 +50,21 @@ export function App() {
             <Route path="settings" element={<SettingsPage />} />
           </Route>
 
-          {/* Standalone Fullscreen Kitchen (KDS) & Waiter Screens */}
+          {/* Standalone Fullscreen Kitchen (KDS), Waiter & POS Screens */}
+          <Route
+            path="/standalone/pos"
+            element={
+              <ProtectedRoute>
+                <div className="min-h-screen bg-slate-100 dark:bg-zinc-950 text-slate-900 dark:text-white p-2 sm:p-4 transition-colors">
+                  <PosTerminal />
+                </div>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/standalone/kassa"
+            element={<Navigate to="/standalone/pos" replace />}
+          />
           <Route
             path="/standalone/kitchen"
             element={
