@@ -136,9 +136,22 @@ async def restaurant_stats(
     )
 
 
+CYRILLIC_TO_LATIN = {
+    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'yo',
+    'ж': 'j', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm',
+    'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u',
+    'ф': 'f', 'х': 'x', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sh', 'ъ': '',
+    'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya', 'ў': 'o', 'қ': 'q',
+    'ғ': 'g', 'ҳ': 'h'
+}
+
+
 def _generate_clean_slug(name: str) -> str:
-    slug = re.sub(r'[^a-zA-Z0-9]+', '_', name.lower()).strip('_')
-    return slug[:18] if slug else "resto"
+    text = name.lower()
+    for cyr, lat in CYRILLIC_TO_LATIN.items():
+        text = text.replace(cyr, lat)
+    slug = re.sub(r'[^a-zA-Z0-9]+', '_', text).strip('_')
+    return slug[:14] if slug else "resto"
 
 
 async def ensure_kitchen_credentials(resto: Restaurant, db: AsyncSession) -> dict:
@@ -162,16 +175,23 @@ async def ensure_kitchen_credentials(resto: Restaurant, db: AsyncSession) -> dic
         else:
             password = f"chef{secrets.randbelow(9000) + 1000}"
             existing_chef.password_hash = hash_password(password)
+            existing_chef.is_active = True
             creds["username"] = username
             creds["password"] = password
             creds["role"] = "chef"
             needs_save = True
     else:
         base_slug = _generate_clean_slug(resto.name)
-        candidate_username = f"chef_{base_slug}"
-        check_user = await db.scalar(select(AdminUser).where(AdminUser.username == candidate_username))
-        if check_user:
-            candidate_username = f"chef_{base_slug}_{secrets.randbelow(900) + 100}"
+        resto_hex = str(resto.id).replace("-", "")[:4]
+        candidate_username = f"chef_{base_slug}_{resto_hex}"
+
+        counter = 1
+        while await db.scalar(select(AdminUser).where(AdminUser.username == candidate_username)):
+            candidate_username = f"chef_{base_slug}_{resto_hex}_{secrets.randbelow(9000) + 1000}"
+            counter += 1
+            if counter > 10:
+                candidate_username = f"chef_{secrets.token_hex(4)}"
+                break
 
         password = f"chef{secrets.randbelow(9000) + 1000}"
         chef_user = AdminUser(
@@ -215,15 +235,24 @@ class KitchenCredentialsResetIn(BaseModel):
 @router.get("/restaurants", response_model=list[RestaurantOut])
 async def list_restaurants(db: AsyncSession = Depends(get_db)) -> list[Restaurant]:
     result = await db.scalars(select(Restaurant).order_by(Restaurant.created_at.desc()))
+    return list(result.all())
+
+
+@router.post("/restaurants/sync-kitchen-credentials")
+async def sync_all_kitchen_credentials(
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Barcha restoranlar uchun oshxona akkauntlarini tekshirish va yetishmayotganlarini yaratish."""
+    result = await db.scalars(select(Restaurant).order_by(Restaurant.created_at.desc()))
     restaurants = list(result.all())
-    changed = False
+    count = 0
     for r in restaurants:
         if not r.kitchen_credentials or not r.kitchen_credentials.get("password"):
             await ensure_kitchen_credentials(r, db)
-            changed = True
-    if changed:
+            count += 1
+    if count > 0:
         await db.commit()
-    return restaurants
+    return {"success": True, "synced_count": count}
 
 
 @router.get("/restaurants/{restaurant_id}", response_model=RestaurantOut)
@@ -233,10 +262,6 @@ async def get_restaurant(
     resto = await db.scalar(select(Restaurant).where(Restaurant.id == restaurant_id))
     if not resto:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Restoran topilmadi")
-    if not resto.kitchen_credentials or not resto.kitchen_credentials.get("password"):
-        await ensure_kitchen_credentials(resto, db)
-        await db.commit()
-        await db.refresh(resto)
     return resto
 
 
@@ -298,10 +323,16 @@ async def reset_kitchen_credentials(
         chef.is_active = True
         current_username = chef.username
     else:
-        current_username = new_user or f"chef_{_generate_clean_slug(resto.name)}"
-        taken = await db.scalar(select(AdminUser).where(AdminUser.username == current_username))
-        if taken:
-            current_username = f"{current_username}_{secrets.randbelow(900) + 100}"
+        base_slug = _generate_clean_slug(resto.name)
+        resto_hex = str(resto.id).replace("-", "")[:4]
+        current_username = new_user or f"chef_{base_slug}_{resto_hex}"
+        counter = 1
+        while await db.scalar(select(AdminUser).where(AdminUser.username == current_username)):
+            current_username = f"chef_{base_slug}_{resto_hex}_{secrets.randbelow(9000) + 1000}"
+            counter += 1
+            if counter > 10:
+                current_username = f"chef_{secrets.token_hex(4)}"
+                break
         chef = AdminUser(
             restaurant_id=resto.id,
             username=current_username,
@@ -366,8 +397,13 @@ async def create_restaurant(
     if not kitchen_user:
         base_slug = _generate_clean_slug(body.name)
         kitchen_user = f"chef_{base_slug}"
-        if await db.scalar(select(AdminUser).where(AdminUser.username == kitchen_user)):
-            kitchen_user = f"chef_{base_slug}_{secrets.randbelow(900) + 100}"
+        counter = 1
+        while await db.scalar(select(AdminUser).where(AdminUser.username == kitchen_user)):
+            kitchen_user = f"chef_{base_slug}_{secrets.randbelow(9000) + 1000}"
+            counter += 1
+            if counter > 10:
+                kitchen_user = f"chef_{secrets.token_hex(4)}"
+                break
     else:
         if await db.scalar(select(AdminUser).where(AdminUser.username == kitchen_user)):
             raise HTTPException(

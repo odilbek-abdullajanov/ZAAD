@@ -453,7 +453,7 @@ export default function RestaurantDetailPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-bold text-[#292524] dark:text-[#FDFCF8] hover:bg-stone-100 dark:hover:bg-stone-700 transition-all shadow-soft-sm shrink-0"
             >
               <KeyRound className="w-3.5 h-3.5 text-[#FFB7B2]" />
-              <span>Parolni o'zgartirish</span>
+              <span>{resto.kitchen_credentials?.password ? "Parolni o'zgartirish" : "Parol o'rnatish"}</span>
             </button>
             <a
               href={`${ADMIN_URL}/standalone/kitchen`}
@@ -534,30 +534,45 @@ export default function RestaurantDetailPage() {
             </span>
             <div className="flex items-center justify-between gap-2 pt-0.5">
               <code className="text-xs font-mono font-bold text-[#292524] dark:text-[#FFB7B2] truncate">
-                {showKitchenPassword
-                  ? (resto.kitchen_credentials?.password || '••••••')
-                  : '••••••••'}
+                {resto.kitchen_credentials?.password ? (
+                  showKitchenPassword
+                    ? resto.kitchen_credentials.password
+                    : '••••••••'
+                ) : (
+                  <span className="text-amber-700 dark:text-amber-300 font-sans text-xs italic font-normal">
+                    O'rnatilmagan
+                  </span>
+                )}
               </code>
               <div className="flex items-center gap-1 shrink-0">
+                {resto.kitchen_credentials?.password && (
+                  <button
+                    type="button"
+                    onClick={() => setShowKitchenPassword((prev) => !prev)}
+                    className="p-1 hover:text-[#FF857F] text-stone-400"
+                    title={showKitchenPassword ? "Yashirish" : "Ko'rsatish"}
+                  >
+                    {showKitchenPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setShowKitchenPassword((prev) => !prev)}
+                  onClick={() => {
+                    if (resto.kitchen_credentials?.password) {
+                      copyText(resto.kitchen_credentials.password, 'pass')
+                    } else {
+                      setKitchenUsername(resto.kitchen_credentials?.username || '')
+                      setKitchenPassword('')
+                      setKitchenError(null)
+                      setKitchenResetModal(true)
+                    }
+                  }}
                   className="p-1 hover:text-[#FF857F] text-stone-400"
-                  title={showKitchenPassword ? "Yashirish" : "Ko'rsatish"}
-                >
-                  {showKitchenPassword ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    copyText(resto.kitchen_credentials?.password || '', 'pass')
-                  }
-                  className="p-1 hover:text-[#FF857F] text-stone-400"
-                  title="Parolni nusxalash"
+                  title={resto.kitchen_credentials?.password ? "Parolni nusxalash" : "Parol o'rnatish"}
                 >
                   {copiedKey === 'pass' ? (
                     <Check className="w-4 h-4 text-emerald-600" />

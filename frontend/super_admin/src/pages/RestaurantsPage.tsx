@@ -153,6 +153,16 @@ export default function RestaurantsPage() {
     },
   })
 
+  const syncKitchen = useMutation({
+    mutationFn: async () => {
+      const { data } = await api.post('/super/restaurants/sync-kitchen-credentials')
+      return data
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['restaurants'] })
+    },
+  })
+
   const toggleStatus = useMutation({
     mutationFn: async ({
       id,
@@ -217,14 +227,26 @@ export default function RestaurantsPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs sm:text-sm tracking-wide transition-all shadow-soft active:scale-95 shrink-0"
-        >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>Yangi Restoran</span>
-        </button>
+        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+          <button
+            type="button"
+            disabled={syncKitchen.isPending}
+            onClick={() => syncKitchen.mutate()}
+            className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-amber-100/80 hover:bg-amber-200/90 text-amber-900 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 dark:text-amber-200 font-bold text-xs sm:text-sm tracking-wide transition-all shadow-soft active:scale-95 shrink-0 border border-amber-300/50 dark:border-amber-800"
+            title="Barcha mavjud restoranlar uchun oshxona akkauntlarini tekshirish va yetishmayotganlarini yaratish"
+          >
+            <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+            <span>{syncKitchen.isPending ? 'Sinxronlanmoqda...' : 'Oshxonalarni sinxronlash'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs sm:text-sm tracking-wide transition-all shadow-soft active:scale-95 shrink-0"
+          >
+            <Plus className="w-4 h-4 stroke-[2.5]" />
+            <span>Yangi Restoran</span>
+          </button>
+        </div>
       </div>
 
       {/* Search Filter Bar */}
@@ -344,7 +366,7 @@ export default function RestaurantsPage() {
                       className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 hover:text-amber-950 dark:hover:text-amber-100 hover:underline flex items-center gap-1"
                     >
                       <KeyRound className="w-3 h-3" />
-                      <span>Parol yangilash</span>
+                      <span>{r.kitchen_credentials?.password ? "Parol yangilash" : "Parol o'rnatish"}</span>
                     </button>
                   </div>
 
@@ -376,29 +398,47 @@ export default function RestaurantsPage() {
                       <div className="min-w-0 flex-1 mr-1">
                         <span className="text-[10px] text-stone-400 block -mb-0.5">Parol:</span>
                         <span className="font-mono text-xs font-semibold text-[#292524] dark:text-stone-200 truncate block">
-                          {visiblePasswords[r.id]
-                            ? (r.kitchen_credentials?.password || '••••••')
-                            : '••••••'}
+                          {r.kitchen_credentials?.password ? (
+                            visiblePasswords[r.id]
+                              ? r.kitchen_credentials.password
+                              : '••••••'
+                          ) : (
+                            <span className="text-amber-700 dark:text-amber-300 font-sans text-xs italic font-normal">
+                              O'rnatilmagan
+                            </span>
+                          )}
                         </span>
                       </div>
                       <div className="flex items-center gap-0.5 shrink-0">
+                        {r.kitchen_credentials?.password && (
+                          <button
+                            type="button"
+                            onClick={() => togglePasswordVisibility(r.id)}
+                            className="p-1 hover:text-[#FF857F] text-stone-400 transition"
+                            title={visiblePasswords[r.id] ? "Yashirish" : "Ko'rsatish"}
+                          >
+                            {visiblePasswords[r.id] ? (
+                              <EyeOff className="w-3.5 h-3.5" />
+                            ) : (
+                              <Eye className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        )}
                         <button
                           type="button"
-                          onClick={() => togglePasswordVisibility(r.id)}
+                          onClick={() => {
+                            if (r.kitchen_credentials?.password) {
+                              copyText(r.kitchen_credentials.password, `pass-${r.id}`)
+                            } else {
+                              setKitchenResetTarget(r)
+                              setKitchenResetForm({
+                                new_username: r.kitchen_credentials?.username || '',
+                                new_password: '',
+                              })
+                            }
+                          }}
                           className="p-1 hover:text-[#FF857F] text-stone-400 transition"
-                          title={visiblePasswords[r.id] ? "Yashirish" : "Ko'rsatish"}
-                        >
-                          {visiblePasswords[r.id] ? (
-                            <EyeOff className="w-3.5 h-3.5" />
-                          ) : (
-                            <Eye className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => copyText(r.kitchen_credentials?.password || '', `pass-${r.id}`)}
-                          className="p-1 hover:text-[#FF857F] text-stone-400 transition"
-                          title="Parolni nusxalash"
+                          title={r.kitchen_credentials?.password ? "Parolni nusxalash" : "Parol o'rnatish"}
                         >
                           {copiedKey === `pass-${r.id}` ? (
                             <Check className="w-3.5 h-3.5 text-emerald-600" />
