@@ -101,21 +101,34 @@ export function Layout() {
     }
   }, [])
 
-  const nav = [
-    { to: '/', label: t('nav.dashboard'), icon: LayoutDashboard },
-    { to: '/orders', label: t('nav.orders'), icon: ListOrdered },
-    ...(showPos ? [{ to: '/pos', label: 'Kassa (POS) ⚡', icon: Store }] : []),
-    ...(showKds ? [{ to: '/kitchen', label: t('nav.kitchen', { defaultValue: 'Oshxona (KDS)' }), icon: ChefHat }] : []),
-    ...(showWaiter ? [{ to: '/waiter', label: 'Ofitsiant Terminali 📱', icon: Smartphone }] : []),
-    { to: '/menu', label: t('nav.menu'), icon: BookOpen },
-    { to: '/tables', label: t('nav.tables_and_rooms', { defaultValue: 'Stollar va Xonalar' }), icon: Grid3X3 },
-    { to: '/reservations', label: t('nav.reservations'), icon: CalendarClock },
-    { to: '/reviews', label: t('nav.reviews', { defaultValue: 'Sharhlar' }), icon: Star },
-    { to: '/analytics', label: t('nav.analytics', { defaultValue: 'Hisobotlar' }), icon: BarChart3 },
-    { to: '/promos', label: t('nav.promos', { defaultValue: 'Promo kodlar' }), icon: Ticket },
-    { to: '/theme', label: t('nav.theme', { defaultValue: "Ko'rinish" }), icon: Palette },
-    { to: '/settings', label: t('nav.settings'), icon: Settings },
-  ]
+  const nav =
+    me?.role === 'chef'
+      ? [
+          { to: '/kitchen', label: t('nav.kitchen', { defaultValue: 'Oshxona (KDS)' }), icon: ChefHat },
+          { to: '/orders', label: t('nav.orders'), icon: ListOrdered },
+          { to: '/menu', label: t('nav.menu'), icon: BookOpen },
+        ]
+      : me?.role === 'cashier'
+      ? [
+          { to: '/pos', label: 'Kassa (POS) ⚡', icon: Store },
+          { to: '/orders', label: t('nav.orders'), icon: ListOrdered },
+          { to: '/reservations', label: t('nav.reservations'), icon: CalendarClock },
+        ]
+      : [
+          { to: '/', label: t('nav.dashboard'), icon: LayoutDashboard },
+          { to: '/orders', label: t('nav.orders'), icon: ListOrdered },
+          ...(showPos ? [{ to: '/pos', label: 'Kassa (POS) ⚡', icon: Store }] : []),
+          ...(showKds ? [{ to: '/kitchen', label: t('nav.kitchen', { defaultValue: 'Oshxona (KDS)' }), icon: ChefHat }] : []),
+          ...(showWaiter ? [{ to: '/waiter', label: 'Ofitsiant Terminali 📱', icon: Smartphone }] : []),
+          { to: '/menu', label: t('nav.menu'), icon: BookOpen },
+          { to: '/tables', label: t('nav.tables_and_rooms', { defaultValue: 'Stollar va Xonalar' }), icon: Grid3X3 },
+          { to: '/reservations', label: t('nav.reservations'), icon: CalendarClock },
+          { to: '/reviews', label: t('nav.reviews', { defaultValue: 'Sharhlar' }), icon: Star },
+          { to: '/analytics', label: t('nav.analytics', { defaultValue: 'Hisobotlar' }), icon: BarChart3 },
+          { to: '/promos', label: t('nav.promos', { defaultValue: 'Promo kodlar' }), icon: Ticket },
+          { to: '/theme', label: t('nav.theme', { defaultValue: "Ko'rinish" }), icon: Palette },
+          { to: '/settings', label: t('nav.settings'), icon: Settings },
+        ]
 
   return (
     <div className="flex min-h-screen bg-slate-50 dark:bg-black text-slate-900 dark:text-white font-inter transition-colors duration-300">

@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Check, Copy, ExternalLink, X, ShieldCheck } from 'lucide-react'
+import { Check, Copy, ExternalLink, X, ShieldCheck, ChefHat, Store } from 'lucide-react'
+import type { KitchenCredentials } from '../lib/api'
 
 interface Restaurant {
   id: string
   name: string
   bot_username: string | null
+  kitchen_credentials?: KitchenCredentials | null
 }
 
 interface Props {
@@ -14,6 +16,7 @@ interface Props {
   adminPassword: string
   adminBaseUrl: string
   customerBaseUrl?: string
+  kitchenCredentials?: KitchenCredentials | null
   onClose: () => void
 }
 
@@ -65,24 +68,33 @@ export default function CredentialsModal({
   adminPassword,
   adminBaseUrl,
   customerBaseUrl,
+  kitchenCredentials,
   onClose,
 }: Props) {
   if (!open) return null
 
   const adminUrl = `${adminBaseUrl.replace(/\/$/, '')}/login`
+  const kitchenUrl = kitchenCredentials?.kitchen_url || `${adminBaseUrl.replace(/\/$/, '')}/standalone/kitchen`
   const botUrl = restaurant.bot_username
     ? `https://t.me/${restaurant.bot_username}`
     : null
 
+  const kitchen = kitchenCredentials || restaurant.kitchen_credentials
+
   const fullText = `📋 ${restaurant.name} — Restoran ma'lumotlari
 
-🔗 Admin panel: ${adminUrl}
+🏢 ADMIN PANEL (Boshqaruv, menyu, hisobotlar):
+🔗 Havola: ${adminUrl}
 👤 Login: ${adminUsername}
 🔒 Parol: ${adminPassword}
-
-${botUrl ? `🤖 Telegram bot: ${botUrl}\n` : ''}${
+${kitchen ? `
+👨‍🍳 OSHXONA EKRANI (KDS Planshet/Monitor):
+🔗 Havola: ${kitchenUrl}
+👤 Oshxona Login: ${kitchen.username}
+🔒 Oshxona Parol: ${kitchen.password}
+` : ''}${botUrl ? `\n🤖 Telegram bot: ${botUrl}\n` : ''}${
     customerBaseUrl
-      ? `📱 Mijoz QR oldi: ${customerBaseUrl.replace(/\/$/, '')}/r/${restaurant.id}/...`
+      ? `📱 Mijozlar menyusi: ${customerBaseUrl.replace(/\/$/, '')}/r/${restaurant.id}`
       : ''
   }`
 
@@ -115,12 +127,42 @@ ${botUrl ? `🤖 Telegram bot: ${botUrl}\n` : ''}${
             </div>
           </div>
 
-          <div className="space-y-3.5">
+          {/* Admin Credentials */}
+          <div className="p-4 rounded-2xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3 shadow-soft-sm">
+            <div className="flex items-center gap-2 pb-1 border-b border-stone-100 dark:border-stone-800 text-[#292524] dark:text-white font-bold text-xs uppercase tracking-wider">
+              <Store className="w-4 h-4 text-[#FF857F]" />
+              <span>Restoran Admin Hisobi</span>
+            </div>
             <CopyField label="Admin Panel Havolasi" value={adminUrl} />
             <CopyField label="Admin Login" value={adminUsername} />
-            <CopyField label="Admin Parol" value={adminPassword} type="password" />
-            {botUrl && <CopyField label="Telegram Bot Havolasi" value={botUrl} />}
+            <CopyField label="Admin Parol" value={adminPassword} />
           </div>
+
+          {/* Kitchen Credentials */}
+          {kitchen && (
+            <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/40 space-y-3 shadow-soft-sm">
+              <div className="flex items-center justify-between pb-1 border-b border-amber-200/60 dark:border-amber-900/30 text-amber-950 dark:text-amber-200 font-bold text-xs uppercase tracking-wider">
+                <div className="flex items-center gap-2">
+                  <ChefHat className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                  <span>Oshxona (KDS) Hisobi</span>
+                </div>
+                <a
+                  href={kitchenUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 hover:underline flex items-center gap-1 normal-case"
+                >
+                  <span>Ekranni ochish</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+              <CopyField label="Oshxona Ekrani Havolasi" value={kitchenUrl} />
+              <CopyField label="Oshxona Logini" value={kitchen.username} />
+              <CopyField label="Oshxona Paroli" value={kitchen.password} />
+            </div>
+          )}
+
+          {botUrl && <CopyField label="Telegram Bot Havolasi" value={botUrl} />}
 
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <button

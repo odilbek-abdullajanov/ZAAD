@@ -41,6 +41,14 @@ export interface Me {
   restaurant_id: string | null
 }
 
+export interface KitchenCredentials {
+  username: string
+  password: string
+  role?: string
+  kitchen_url?: string
+  login_url?: string
+}
+
 export interface Restaurant {
   id: string
   name: string
@@ -54,6 +62,7 @@ export interface Restaurant {
   status: 'active' | 'inactive' | 'suspended'
   waiter_bot_token: string | null
   waiter_bot_username: string | null
+  kitchen_credentials?: KitchenCredentials | null
 }
 
 export interface PlatformStats {

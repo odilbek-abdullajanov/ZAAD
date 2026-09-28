@@ -1,7 +1,24 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Building2, Power, PowerOff, Sparkles, Phone, MapPin, Search, Zap, Eye, EyeOff } from 'lucide-react'
+import {
+  Plus,
+  Building2,
+  Power,
+  PowerOff,
+  Sparkles,
+  Phone,
+  MapPin,
+  Search,
+  Zap,
+  Eye,
+  EyeOff,
+  ChefHat,
+  Copy,
+  Check,
+  ExternalLink,
+  KeyRound,
+} from 'lucide-react'
 import { api, type Restaurant } from '../lib/api'
 import CredentialsModal from '../components/CredentialsModal'
 
@@ -29,6 +46,13 @@ export default function RestaurantsPage() {
   const navigate = useNavigate()
   const [adding, setAdding] = useState(false)
   const [search, setSearch] = useState('')
+  const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({})
+  const [copiedKey, setCopiedKey] = useState<string | null>(null)
+
+  const [kitchenResetTarget, setKitchenResetTarget] = useState<Restaurant | null>(null)
+  const [kitchenResetForm, setKitchenResetForm] = useState({ new_username: '', new_password: '' })
+  const [kitchenResetError, setKitchenResetError] = useState<string | null>(null)
+
   const [form, setForm] = useState({
     name: '',
     description: '',
@@ -40,10 +64,24 @@ export default function RestaurantsPage() {
     admin_username: '',
     admin_password: '',
     admin_full_name: '',
+    kitchen_username: '',
+    kitchen_password: '',
   })
   const [error, setError] = useState<string | null>(null)
   const [showAdminPassword, setShowAdminPassword] = useState(false)
   const [createdCreds, setCreatedCreds] = useState<CreatedCreds | null>(null)
+
+  function copyText(text: string, key: string) {
+    if (!text) return
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedKey(key)
+      setTimeout(() => setCopiedKey(null), 1500)
+    })
+  }
+
+  function togglePasswordVisibility(id: string) {
+    setVisiblePasswords((prev) => ({ ...prev, [id]: !prev[id] }))
+  }
 
   const { data: restaurants = [] } = useQuery({
     queryKey: ['restaurants'],
@@ -56,6 +94,8 @@ export default function RestaurantsPage() {
       const { data } = await api.post<Restaurant>('/super/restaurants', {
         ...form,
         waiter_bot_token: form.waiter_bot_token.trim() || null,
+        kitchen_username: form.kitchen_username.trim() || null,
+        kitchen_password: form.kitchen_password.trim() || null,
         default_language: 'uz',
       })
       return data
@@ -80,11 +120,36 @@ export default function RestaurantsPage() {
         admin_username: '',
         admin_password: '',
         admin_full_name: '',
+        kitchen_username: '',
+        kitchen_password: '',
       })
       setError(null)
     },
     onError: (e: any) => {
       setError(e?.response?.data?.detail || 'Xato yuz berdi')
+    },
+  })
+
+  const resetKitchen = useMutation({
+    mutationFn: async () => {
+      if (!kitchenResetTarget) return
+      const { data } = await api.post(
+        `/super/restaurants/${kitchenResetTarget.id}/kitchen-credentials/reset`,
+        {
+          new_username: kitchenResetForm.new_username.trim() || null,
+          new_password: kitchenResetForm.new_password.trim() || null,
+        }
+      )
+      return data
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['restaurants'] })
+      setKitchenResetTarget(null)
+      setKitchenResetForm({ new_username: '', new_password: '' })
+      setKitchenResetError(null)
+    },
+    onError: (e: any) => {
+      setKitchenResetError(e?.response?.data?.detail || "Parolni o'zgartirishda xatolik yuz berdi")
     },
   })
 
@@ -255,6 +320,111 @@ export default function RestaurantsPage() {
                     )}
                   </div>
                 )}
+
+                {/* Oshxona (Kitchen / Chef) credentials badge & controls */}
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="mt-3.5 p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/40 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 font-bold text-xs text-amber-950 dark:text-amber-200">
+                      <ChefHat className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                      <span>Oshxona (KDS) Kirishi</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setKitchenResetTarget(r)
+                        setKitchenResetForm({
+                          new_username: r.kitchen_credentials?.username || '',
+                          new_password: '',
+                        })
+                        setKitchenResetError(null)
+                      }}
+                      className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 hover:text-amber-950 dark:hover:text-amber-100 hover:underline flex items-center gap-1"
+                    >
+                      <KeyRound className="w-3 h-3" />
+                      <span>Parol yangilash</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {/* Username */}
+                    <div className="flex items-center justify-between bg-white dark:bg-stone-900 px-3 py-1.5 rounded-xl border border-stone-200/80 dark:border-stone-800">
+                      <div className="min-w-0 flex-1 mr-1">
+                        <span className="text-[10px] text-stone-400 block -mb-0.5">Login:</span>
+                        <span className="font-mono text-xs font-semibold text-[#292524] dark:text-stone-200 truncate block">
+                          {r.kitchen_credentials?.username || `chef_${r.name.toLowerCase()}`}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => copyText(r.kitchen_credentials?.username || '', `user-${r.id}`)}
+                        className="p-1 hover:text-[#FF857F] text-stone-400 transition"
+                        title="Loginni nusxalash"
+                      >
+                        {copiedKey === `user-${r.id}` ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Password with eye toggle */}
+                    <div className="flex items-center justify-between bg-white dark:bg-stone-900 px-3 py-1.5 rounded-xl border border-stone-200/80 dark:border-stone-800">
+                      <div className="min-w-0 flex-1 mr-1">
+                        <span className="text-[10px] text-stone-400 block -mb-0.5">Parol:</span>
+                        <span className="font-mono text-xs font-semibold text-[#292524] dark:text-stone-200 truncate block">
+                          {visiblePasswords[r.id]
+                            ? (r.kitchen_credentials?.password || '••••••')
+                            : '••••••'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => togglePasswordVisibility(r.id)}
+                          className="p-1 hover:text-[#FF857F] text-stone-400 transition"
+                          title={visiblePasswords[r.id] ? "Yashirish" : "Ko'rsatish"}
+                        >
+                          {visiblePasswords[r.id] ? (
+                            <EyeOff className="w-3.5 h-3.5" />
+                          ) : (
+                            <Eye className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => copyText(r.kitchen_credentials?.password || '', `pass-${r.id}`)}
+                          className="p-1 hover:text-[#FF857F] text-stone-400 transition"
+                          title="Parolni nusxalash"
+                        >
+                          {copiedKey === `pass-${r.id}` ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1 text-[11px]">
+                    <span className="text-stone-500 dark:text-stone-400 text-[10px]">
+                      Planshet ekrani:
+                    </span>
+                    <a
+                      href={`${ADMIN_URL}/standalone/kitchen`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-bold text-amber-900 dark:text-amber-300 hover:text-amber-700 dark:hover:text-amber-200"
+                    >
+                      <span>Oshxonani ochish</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                </div>
               </div>
 
               <div className="flex gap-2 mt-4 pt-3 border-t border-stone-100 dark:border-stone-800">
@@ -508,6 +678,44 @@ export default function RestaurantsPage() {
                     />
                   </div>
                 </div>
+
+                {/* Optional Kitchen Credentials */}
+                <div className="pt-3 border-t border-stone-200/80 dark:border-stone-800">
+                  <div className="flex items-center gap-2 mb-2 text-xs font-bold text-[#292524] dark:text-[#FDFCF8]">
+                    <ChefHat className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    <span>Oshxona (KDS) Hisobi (ixtiyoriy, avtomatik yaratiladi)</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
+                        Oshxona Logini
+                      </label>
+                      <input
+                        type="text"
+                        value={form.kitchen_username}
+                        onChange={(e) =>
+                          setForm({ ...form, kitchen_username: e.target.value })
+                        }
+                        placeholder="chef_sultan (avto)"
+                        className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-xs font-mono focus:outline-none focus:border-[#FFB7B2]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
+                        Oshxona Paroli
+                      </label>
+                      <input
+                        type="text"
+                        value={form.kitchen_password}
+                        onChange={(e) =>
+                          setForm({ ...form, kitchen_password: e.target.value })
+                        }
+                        placeholder="chef1234 (avto)"
+                        className="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-xs font-mono focus:outline-none focus:border-[#FFB7B2]"
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {error && (
@@ -543,10 +751,104 @@ export default function RestaurantsPage() {
           restaurant={createdCreds.restaurant}
           adminUsername={createdCreds.admin_username}
           adminPassword={createdCreds.admin_password}
+          kitchenCredentials={createdCreds.restaurant.kitchen_credentials}
           adminBaseUrl={ADMIN_URL}
           customerBaseUrl={CUSTOMER_URL}
           onClose={() => setCreatedCreds(null)}
         />
+      )}
+
+      {/* Kitchen Password Reset Modal */}
+      {kitchenResetTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm"
+            onClick={() => setKitchenResetTarget(null)}
+          />
+          <div className="relative bg-[#FDFCF8] dark:bg-[#1C1917] border border-stone-200 dark:border-stone-800 rounded-[2.5rem] shadow-soft-xl max-w-sm w-full p-6 z-10 text-[#292524] dark:text-white font-outfit space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 flex items-center justify-center text-amber-800 dark:text-amber-300">
+                <ChefHat className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-base text-[#292524] dark:text-[#FDFCF8]">
+                  Oshxona Parolini Yangilash
+                </h3>
+                <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">
+                  {kitchenResetTarget.name}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-1">
+              <div>
+                <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
+                  Oshxona Logini
+                </label>
+                <input
+                  type="text"
+                  value={kitchenResetForm.new_username}
+                  onChange={(e) =>
+                    setKitchenResetForm({ ...kitchenResetForm, new_username: e.target.value })
+                  }
+                  placeholder="chef_nomi"
+                  className="w-full px-4 py-2 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-xs font-mono focus:outline-none focus:border-[#FFB7B2]"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    Yangi Parol
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const gen = `chef${Math.floor(1000 + Math.random() * 9000)}`
+                      setKitchenResetForm({ ...kitchenResetForm, new_password: gen })
+                    }}
+                    className="text-[11px] font-semibold text-[#FF857F] hover:underline"
+                  >
+                    Avto-yaratish
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  value={kitchenResetForm.new_password}
+                  onChange={(e) =>
+                    setKitchenResetForm({ ...kitchenResetForm, new_password: e.target.value })
+                  }
+                  placeholder="Kamida 6 belgi (masalan: chef5821)"
+                  className="w-full px-4 py-2 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-xs font-mono focus:outline-none focus:border-[#FFB7B2]"
+                />
+              </div>
+            </div>
+
+            {kitchenResetError && (
+              <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">
+                {kitchenResetError}
+              </p>
+            )}
+
+            <div className="flex gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setKitchenResetTarget(null)}
+                className="flex-1 py-2.5 rounded-2xl border border-stone-200 dark:border-stone-800 text-xs font-bold text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-900 transition-all font-outfit"
+              >
+                Bekor Qilish
+              </button>
+              <button
+                type="button"
+                onClick={() => resetKitchen.mutate()}
+                disabled={resetKitchen.isPending || (kitchenResetForm.new_password.length > 0 && kitchenResetForm.new_password.length < 6)}
+                className="flex-1 py-2.5 rounded-2xl bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] text-xs font-bold tracking-wide transition-all disabled:opacity-50 shadow-soft active:scale-95 font-outfit"
+              >
+                {resetKitchen.isPending ? 'Yangilanmoqda...' : 'Saqlash'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

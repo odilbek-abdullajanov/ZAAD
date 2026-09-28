@@ -15,6 +15,12 @@ import {
   Edit3,
   Bot,
   Zap,
+  ChefHat,
+  Copy,
+  Check,
+  Eye,
+  EyeOff,
+  ExternalLink,
 } from 'lucide-react'
 import { api, type Restaurant, type RestaurantStatsApi } from '../lib/api'
 import CredentialsModal from '../components/CredentialsModal'
@@ -99,6 +105,44 @@ export default function RestaurantDetailPage() {
     username: string
     password: string
   } | null>(null)
+
+  const [showKitchenPassword, setShowKitchenPassword] = useState(false)
+  const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const [kitchenResetModal, setKitchenResetModal] = useState(false)
+  const [kitchenUsername, setKitchenUsername] = useState('')
+  const [kitchenPassword, setKitchenPassword] = useState('')
+  const [kitchenError, setKitchenError] = useState<string | null>(null)
+
+  function copyText(text: string, key: string) {
+    if (!text) return
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedKey(key)
+      setTimeout(() => setCopiedKey(null), 1500)
+    })
+  }
+
+  const resetKitchenCreds = useMutation({
+    mutationFn: async () => {
+      const { data } = await api.post(
+        `/super/restaurants/${id}/kitchen-credentials/reset`,
+        {
+          new_username: kitchenUsername.trim() || null,
+          new_password: kitchenPassword.trim() || null,
+        }
+      )
+      return data
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['restaurant', id] })
+      qc.invalidateQueries({ queryKey: ['restaurant-admins', id] })
+      setKitchenResetModal(false)
+      setKitchenPassword('')
+      setKitchenError(null)
+    },
+    onError: (e: any) => {
+      setKitchenError(e?.response?.data?.detail || "Parolni yangilashda xato yuz berdi")
+    },
+  })
 
   const [editing, setEditing] = useState(false)
   const [editForm, setEditForm] = useState({
@@ -380,6 +424,153 @@ export default function RestaurantDetailPage() {
         )}
       </div>
 
+      {/* Kitchen / Chef Credentials Card */}
+      <div className="bg-white/95 dark:bg-[#24211E]/95 rounded-[1.75rem] border border-stone-200/90 dark:border-stone-800 p-6 shadow-soft-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100 dark:border-stone-800">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-[#FFE4E1] flex items-center justify-center text-[#292524] shadow-soft-sm">
+              <ChefHat className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-bold text-base text-[#292524] dark:text-[#FDFCF8] flex items-center gap-2">
+                <span>Oshxona va Oshpaz Hisobi (KDS)</span>
+              </h3>
+              <p className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5">
+                Oshpazlar buyurtmalarni qabul qilish va pishirish navbati uchun maxsus hisob
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                setKitchenUsername(resto.kitchen_credentials?.username || '')
+                setKitchenPassword('')
+                setKitchenError(null)
+                setKitchenResetModal(true)
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-bold text-[#292524] dark:text-[#FDFCF8] hover:bg-stone-100 dark:hover:bg-stone-700 transition-all shadow-soft-sm shrink-0"
+            >
+              <KeyRound className="w-3.5 h-3.5 text-[#FFB7B2]" />
+              <span>Parolni o'zgartirish</span>
+            </button>
+            <a
+              href={`${ADMIN_URL}/standalone/kitchen`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] text-xs font-bold shadow-soft transition-all shrink-0"
+            >
+              <span>Ekranni Ochish</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+
+        {/* Credentials Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {/* Standalone URL */}
+          <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1">
+            <span className="text-[11px] font-semibold text-[#78716C] dark:text-[#A8A29E] uppercase tracking-wider block">
+              Oshxona Ekrani Havolasi
+            </span>
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <code className="text-xs font-mono text-[#292524] dark:text-stone-200 truncate">
+                {resto.kitchen_credentials?.kitchen_url || `${ADMIN_URL}/standalone/kitchen`}
+              </code>
+              <button
+                type="button"
+                onClick={() =>
+                  copyText(
+                    resto.kitchen_credentials?.kitchen_url || `${ADMIN_URL}/standalone/kitchen`,
+                    'url'
+                  )
+                }
+                className="p-1 hover:text-[#FF857F] text-stone-400 shrink-0"
+                title="Havolani nusxalash"
+              >
+                {copiedKey === 'url' ? (
+                  <Check className="w-4 h-4 text-emerald-600" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Kitchen Username */}
+          <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1">
+            <span className="text-[11px] font-semibold text-[#78716C] dark:text-[#A8A29E] uppercase tracking-wider block">
+              Oshxona Logini
+            </span>
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <code className="text-xs font-mono font-bold text-[#292524] dark:text-white truncate">
+                {resto.kitchen_credentials?.username || `chef_${resto.name.toLowerCase()}`}
+              </code>
+              <button
+                type="button"
+                onClick={() =>
+                  copyText(
+                    resto.kitchen_credentials?.username || `chef_${resto.name.toLowerCase()}`,
+                    'user'
+                  )
+                }
+                className="p-1 hover:text-[#FF857F] text-stone-400 shrink-0"
+                title="Loginni nusxalash"
+              >
+                {copiedKey === 'user' ? (
+                  <Check className="w-4 h-4 text-emerald-600" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Kitchen Password */}
+          <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1">
+            <span className="text-[11px] font-semibold text-[#78716C] dark:text-[#A8A29E] uppercase tracking-wider block">
+              Oshxona Paroli
+            </span>
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <code className="text-xs font-mono font-bold text-[#292524] dark:text-[#FFB7B2] truncate">
+                {showKitchenPassword
+                  ? (resto.kitchen_credentials?.password || '••••••')
+                  : '••••••••'}
+              </code>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowKitchenPassword((prev) => !prev)}
+                  className="p-1 hover:text-[#FF857F] text-stone-400"
+                  title={showKitchenPassword ? "Yashirish" : "Ko'rsatish"}
+                >
+                  {showKitchenPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    copyText(resto.kitchen_credentials?.password || '', 'pass')
+                  }
+                  className="p-1 hover:text-[#FF857F] text-stone-400"
+                  title="Parolni nusxalash"
+                >
+                  {copiedKey === 'pass' ? (
+                    <Check className="w-4 h-4 text-emerald-600" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Admins List */}
       <div className="bg-white/95 dark:bg-[#24211E]/95 rounded-[1.75rem] border border-stone-200/90 dark:border-stone-800 p-6 shadow-soft-sm">
         <h3 className="font-bold text-base text-[#292524] dark:text-[#FDFCF8] flex items-center gap-2 mb-4">
@@ -490,6 +681,98 @@ export default function RestaurantDetailPage() {
                 className="flex-1 py-2.5 rounded-2xl bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] text-xs font-bold tracking-wide transition-all disabled:opacity-50 shadow-soft active:scale-95 font-outfit"
               >
                 {resetPassword.isPending ? 'Yangilanmoqda...' : 'Saqlash'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Kitchen Password Reset Modal */}
+      {kitchenResetModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm"
+            onClick={() => setKitchenResetModal(false)}
+          />
+          <div className="relative bg-[#FDFCF8] dark:bg-[#1C1917] border border-stone-200 dark:border-stone-800 rounded-[2.5rem] shadow-soft-xl max-w-sm w-full p-6 z-10 text-[#292524] dark:text-white font-outfit space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 flex items-center justify-center text-amber-800 dark:text-amber-300">
+                <ChefHat className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-base text-[#292524] dark:text-[#FDFCF8]">
+                  Oshxona Parolini Yangilash
+                </h3>
+                <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">
+                  {resto.name}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-1">
+              <div>
+                <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] mb-1">
+                  Oshxona Logini
+                </label>
+                <input
+                  type="text"
+                  value={kitchenUsername}
+                  onChange={(e) => setKitchenUsername(e.target.value)}
+                  placeholder="chef_nomi"
+                  className="w-full px-4 py-2 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-xs font-mono focus:outline-none focus:border-[#FFB7B2]"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    Yangi Parol
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const gen = `chef${Math.floor(1000 + Math.random() * 9000)}`
+                      setKitchenPassword(gen)
+                    }}
+                    className="text-[11px] font-semibold text-[#FF857F] hover:underline"
+                  >
+                    Avto-yaratish
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  value={kitchenPassword}
+                  onChange={(e) => setKitchenPassword(e.target.value)}
+                  placeholder="Kamida 6 belgi (masalan: chef5821)"
+                  className="w-full px-4 py-2 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[#292524] dark:text-white text-xs font-mono focus:outline-none focus:border-[#FFB7B2]"
+                />
+              </div>
+            </div>
+
+            {kitchenError && (
+              <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">
+                {kitchenError}
+              </p>
+            )}
+
+            <div className="flex gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setKitchenResetModal(false)}
+                className="flex-1 py-2.5 rounded-2xl border border-stone-200 dark:border-stone-800 text-xs font-bold text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-900 transition-all font-outfit"
+              >
+                Bekor Qilish
+              </button>
+              <button
+                type="button"
+                onClick={() => resetKitchenCreds.mutate()}
+                disabled={
+                  resetKitchenCreds.isPending ||
+                  (kitchenPassword.length > 0 && kitchenPassword.length < 6)
+                }
+                className="flex-1 py-2.5 rounded-2xl bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] text-xs font-bold tracking-wide transition-all disabled:opacity-50 shadow-soft active:scale-95 font-outfit"
+              >
+                {resetKitchenCreds.isPending ? 'Yangilanmoqda...' : 'Saqlash'}
               </button>
             </div>
           </div>

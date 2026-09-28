@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Store, Lock, User, ArrowRight, AlertCircle, Sparkles, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
+import { api, type AdminMe } from '@/lib/api'
 import ThemeToggle from '@/components/ThemeToggle'
 import { ZaadBadge } from '@/components/ZaadLogo'
 
@@ -17,7 +18,11 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false)
 
   if (loading) return null
-  if (me) return <Navigate to="/" replace />
+  if (me) {
+    if (me.role === 'chef') return <Navigate to="/kitchen" replace />
+    if (me.role === 'cashier') return <Navigate to="/pos" replace />
+    return <Navigate to="/" replace />
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -25,6 +30,19 @@ export function LoginPage() {
     setError(null)
     try {
       await login(username, password)
+      try {
+        const userResp = await api.get<AdminMe>('/auth/me')
+        if (userResp.data.role === 'chef') {
+          navigate('/kitchen')
+          return
+        }
+        if (userResp.data.role === 'cashier') {
+          navigate('/pos')
+          return
+        }
+      } catch {
+        // fallback
+      }
       navigate('/')
     } catch (err: any) {
       setError(

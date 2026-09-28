@@ -1,4 +1,6 @@
 from datetime import date, datetime, timezone
+import re
+import secrets
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -6,6 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.attributes import flag_modified
 
 from backend.deps import get_db, require_super_admin
 from backend.services.auth_service import hash_password
@@ -133,10 +136,94 @@ async def restaurant_stats(
     )
 
 
+def _generate_clean_slug(name: str) -> str:
+    slug = re.sub(r'[^a-zA-Z0-9]+', '_', name.lower()).strip('_')
+    return slug[:18] if slug else "resto"
+
+
+async def ensure_kitchen_credentials(resto: Restaurant, db: AsyncSession) -> dict:
+    """Restoran uchun oshpaz (CHEF) foydalanuvchisi va parolini ta'minlaydi."""
+    creds = dict(resto.kitchen_credentials or {})
+    admin_url = settings.app_url.rstrip("/")
+
+    existing_chef = await db.scalar(
+        select(AdminUser).where(
+            AdminUser.restaurant_id == resto.id,
+            AdminUser.role == AdminRole.CHEF,
+        ).order_by(AdminUser.created_at.asc())
+    )
+
+    needs_save = False
+
+    if existing_chef:
+        username = existing_chef.username
+        if creds.get("username") == username and creds.get("password"):
+            password = creds["password"]
+        else:
+            password = f"chef{secrets.randbelow(9000) + 1000}"
+            existing_chef.password_hash = hash_password(password)
+            creds["username"] = username
+            creds["password"] = password
+            creds["role"] = "chef"
+            needs_save = True
+    else:
+        base_slug = _generate_clean_slug(resto.name)
+        candidate_username = f"chef_{base_slug}"
+        check_user = await db.scalar(select(AdminUser).where(AdminUser.username == candidate_username))
+        if check_user:
+            candidate_username = f"chef_{base_slug}_{secrets.randbelow(900) + 100}"
+
+        password = f"chef{secrets.randbelow(9000) + 1000}"
+        chef_user = AdminUser(
+            restaurant_id=resto.id,
+            username=candidate_username,
+            password_hash=hash_password(password),
+            full_name=f"{resto.name} Oshxona",
+            role=AdminRole.CHEF,
+            is_active=True,
+        )
+        db.add(chef_user)
+        creds["username"] = candidate_username
+        creds["password"] = password
+        creds["role"] = "chef"
+        needs_save = True
+
+    creds["kitchen_url"] = f"{admin_url}/standalone/kitchen"
+    creds["login_url"] = f"{admin_url}/login"
+
+    if needs_save or resto.kitchen_credentials != creds:
+        resto.kitchen_credentials = creds
+        flag_modified(resto, "kitchen_credentials")
+
+    return creds
+
+
+class KitchenCredentialsOut(BaseModel):
+    restaurant_id: UUID
+    restaurant_name: str
+    username: str
+    password: str
+    kitchen_url: str
+    login_url: str
+
+
+class KitchenCredentialsResetIn(BaseModel):
+    new_password: str | None = None
+    new_username: str | None = None
+
+
 @router.get("/restaurants", response_model=list[RestaurantOut])
 async def list_restaurants(db: AsyncSession = Depends(get_db)) -> list[Restaurant]:
     result = await db.scalars(select(Restaurant).order_by(Restaurant.created_at.desc()))
-    return list(result.all())
+    restaurants = list(result.all())
+    changed = False
+    for r in restaurants:
+        if not r.kitchen_credentials or not r.kitchen_credentials.get("password"):
+            await ensure_kitchen_credentials(r, db)
+            changed = True
+    if changed:
+        await db.commit()
+    return restaurants
 
 
 @router.get("/restaurants/{restaurant_id}", response_model=RestaurantOut)
@@ -146,7 +233,104 @@ async def get_restaurant(
     resto = await db.scalar(select(Restaurant).where(Restaurant.id == restaurant_id))
     if not resto:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Restoran topilmadi")
+    if not resto.kitchen_credentials or not resto.kitchen_credentials.get("password"):
+        await ensure_kitchen_credentials(resto, db)
+        await db.commit()
+        await db.refresh(resto)
     return resto
+
+
+@router.get(
+    "/restaurants/{restaurant_id}/kitchen-credentials",
+    response_model=KitchenCredentialsOut,
+)
+async def get_kitchen_credentials(
+    restaurant_id: UUID, db: AsyncSession = Depends(get_db)
+) -> KitchenCredentialsOut:
+    resto = await db.scalar(select(Restaurant).where(Restaurant.id == restaurant_id))
+    if not resto:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Restoran topilmadi")
+    creds = await ensure_kitchen_credentials(resto, db)
+    await db.commit()
+    return KitchenCredentialsOut(
+        restaurant_id=resto.id,
+        restaurant_name=resto.name,
+        username=creds["username"],
+        password=creds["password"],
+        kitchen_url=creds.get("kitchen_url", f"{settings.app_url.rstrip('/')}/standalone/kitchen"),
+        login_url=creds.get("login_url", f"{settings.app_url.rstrip('/')}/login"),
+    )
+
+
+@router.post(
+    "/restaurants/{restaurant_id}/kitchen-credentials/reset",
+    response_model=KitchenCredentialsOut,
+)
+async def reset_kitchen_credentials(
+    restaurant_id: UUID,
+    body: KitchenCredentialsResetIn,
+    db: AsyncSession = Depends(get_db),
+) -> KitchenCredentialsOut:
+    resto = await db.scalar(select(Restaurant).where(Restaurant.id == restaurant_id))
+    if not resto:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Restoran topilmadi")
+
+    chef = await db.scalar(
+        select(AdminUser).where(
+            AdminUser.restaurant_id == resto.id,
+            AdminUser.role == AdminRole.CHEF,
+        ).order_by(AdminUser.created_at.asc())
+    )
+
+    new_pass = body.new_password.strip() if body.new_password else f"chef{secrets.randbelow(9000) + 1000}"
+    if len(new_pass) < 6:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Parol kamida 6 ta belgidan iborat bo'lishi kerak")
+
+    new_user = body.new_username.strip() if body.new_username else None
+
+    if chef:
+        if new_user and new_user != chef.username:
+            taken = await db.scalar(select(AdminUser).where(AdminUser.username == new_user))
+            if taken:
+                raise HTTPException(status.HTTP_409_CONFLICT, f"'{new_user}' login allaqachon band")
+            chef.username = new_user
+        chef.password_hash = hash_password(new_pass)
+        chef.is_active = True
+        current_username = chef.username
+    else:
+        current_username = new_user or f"chef_{_generate_clean_slug(resto.name)}"
+        taken = await db.scalar(select(AdminUser).where(AdminUser.username == current_username))
+        if taken:
+            current_username = f"{current_username}_{secrets.randbelow(900) + 100}"
+        chef = AdminUser(
+            restaurant_id=resto.id,
+            username=current_username,
+            password_hash=hash_password(new_pass),
+            full_name=f"{resto.name} Oshxona",
+            role=AdminRole.CHEF,
+            is_active=True,
+        )
+        db.add(chef)
+
+    admin_url = settings.app_url.rstrip("/")
+    resto.kitchen_credentials = {
+        "username": current_username,
+        "password": new_pass,
+        "role": "chef",
+        "kitchen_url": f"{admin_url}/standalone/kitchen",
+        "login_url": f"{admin_url}/login",
+    }
+    flag_modified(resto, "kitchen_credentials")
+    await db.commit()
+
+    return KitchenCredentialsOut(
+        restaurant_id=resto.id,
+        restaurant_name=resto.name,
+        username=current_username,
+        password=new_pass,
+        kitchen_url=f"{admin_url}/standalone/kitchen",
+        login_url=f"{admin_url}/login",
+    )
 
 
 @router.post(
@@ -177,9 +361,28 @@ async def create_restaurant(
             f"'{body.admin_username}' login allaqachon band",
         )
 
+    # Kitchen username tayyorlash
+    kitchen_user = (body.kitchen_username or "").strip()
+    if not kitchen_user:
+        base_slug = _generate_clean_slug(body.name)
+        kitchen_user = f"chef_{base_slug}"
+        if await db.scalar(select(AdminUser).where(AdminUser.username == kitchen_user)):
+            kitchen_user = f"chef_{base_slug}_{secrets.randbelow(900) + 100}"
+    else:
+        if await db.scalar(select(AdminUser).where(AdminUser.username == kitchen_user)):
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                f"'{kitchen_user}' oshxona logini allaqachon band",
+            )
+
+    kitchen_pass = (body.kitchen_password or "").strip()
+    if not kitchen_pass or len(kitchen_pass) < 6:
+        kitchen_pass = f"chef{secrets.randbelow(9000) + 1000}"
+
     resto = Restaurant(
         name=body.name,
         description=body.description,
+        tariff=body.tariff or "starter",
         bot_token=body.bot_token,
         bot_username=str(bot_info.get("username") or ""),
         waiter_bot_token=body.waiter_bot_token,
@@ -206,6 +409,28 @@ async def create_restaurant(
         role=AdminRole.RESTAURANT_ADMIN,
     )
     db.add(admin)
+
+    # Oshpaz (CHEF) foydalanuvchisi yaratish
+    chef = AdminUser(
+        restaurant_id=resto.id,
+        username=kitchen_user,
+        password_hash=hash_password(kitchen_pass),
+        full_name=f"{resto.name} Oshxona",
+        role=AdminRole.CHEF,
+        is_active=True,
+    )
+    db.add(chef)
+
+    admin_url = settings.app_url.rstrip("/")
+    resto.kitchen_credentials = {
+        "username": kitchen_user,
+        "password": kitchen_pass,
+        "role": "chef",
+        "kitchen_url": f"{admin_url}/standalone/kitchen",
+        "login_url": f"{admin_url}/login",
+    }
+    flag_modified(resto, "kitchen_credentials")
+
     await db.commit()
     await db.refresh(resto)
 

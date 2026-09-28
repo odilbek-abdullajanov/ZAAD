@@ -66,6 +66,7 @@ async def auto_upgrade_db_schema() -> None:
         "ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS waiter_join_code VARCHAR(50);",
         "ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS waiter_bot_token VARCHAR(200);",
         "ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS waiter_bot_username VARCHAR(100);",
+        "ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS kitchen_credentials JSONB DEFAULT '{}'::jsonb;",
 
         # 5. Rooms table additions
         "ALTER TABLE rooms ADD COLUMN IF NOT EXISTS waiter_id UUID;",
