@@ -58,6 +58,9 @@ class AdminUserOut(BaseModel):
     is_active: bool
     restaurant_id: UUID | None
     restaurant_name: str | None = None
+    plain_password: str | None = None
+    kitchen_url: str | None = None
+    admin_url: str | None = None
     last_login_at: datetime | None = None
     created_at: datetime
 

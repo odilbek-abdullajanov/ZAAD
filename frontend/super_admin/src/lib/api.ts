@@ -123,6 +123,9 @@ export interface AdminUserItem {
   is_active: boolean
   restaurant_id: string | null
   restaurant_name: string | null
+  plain_password?: string | null
+  kitchen_url?: string | null
+  admin_url?: string | null
   created_at: string
 }
 

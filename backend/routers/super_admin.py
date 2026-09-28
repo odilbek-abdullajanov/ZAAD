@@ -730,30 +730,54 @@ async def update_settings(
 
 @router.get("/admin-users", response_model=list[AdminUserOut])
 async def list_admin_users(db: AsyncSession = Depends(get_db)) -> list[AdminUserOut]:
-    result = await db.scalars(select(AdminUser).order_by(AdminUser.username))
+    result = await db.scalars(select(AdminUser).order_by(AdminUser.created_at.desc(), AdminUser.username))
     admins = list(result.all())
 
     rid_set = {a.restaurant_id for a in admins if a.restaurant_id is not None}
     rname_map: dict[UUID, str] = {}
+    rcred_map: dict[UUID, dict] = {}
+    radmin_cred_map: dict[UUID, dict] = {}
     if rid_set:
         rresult = await db.scalars(
             select(Restaurant).where(Restaurant.id.in_(rid_set))
         )
-        rname_map = {r.id: r.name for r in rresult}
+        for r in rresult:
+            rname_map[r.id] = r.name
+            if r.kitchen_credentials:
+                rcred_map[r.id] = r.kitchen_credentials
+            if getattr(r, "admin_credentials", None):
+                radmin_cred_map[r.id] = r.admin_credentials
 
-    return [
-        AdminUserOut(
-            id=a.id,
-            username=a.username,
-            full_name=a.full_name,
-            role=a.role.value,
-            is_active=a.is_active,
-            restaurant_id=a.restaurant_id,
-            restaurant_name=rname_map.get(a.restaurant_id) if a.restaurant_id else None,
-            created_at=a.created_at,
+    admin_base = _get_admin_base_url()
+    out: list[AdminUserOut] = []
+    for a in admins:
+        plain_pwd = None
+        if a.restaurant_id:
+            if a.role == AdminRole.CHEF and a.restaurant_id in rcred_map:
+                c = rcred_map[a.restaurant_id]
+                if c.get("username") == a.username or not c.get("username"):
+                    plain_pwd = c.get("password")
+            elif a.restaurant_id in radmin_cred_map:
+                c = radmin_cred_map[a.restaurant_id]
+                if c.get("username") == a.username:
+                    plain_pwd = c.get("password")
+
+        out.append(
+            AdminUserOut(
+                id=a.id,
+                username=a.username,
+                full_name=a.full_name,
+                role=a.role.value,
+                is_active=a.is_active,
+                restaurant_id=a.restaurant_id,
+                restaurant_name=rname_map.get(a.restaurant_id) if a.restaurant_id else None,
+                plain_password=plain_pwd,
+                kitchen_url=f"{admin_base}/standalone/kitchen" if a.role == AdminRole.CHEF else None,
+                admin_url=f"{admin_base}/login" if a.role != AdminRole.CHEF else None,
+                created_at=a.created_at,
+            )
         )
-        for a in admins
-    ]
+    return out
 
 
 @router.patch("/admin-users/{admin_id}/toggle-active", response_model=AdminUserOut)
@@ -767,9 +791,16 @@ async def toggle_admin_active(
     await db.commit()
     await db.refresh(admin)
     rname = None
+    admin_base = _get_admin_base_url()
+    plain_pwd = None
     if admin.restaurant_id is not None:
         r = await db.scalar(select(Restaurant).where(Restaurant.id == admin.restaurant_id))
-        rname = r.name if r else None
+        if r:
+            rname = r.name
+            if admin.role == AdminRole.CHEF and r.kitchen_credentials:
+                plain_pwd = r.kitchen_credentials.get("password")
+            elif getattr(r, "admin_credentials", None):
+                plain_pwd = r.admin_credentials.get("password")
     return AdminUserOut(
         id=admin.id,
         username=admin.username,
@@ -778,8 +809,60 @@ async def toggle_admin_active(
         is_active=admin.is_active,
         restaurant_id=admin.restaurant_id,
         restaurant_name=rname,
+        plain_password=plain_pwd,
+        kitchen_url=f"{admin_base}/standalone/kitchen" if admin.role == AdminRole.CHEF else None,
+        admin_url=f"{admin_base}/login" if admin.role != AdminRole.CHEF else None,
         created_at=admin.created_at,
     )
+
+
+class AdminUserPasswordResetIn(BaseModel):
+    new_password: str
+
+
+@router.post("/admin-users/{admin_id}/reset-password")
+async def reset_admin_user_password(
+    admin_id: UUID,
+    body: AdminUserPasswordResetIn,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    admin = await db.scalar(select(AdminUser).where(AdminUser.id == admin_id))
+    if not admin:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Foydalanuvchi topilmadi")
+    new_pass = body.new_password.strip()
+    if len(new_pass) < 6:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Parol kamida 6 ta belgidan iborat bo'lishi kerak")
+    admin.password_hash = hash_password(new_pass)
+    admin.is_active = True
+
+    admin_base = _get_admin_base_url()
+    if admin.restaurant_id:
+        resto = await db.scalar(select(Restaurant).where(Restaurant.id == admin.restaurant_id))
+        if resto:
+            if admin.role == AdminRole.CHEF:
+                creds = dict(resto.kitchen_credentials or {})
+                creds["username"] = admin.username
+                creds["password"] = new_pass
+                creds["role"] = "chef"
+                creds["kitchen_url"] = f"{admin_base}/standalone/kitchen"
+                resto.kitchen_credentials = creds
+                flag_modified(resto, "kitchen_credentials")
+            else:
+                creds = dict(getattr(resto, "admin_credentials", None) or {})
+                creds["username"] = admin.username
+                creds["password"] = new_pass
+                creds["role"] = admin.role.value
+                creds["login_url"] = f"{admin_base}/login"
+                resto.admin_credentials = creds
+                flag_modified(resto, "admin_credentials")
+
+    await db.commit()
+    return {
+        "success": True,
+        "message": "Parol muvaffaqiyatli o'zgartirildi",
+        "username": admin.username,
+        "new_password": new_pass,
+    }
 
 
 # ===== Audit log =====

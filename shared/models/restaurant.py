@@ -64,6 +64,7 @@ class Restaurant(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     waiter_bot_token: Mapped[str | None] = mapped_column(String(200), unique=True, nullable=True)
     waiter_bot_username: Mapped[str | None] = mapped_column(String(100), nullable=True)
     kitchen_credentials: Mapped[dict | None] = mapped_column(JSONB, nullable=True, default=dict)
+    admin_credentials: Mapped[dict | None] = mapped_column(JSONB, nullable=True, default=dict)
 
     admins: Mapped[list["AdminUser"]] = relationship(
         back_populates="restaurant", cascade="all, delete-orphan"
