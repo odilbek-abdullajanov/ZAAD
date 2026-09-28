@@ -50,7 +50,121 @@ export function PosReceiptModal({
   }, [open, type, order, restaurant])
 
   const handlePrint = () => {
-    window.print()
+    const receiptEl = document.getElementById('printable-receipt')
+    if (!receiptEl) {
+      window.print()
+      return
+    }
+
+    const widthMm = selectedWidth === 58 ? 58 : 80
+    const docTitle = order ? `Chek #${order.order_number}` : 'Chek'
+
+    let iframe = document.getElementById('pos-print-iframe') as HTMLIFrameElement | null
+    if (!iframe) {
+      iframe = document.createElement('iframe')
+      iframe.id = 'pos-print-iframe'
+      iframe.style.position = 'fixed'
+      iframe.style.right = '0'
+      iframe.style.bottom = '0'
+      iframe.style.width = '0'
+      iframe.style.height = '0'
+      iframe.style.border = 'none'
+      iframe.style.opacity = '0'
+      iframe.style.pointerEvents = 'none'
+      iframe.style.zIndex = '-9999'
+      document.body.appendChild(iframe)
+    }
+
+    const doc = iframe.contentWindow?.document
+    if (!doc) {
+      window.print()
+      return
+    }
+
+    // Clone all stylesheets and style tags so Tailwind utility classes apply
+    const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
+      .map((el) => el.outerHTML)
+      .join('\n')
+
+    doc.open()
+    doc.write(`
+      <!DOCTYPE html>
+      <html lang="uz">
+        <head>
+          <meta charset="utf-8" />
+          <title>${docTitle}</title>
+          ${styles}
+          <style>
+            @page {
+              size: ${widthMm}mm auto;
+              margin: 0mm;
+            }
+            @media print {
+              html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: ${widthMm}mm !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+              }
+            }
+            html, body {
+              margin: 0;
+              padding: 0;
+              width: ${widthMm}mm;
+              background: #ffffff;
+              color: #000000;
+              font-family: 'Courier New', Courier, monospace;
+            }
+            .receipt-print-wrapper {
+              width: ${widthMm}mm;
+              max-width: ${widthMm}mm;
+              padding: 2mm 3mm 4mm 3mm;
+              margin: 0 auto;
+              background: #ffffff;
+              color: #000000;
+              box-sizing: border-box;
+              font-family: 'Courier New', Courier, monospace;
+              overflow: visible !important;
+            }
+            * {
+              box-sizing: border-box;
+              color: #000000 !important;
+              text-shadow: none !important;
+              box-shadow: none !important;
+            }
+            .truncate {
+              white-space: normal !important;
+              overflow: visible !important;
+            }
+            img {
+              max-width: 100%;
+              height: auto;
+              display: block;
+              margin: 0 auto;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="receipt-print-wrapper">
+            ${receiptEl.innerHTML}
+          </div>
+        </body>
+      </html>
+    `)
+    doc.close()
+
+    setTimeout(() => {
+      try {
+        iframe?.contentWindow?.focus()
+        iframe?.contentWindow?.print()
+      } catch (err) {
+        console.error('Print iframe error:', err)
+        window.print()
+      }
+    }, 200)
   }
 
   if (!open) return null

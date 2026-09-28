@@ -150,6 +150,23 @@
 
 /* Print rules for Thermal POS receipts */
 @media print {
+  /* Prevent Radix Dialog centering and overflow clipping from cutting the receipt in half */
+  [data-radix-portal],
+  [data-radix-dialog-content],
+  div[role="dialog"] {
+    position: static !important;
+    transform: none !important;
+    overflow: visible !important;
+    max-height: none !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
   body * {
     visibility: hidden !important;
   }
@@ -158,7 +175,7 @@
     visibility: visible !important;
   }
   #printable-receipt {
-    position: fixed !important;
+    position: absolute !important;
     left: 0 !important;
     top: 0 !important;
     width: 100% !important;
@@ -169,6 +186,7 @@
     color: #000000 !important;
     box-shadow: none !important;
     border: none !important;
+    overflow: visible !important;
     z-index: 999999 !important;
     font-family: 'Courier New', Courier, monospace !important;
   }
