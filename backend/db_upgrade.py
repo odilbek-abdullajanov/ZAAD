@@ -158,13 +158,16 @@ async def auto_upgrade_db_schema() -> None:
         async with SessionLocal() as session:
             result = await session.scalars(select(Restaurant))
             restaurants = list(result.all())
-            updated = False
+            count = 0
             for r in restaurants:
                 if not r.kitchen_credentials or not r.kitchen_credentials.get("password") or not r.kitchen_credentials.get("username"):
-                    await ensure_kitchen_credentials(r, session)
-                    updated = True
-            if updated:
-                await session.commit()
-                logger.info("Oshxona hisoblari barcha restoranlar uchun muvaffaqiyatli saqlandi")
+                    try:
+                        await ensure_kitchen_credentials(r, session)
+                        await session.commit()
+                        count += 1
+                    except Exception as err:
+                        await session.rollback()
+                        logger.warning("Restoran %s uchun oshxona yaratishda xato: %s", r.id, err)
+            logger.info("Oshxona hisoblari yangilandi: %d ta", count)
     except Exception as e:
         logger.warning(f"Oshxona hisoblarini avto-yaratishda xatolik: {e}")

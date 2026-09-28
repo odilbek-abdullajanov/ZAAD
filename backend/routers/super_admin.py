@@ -188,17 +188,15 @@ async def ensure_kitchen_credentials(resto: Restaurant, db: AsyncSession) -> dic
             needs_save = True
     else:
         base_slug = _generate_clean_slug(resto.name)
-        candidate_username = f"chef_{base_slug}"
-        if await db.scalar(select(AdminUser).where(AdminUser.username == candidate_username)):
-            resto_hex = str(resto.id).replace("-", "")[:4]
-            candidate_username = f"chef_{base_slug}_{resto_hex}"
-            counter = 1
-            while await db.scalar(select(AdminUser).where(AdminUser.username == candidate_username)):
-                candidate_username = f"chef_{base_slug}_{resto_hex}_{secrets.randbelow(9000) + 1000}"
-                counter += 1
-                if counter > 10:
-                    candidate_username = f"chef_{secrets.token_hex(4)}"
-                    break
+        resto_hex = str(resto.id).replace("-", "")[:4]
+        candidate_username = f"chef_{base_slug}_{resto_hex}"
+        counter = 1
+        while await db.scalar(select(AdminUser).where(AdminUser.username == candidate_username)):
+            candidate_username = f"chef_{base_slug}_{resto_hex}_{secrets.randbelow(9000) + 1000}"
+            counter += 1
+            if counter > 10:
+                candidate_username = f"chef_{secrets.token_hex(4)}"
+                break
 
         password = f"chef{secrets.randbelow(9000) + 1000}"
         chef_user = AdminUser(
@@ -242,23 +240,7 @@ class KitchenCredentialsResetIn(BaseModel):
 @router.get("/restaurants", response_model=list[RestaurantOut])
 async def list_restaurants(db: AsyncSession = Depends(get_db)) -> list[Restaurant]:
     result = await db.scalars(select(Restaurant).order_by(Restaurant.created_at.desc()))
-    restaurants = list(result.all())
-    changed = False
-    for r in restaurants:
-        if not r.kitchen_credentials or not r.kitchen_credentials.get("password") or not r.kitchen_credentials.get("username"):
-            try:
-                await ensure_kitchen_credentials(r, db)
-                changed = True
-            except Exception:
-                pass
-    if changed:
-        try:
-            await db.commit()
-            result = await db.scalars(select(Restaurant).order_by(Restaurant.created_at.desc()))
-            restaurants = list(result.all())
-        except Exception:
-            await db.rollback()
-    return restaurants
+    return list(result.all())
 
 
 @router.post("/restaurants/sync-kitchen-credentials")
@@ -270,11 +252,13 @@ async def sync_all_kitchen_credentials(
     restaurants = list(result.all())
     count = 0
     for r in restaurants:
-        if not r.kitchen_credentials or not r.kitchen_credentials.get("password"):
-            await ensure_kitchen_credentials(r, db)
-            count += 1
-    if count > 0:
-        await db.commit()
+        if not r.kitchen_credentials or not r.kitchen_credentials.get("password") or not r.kitchen_credentials.get("username"):
+            try:
+                await ensure_kitchen_credentials(r, db)
+                await db.commit()
+                count += 1
+            except Exception as e:
+                await db.rollback()
     return {"success": True, "synced_count": count}
 
 
