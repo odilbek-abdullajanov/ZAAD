@@ -9,6 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from shared.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 
 if TYPE_CHECKING:
+    from shared.models.inventory import MenuItemIngredient
     from shared.models.restaurant import Restaurant
     from shared.models.review import Review
 
@@ -67,3 +68,6 @@ class MenuItem(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     restaurant: Mapped["Restaurant"] = relationship(back_populates="menu_items")
     category: Mapped["MenuCategory"] = relationship(back_populates="items")
     reviews: Mapped[list["Review"]] = relationship(back_populates="menu_item")
+    ingredients: Mapped[list["MenuItemIngredient"]] = relationship(
+        back_populates="menu_item", cascade="all, delete-orphan"
+    )

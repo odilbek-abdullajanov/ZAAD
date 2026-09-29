@@ -458,6 +458,11 @@ async def pay_order(
                 room.status = TableStatus.AVAILABLE
 
     await award_for_order(db, order)
+    try:
+        from shared.services.inventory_service import deduct_inventory_for_order
+        await deduct_inventory_for_order(db, order)
+    except Exception as _inv_err:
+        logger.warning(f"POS ombordan yechishda xatolik: {_inv_err}")
     await db.commit()
     await db.refresh(order)
 

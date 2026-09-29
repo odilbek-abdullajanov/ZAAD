@@ -341,6 +341,11 @@ async def update_order(
                 if room is not None and room.status == TableStatus.OCCUPIED:
                     room.status = TableStatus.AVAILABLE
             await award_for_order(db, order)
+            try:
+                from shared.services.inventory_service import deduct_inventory_for_order
+                await deduct_inventory_for_order(db, order)
+            except Exception as _inv_err:
+                logger.warning(f"Ombordan yechishda xatolik: {_inv_err}")
         elif new_status == OrderStatus.CANCELLED and order.cancelled_at is None:
             order.cancelled_at = now
             if order.table_id is not None:
@@ -2022,6 +2027,11 @@ async def kitchen_advance(
             if room is not None and room.status == TableStatus.OCCUPIED:
                 room.status = TableStatus.AVAILABLE
         await award_for_order(db, order)
+        try:
+            from shared.services.inventory_service import deduct_inventory_for_order
+            await deduct_inventory_for_order(db, order)
+        except Exception as _inv_err:
+            logger.warning(f"Ombordan yechishda xatolik: {_inv_err}")
 
     await db.commit()
     await db.refresh(order)

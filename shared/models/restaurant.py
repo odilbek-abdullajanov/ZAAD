@@ -12,6 +12,7 @@ from shared.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 if TYPE_CHECKING:
     from shared.models.admin_user import AdminUser
     from shared.models.expense import Expense
+    from shared.models.inventory import InventoryItem
     from shared.models.menu import MenuCategory, MenuItem
     from shared.models.order import Order
     from shared.models.review import Review
@@ -85,5 +86,8 @@ class Restaurant(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         back_populates="restaurant", cascade="all, delete-orphan"
     )
     expenses: Mapped[list["Expense"]] = relationship(
+        back_populates="restaurant", cascade="all, delete-orphan"
+    )
+    inventory_items: Mapped[list["InventoryItem"]] = relationship(
         back_populates="restaurant", cascade="all, delete-orphan"
     )

@@ -384,3 +384,125 @@ export interface POSTableInfo {
   waiter_name?: string | null
 }
 
+// ===== Inventory (Omborxona) =====
+
+export interface InventoryItem {
+  id: string
+  restaurant_id: string
+  name: string
+  category: string
+  unit: string
+  current_stock: string
+  min_stock_alert: string
+  unit_cost: string
+  sku?: string | null
+  supplier_name?: string | null
+  notes?: string | null
+  is_low_stock: boolean
+  total_value: string
+  created_at: string
+  updated_at: string
+}
+
+export interface InventoryStats {
+  total_items: number
+  low_stock_items: number
+  total_inventory_value: string
+  monthly_in_amount: string
+  monthly_waste_amount: string
+}
+
+export interface InventoryTransaction {
+  id: string
+  item_id: string
+  item_name: string
+  unit: string
+  type: 'in' | 'out' | 'waste' | 'order_deduct' | 'adjustment'
+  quantity: string
+  unit_price: string
+  total_price: string
+  reason?: string | null
+  supplier_name?: string | null
+  performed_by?: string | null
+  notes?: string | null
+  created_at: string
+}
+
+export interface MenuItemIngredient {
+  id: string
+  menu_item_id: string
+  inventory_item_id: string
+  item_name: string
+  unit: string
+  unit_cost: string
+  quantity_per_portion: string
+  cost_per_portion: string
+}
+
+export interface RecipeItem {
+  menu_item_id: string
+  menu_item_name_uz: string
+  menu_item_name_ru: string
+  menu_item_price: string
+  category_name: string
+  ingredients: MenuItemIngredient[]
+  total_cost: string
+  gross_margin: string
+  gross_margin_pct: number
+}
+
+export interface InventorySupplier {
+  id: string
+  restaurant_id: string
+  name: string
+  phone?: string | null
+  company?: string | null
+  products_supplied?: string | null
+  notes?: string | null
+  created_at: string
+  updated_at: string
+}
+
+export const inventoryApi = {
+  getStats: () => api.get<InventoryStats>('/admin/inventory/stats').then((r) => r.data),
+  getItems: (params?: { category?: string; search?: string; low_stock_only?: boolean }) =>
+    api.get<InventoryItem[]>('/admin/inventory/items', { params }).then((r) => r.data),
+  createItem: (data: Partial<InventoryItem>) =>
+    api.post<InventoryItem>('/admin/inventory/items', data).then((r) => r.data),
+  updateItem: (id: string, data: Partial<InventoryItem>) =>
+    api.put<InventoryItem>(`/admin/inventory/items/${id}`, data).then((r) => r.data),
+  deleteItem: (id: string) => api.delete(`/admin/inventory/items/${id}`).then((r) => r.data),
+
+  getTransactions: (params?: { item_id?: string; trans_type?: string; limit?: number }) =>
+    api.get<InventoryTransaction[]>('/admin/inventory/transactions', { params }).then((r) => r.data),
+  createTransaction: (data: {
+    item_id: string
+    type: 'in' | 'out' | 'waste' | 'adjustment'
+    quantity: number | string
+    unit_price?: number | string
+    reason?: string
+    supplier_name?: string
+    notes?: string
+    add_to_expenses?: boolean
+  }) => api.post<InventoryTransaction>('/admin/inventory/transactions', data).then((r) => r.data),
+
+  getRecipes: () => api.get<RecipeItem[]>('/admin/inventory/recipes').then((r) => r.data),
+  addRecipeIngredient: (data: {
+    menu_item_id: string
+    inventory_item_id: string
+    quantity_per_portion: number | string
+  }) => api.post<MenuItemIngredient>('/admin/inventory/recipes', data).then((r) => r.data),
+  deleteRecipeIngredient: (id: string) =>
+    api.delete(`/admin/inventory/recipes/${id}`).then((r) => r.data),
+
+  getSuppliers: () =>
+    api.get<InventorySupplier[]>('/admin/inventory/suppliers').then((r) => r.data),
+  createSupplier: (data: Partial<InventorySupplier>) =>
+    api.post<InventorySupplier>('/admin/inventory/suppliers', data).then((r) => r.data),
+  updateSupplier: (id: string, data: Partial<InventorySupplier>) =>
+    api.put<InventorySupplier>(`/admin/inventory/suppliers/${id}`, data).then((r) => r.data),
+  deleteSupplier: (id: string) =>
+    api.delete(`/admin/inventory/suppliers/${id}`).then((r) => r.data),
+}
+
+

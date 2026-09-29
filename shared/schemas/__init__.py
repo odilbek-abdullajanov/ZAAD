@@ -80,3 +80,19 @@ class RestaurantOut(BaseModel):
     card_holder: str | None = None
 
 
+from shared.schemas.inventory import (
+    InventoryItemCreate,
+    InventoryItemOut,
+    InventoryItemUpdate,
+    InventoryStatsOut,
+    InventorySupplierCreate,
+    InventorySupplierOut,
+    InventorySupplierUpdate,
+    InventoryTransactionCreate,
+    InventoryTransactionOut,
+    MenuItemIngredientCreate,
+    MenuItemIngredientOut,
+    RecipeOut,
+)
+
+

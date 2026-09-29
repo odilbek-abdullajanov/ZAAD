@@ -4,6 +4,12 @@ from shared.models.base import Base
 from shared.models.bot_user import BotUser
 from shared.models.cashier_shift import CashierShift
 from shared.models.expense import Expense
+from shared.models.inventory import (
+    InventoryItem,
+    InventorySupplier,
+    InventoryTransaction,
+    MenuItemIngredient,
+)
 from shared.models.lead import Lead, LeadSource, LeadStatus
 from shared.models.loyalty_ledger import LoyaltyLedger
 from shared.models.menu import MenuCategory, MenuItem
@@ -27,6 +33,10 @@ __all__ = [
     "BotUser",
     "CashierShift",
     "Expense",
+    "InventoryItem",
+    "InventorySupplier",
+    "InventoryTransaction",
+    "MenuItemIngredient",
     "Lead",
     "LeadSource",
     "LeadStatus",

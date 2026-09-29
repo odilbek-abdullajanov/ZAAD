@@ -21,6 +21,7 @@ import {
   Store,
   Sparkles,
   Smartphone,
+  Boxes,
 } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import { setLang } from '@/i18n'
@@ -107,6 +108,7 @@ export function Layout() {
           { to: '/kitchen', label: t('nav.kitchen', { defaultValue: 'Oshxona (KDS)' }), icon: ChefHat },
           { to: '/orders', label: t('nav.orders'), icon: ListOrdered },
           { to: '/menu', label: t('nav.menu'), icon: BookOpen },
+          { to: '/inventory', label: t('nav.inventory', { defaultValue: 'Omborxona (Sklad)' }), icon: Boxes },
         ]
       : me?.role === 'cashier'
       ? [
@@ -121,6 +123,7 @@ export function Layout() {
           ...(showKds ? [{ to: '/kitchen', label: t('nav.kitchen', { defaultValue: 'Oshxona (KDS)' }), icon: ChefHat }] : []),
           ...(showWaiter ? [{ to: '/waiter', label: 'Ofitsiant Terminali 📱', icon: Smartphone }] : []),
           { to: '/menu', label: t('nav.menu'), icon: BookOpen },
+          { to: '/inventory', label: t('nav.inventory', { defaultValue: 'Omborxona (Sklad)' }), icon: Boxes },
           { to: '/tables', label: t('nav.tables_and_rooms', { defaultValue: 'Stollar va Xonalar' }), icon: Grid3X3 },
           { to: '/reservations', label: t('nav.reservations'), icon: CalendarClock },
           { to: '/reviews', label: t('nav.reviews', { defaultValue: 'Sharhlar' }), icon: Star },

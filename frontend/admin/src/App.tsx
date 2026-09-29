@@ -16,6 +16,7 @@ import { WaiterTerminal } from '@/pages/WaiterTerminal'
 import { PosTerminal } from '@/pages/PosTerminal'
 import { PromosPage } from '@/pages/Promos'
 import { SettingsPage } from '@/pages/Settings'
+import { InventoryPage } from '@/pages/Inventory'
 
 export function App() {
   return (
@@ -39,6 +40,9 @@ export function App() {
             <Route path="kds" element={<KitchenPage />} />
             <Route path="waiter" element={<WaiterTerminal />} />
             <Route path="menu" element={<MenuPage />} />
+            <Route path="inventory" element={<InventoryPage />} />
+            <Route path="ombor" element={<Navigate to="/inventory" replace />} />
+            <Route path="sklad" element={<Navigate to="/inventory" replace />} />
             <Route path="tables" element={<TablesAndRoomsPage />} />
             <Route path="rooms" element={<Navigate to="/tables" replace />} />
             <Route path="reservations" element={<ReservationsPage />} />

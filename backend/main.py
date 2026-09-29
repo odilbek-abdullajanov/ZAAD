@@ -18,6 +18,7 @@ mimetypes.add_type("image/svg+xml", ".svg")
 from backend.routers import (
     auth,
     customer,
+    inventory,
     landing,
     payments,
     pos,
@@ -110,6 +111,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(super_admin.router)
 app.include_router(restaurant_admin.router)
+app.include_router(inventory.router)
 app.include_router(pos.router)
 app.include_router(customer.router)
 app.include_router(landing.router)

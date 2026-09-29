@@ -139,6 +139,62 @@ async def auto_upgrade_db_schema() -> None:
             created_at TIMESTAMPTZ DEFAULT NOW(),
             updated_at TIMESTAMPTZ DEFAULT NOW()
         );""",
+
+        # 12. Inventory Items (Ombordagi mahsulotlar va xom-ashyo)
+        """CREATE TABLE IF NOT EXISTS inventory_items (
+            id UUID PRIMARY KEY,
+            restaurant_id UUID REFERENCES restaurants(id) ON DELETE CASCADE,
+            name VARCHAR(200) NOT NULL,
+            category VARCHAR(100) DEFAULT 'other' NOT NULL,
+            unit VARCHAR(20) DEFAULT 'kg' NOT NULL,
+            current_stock NUMERIC(12, 3) DEFAULT 0 NOT NULL,
+            min_stock_alert NUMERIC(12, 3) DEFAULT 5.0 NOT NULL,
+            unit_cost NUMERIC(12, 2) DEFAULT 0 NOT NULL,
+            sku VARCHAR(50),
+            supplier_name VARCHAR(200),
+            notes TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW()
+        );""",
+
+        # 13. Inventory Transactions (Kirim, Chiqim, Spisaniye tarixi)
+        """CREATE TABLE IF NOT EXISTS inventory_transactions (
+            id UUID PRIMARY KEY,
+            restaurant_id UUID REFERENCES restaurants(id) ON DELETE CASCADE,
+            item_id UUID REFERENCES inventory_items(id) ON DELETE CASCADE,
+            type VARCHAR(30) NOT NULL,
+            quantity NUMERIC(12, 3) NOT NULL,
+            unit_price NUMERIC(12, 2) DEFAULT 0 NOT NULL,
+            total_price NUMERIC(12, 2) DEFAULT 0 NOT NULL,
+            reason VARCHAR(100),
+            supplier_name VARCHAR(200),
+            performed_by VARCHAR(100),
+            notes TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW()
+        );""",
+
+        # 14. Menu Item Ingredients (Texkarta / Retseptlar)
+        """CREATE TABLE IF NOT EXISTS menu_item_ingredients (
+            id UUID PRIMARY KEY,
+            restaurant_id UUID REFERENCES restaurants(id) ON DELETE CASCADE,
+            menu_item_id UUID REFERENCES menu_items(id) ON DELETE CASCADE,
+            inventory_item_id UUID REFERENCES inventory_items(id) ON DELETE CASCADE,
+            quantity_per_portion NUMERIC(12, 3) NOT NULL,
+            created_at TIMESTAMPTZ DEFAULT NOW()
+        );""",
+
+        # 15. Inventory Suppliers (Yetkazib beruvchilar)
+        """CREATE TABLE IF NOT EXISTS inventory_suppliers (
+            id UUID PRIMARY KEY,
+            restaurant_id UUID REFERENCES restaurants(id) ON DELETE CASCADE,
+            name VARCHAR(200) NOT NULL,
+            phone VARCHAR(50),
+            company VARCHAR(200),
+            products_supplied TEXT,
+            notes TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW()
+        );""",
     ]
 
     for stmt in statements:
@@ -170,5 +226,63 @@ async def auto_upgrade_db_schema() -> None:
                         await session.rollback()
                         logger.warning("Restoran %s uchun oshxona yaratishda xato: %s", r.id, err)
             logger.info("Oshxona hisoblari yangilandi: %d ta", count)
+
+            # 13. Restoranlar uchun boshlang'ich ombor mahsulotlarini kafolatlash
+            from shared.models.inventory import InventoryItem, InventorySupplier
+            from decimal import Decimal
+            from sqlalchemy import func
+
+            for r in restaurants:
+                item_count = await session.scalar(
+                    select(func.count(InventoryItem.id)).where(InventoryItem.restaurant_id == r.id)
+                )
+                if item_count == 0:
+                    starter_items = [
+                        ("Mol go'shti (lahm)", "meat", "kg", 25.0, 5.0, 95000, "Go'sht markazi"),
+                        ("Qo'y go'shti (qovurg'a)", "meat", "kg", 15.0, 3.0, 105000, "Go'sht markazi"),
+                        ("Guruch (Lazer)", "groceries", "kg", 50.0, 10.0, 28000, "Chorsu Guruch"),
+                        ("O'simlik yog'i (Pista)", "groceries", "l", 30.0, 5.0, 18000, "Optom Yog'"),
+                        ("Ziravorlar to'plami (Zira, kashnich)", "spices", "kg", 5.0, 1.0, 80000, "Sharq Ziravorlari"),
+                        ("Piyoz (Oq)", "vegetables", "kg", 40.0, 10.0, 3500, "Dehqon bozori"),
+                        ("Sabzi (Sariq)", "vegetables", "kg", 45.0, 10.0, 4000, "Dehqon bozori"),
+                        ("Pomidor (Yusupov)", "vegetables", "kg", 20.0, 5.0, 15000, "Issiqxona Agro"),
+                        ("Bodring", "vegetables", "kg", 18.0, 5.0, 12000, "Issiqxona Agro"),
+                        ("Kartoshka", "vegetables", "kg", 35.0, 10.0, 5500, "Dehqon bozori"),
+                        ("Coca-Cola 0.5L", "drinks", "dona", 48.0, 12.0, 7000, "CCI Distributsiya"),
+                        ("Fanta 0.5L", "drinks", "dona", 36.0, 12.0, 7000, "CCI Distributsiya"),
+                        ("Ko'k choy (95)", "drinks", "pachka", 25.0, 5.0, 12000, "Samarqand Choy"),
+                        ("Qora choy (110)", "drinks", "pachka", 20.0, 5.0, 14000, "Samarqand Choy"),
+                        ("Non (Tandir non)", "other", "dona", 30.0, 5.0, 4000, "Tandir Nonvoyxona"),
+                    ]
+                    for name, cat, unit, stock, min_s, cost, supp in starter_items:
+                        it = InventoryItem(
+                            restaurant_id=r.id,
+                            name=name,
+                            category=cat,
+                            unit=unit,
+                            current_stock=Decimal(str(stock)),
+                            min_stock_alert=Decimal(str(min_s)),
+                            unit_cost=Decimal(str(cost)),
+                            supplier_name=supp,
+                        )
+                        session.add(it)
+                    supp1 = InventorySupplier(
+                        restaurant_id=r.id,
+                        name="Go'sht markazi",
+                        phone="+998 90 123 45 67",
+                        company="Meat Trade OOO",
+                        products_supplied="Mol go'shti, qo'y go'shti, qiyma",
+                    )
+                    supp2 = InventorySupplier(
+                        restaurant_id=r.id,
+                        name="Dehqon bozori ta'minot",
+                        phone="+998 93 987 65 43",
+                        company="Agro Servis MCHJ",
+                        products_supplied="Piyoz, sabzi, kartoshka, pomidor, bodring",
+                    )
+                    session.add(supp1)
+                    session.add(supp2)
+                    await session.commit()
+                    logger.info("Restoran %s uchun omborxona boshlang'ich zaxiralari yaratildi", r.id)
     except Exception as e:
-        logger.warning(f"Oshxona hisoblarini avto-yaratishda xatolik: {e}")
+        logger.warning(f"Oshxona hisoblarini yoki ombor zaxirasini avto-yaratishda xatolik: {e}")
