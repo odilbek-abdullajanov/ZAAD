@@ -148,6 +148,35 @@ class MenuItemOut(BaseModel):
     price: Decimal
     image_url: str | None
     is_available: bool
+
+
+# ===== AI Menu Importer Schemas =====
+
+
+class AIMenuItemInput(BaseModel):
+    name_uz: str = Field(..., min_length=1, max_length=200)
+    name_ru: str | None = Field(None, max_length=200)
+    description_uz: str | None = None
+    description_ru: str | None = None
+    price: Decimal = Field(..., ge=0)
+    prep_minutes: int | None = Field(15, ge=1, le=240)
+
+
+class AIMenuCategoryInput(BaseModel):
+    name_uz: str = Field(..., min_length=1, max_length=150)
+    name_ru: str | None = Field(None, max_length=150)
+    items: list[AIMenuItemInput] = Field(default_factory=list)
+
+
+class AIMenuCommitRequest(BaseModel):
+    categories: list[AIMenuCategoryInput]
+
+
+class AIMenuCommitResponse(BaseModel):
+    success: bool
+    categories_created: int
+    items_created: int
+    message: str
     is_daily_special: bool
     sort_order: int
     prep_minutes: int | None

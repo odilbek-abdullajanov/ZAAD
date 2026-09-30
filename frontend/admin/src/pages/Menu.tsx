@@ -17,6 +17,7 @@ import {
 import { Pencil, Trash2, Plus, UtensilsCrossed, Sparkles } from 'lucide-react'
 import { formatMoney } from '@/lib/utils'
 import { ImageUpload } from '@/components/ImageUpload'
+import { AiMenuImporterModal } from '@/components/AiMenuImporterModal'
 
 type CategoryForm = {
   id?: string
@@ -197,6 +198,7 @@ export function MenuPage() {
 
   const [catForm, setCatForm] = useState<CategoryForm | null>(null)
   const [itemForm, setItemForm] = useState<ItemForm | null>(null)
+  const [aiModalOpen, setAiModalOpen] = useState(false)
 
   async function load() {
     const [c, i] = await Promise.all([
@@ -298,6 +300,14 @@ export function MenuPage() {
         </div>
 
         <div className="flex gap-2 self-start sm:self-center">
+          <Button
+            size="sm"
+            onClick={() => setAiModalOpen(true)}
+            className="bg-[#FFE4E1] hover:bg-[#ffd1cc] text-[#292524] border border-[#FFB7B2]/60 dark:bg-[#292524] dark:hover:bg-[#3d3835] dark:text-[#FFB7B2] font-bold text-xs rounded-2xl shadow-soft-sm flex items-center gap-1.5"
+          >
+            <Sparkles className="h-4 w-4 text-[#FF857F] animate-pulse" />
+            <span>AI Menu Importer ✨</span>
+          </Button>
           <Button
             size="sm"
             onClick={() => setCatForm({ ...emptyCategory })}
@@ -629,6 +639,13 @@ export function MenuPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* AI Menu Importer Modal */}
+      <AiMenuImporterModal
+        open={aiModalOpen}
+        onOpenChange={setAiModalOpen}
+        onSuccess={load}
+      />
     </div>
   )
 }

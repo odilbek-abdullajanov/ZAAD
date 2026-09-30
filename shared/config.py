@@ -42,9 +42,9 @@ class Settings(BaseSettings):
     landing_bot_token: str | None = None
 
     # Google Gemini AI
-    gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.0-flash"
-    ai_max_tokens: int = 500
+    gemini_api_key: str | None = "AQ.Ab8RN6JIKh6C9MS4e8AkcXzbWsaiOgLeLm9_1ShWubRSc6uXrw"
+    gemini_model: str = "gemini-3-flash-preview"
+    ai_max_tokens: int = 2000
     ai_rate_limit_per_minute: int = 10
 
     # Groq AI

@@ -139,3 +139,4 @@ class CallWaiterIn(BaseModel):
 class RequestBillIn(BaseModel):
     table_id: UUID | None = None
     room_id: UUID | None = None
+    note: str | None = Field(None, max_length=200)

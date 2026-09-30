@@ -13,6 +13,7 @@ import CustomerNavTabs from '../components/CustomerNavTabs'
 import CategoryNav from '../components/CategoryNav'
 import Spinner from '../components/Spinner'
 import TelegramMenuLayout from '../components/TelegramMenuLayout'
+import WaiterCallModal from '../components/WaiterCallModal'
 import { isTelegramWebApp } from '../lib/telegram'
 import {
   fetchGallery, fetchMenu, fetchRestaurantInfo, fetchRoomContext, fetchTableContext,
@@ -78,6 +79,7 @@ export default function MenuPage({ placeType }: Props) {
   const { theme, layout } = useRestaurantTheme(rid)
   const [sheetItem, setSheetItem] = useState<MenuItem | null>(null)
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
+  const [waiterModalOpen, setWaiterModalOpen] = useState(false)
 
   const goCart = () => {
     if (placeType === 'table') navigate(`/r/${rid}/t/${placeId}/cart`)
@@ -375,6 +377,28 @@ export default function MenuPage({ placeType }: Props) {
         label={cartLabel}
         onClick={goCart}
         layout={effectiveLayout}
+      />
+
+      {/* Floating Waiter Call Button for Table / Room */}
+      {(placeType === 'table' || placeType === 'room') && (
+        <button
+          type="button"
+          onClick={() => setWaiterModalOpen(true)}
+          className="fixed bottom-24 right-4 z-40 px-4 py-2.5 rounded-full bg-white/95 dark:bg-[#1E1B18]/95 border border-[#FFB7B2]/70 shadow-2xl text-[#292524] dark:text-[#FFB7B2] font-bold text-xs flex items-center gap-2 backdrop-blur-xl active:scale-95 transition-all hover:shadow-soft-lg animate-in fade-in"
+        >
+          <Bell className="w-4 h-4 text-[#FF857F] animate-bounce" />
+          <span>{lang === 'uz' ? 'Ofitsiant / Hisob' : 'Официант / Счет'}</span>
+        </button>
+      )}
+
+      <WaiterCallModal
+        open={waiterModalOpen}
+        onClose={() => setWaiterModalOpen(false)}
+        restaurantId={rid}
+        placeType={placeType}
+        placeId={placeId}
+        placeLabel={contextQuery.data?.place_label}
+        lang={lang}
       />
     </div>
   )

@@ -167,12 +167,24 @@ Fayllar joylashuvi: `bot_runner/`
 
 ---
 
-# 8. Bozorga Chiqish Rejasi (Keyingi 4 ta Muhim Vazifa)
+# 8. Loyiha Rivojlanish Yo'l Xaritasi (Roadmap: Bosqich 1.0 & 2.0)
 
-1. 📱 **Telegram Web App (TWA / Mini App):** Har bir restoran Telegram botiga to'liq Web App tugmasi va menyuni bot ichida ochish.
-2. 🍽️ **Bron + Oldindan Taom Tanlash (Pre-order):** Xona/Stol bron qilinganda kelguncha tayyorlanadigan taomlarni tanlash va KDS/Adminga yuborish.
-3. 🍳 **Oshpaz (KDS) va Ofitsiant uchun alohida Web-panellar:** Oshpaz uchun maxsus sensorli to'liq ekran, ofitsiant uchun mobil terminal.
-4. 💳 **NFC Karta Tizimi:** NFC kartalar kelgach, stollar va xodimlar uchun tezkor chip integratsiyasini to'liq yoqish.
+> Batafsil to'liq texnik rejalar uchun qarang: [[ROADMAP.md]]
+
+### 🟢 Bosqich 1.0 — Bozorga Kirish & Restoranlarni Jalb Qilish (Hozirgi Bosqich)
+1. 🖨️ **Kassa va Oshxona Chek Printeri (Thermal ESC/POS 58mm/80mm):** Buyurtma tushganda avtomatik chek chiqarish (Bluetooth / USB / LAN).
+2. 🛎️ **Smart Ofitsiant Chaqirish va Hisob So'rash (Waiter Call & Bill Request):** QR menyudan bir teginishda sabab va to'lov turini tanlab chaqirish.
+3. 🤖 **AI Menu Importer (Gemini Vision):** Qog'oz menyu rasmi yoki PDF orqali bazani 1 daqiqada avtomatik to'ldirish.
+4. 📱 **Telegram Mini App (TMA):** Telegram ichida to'liq interaktiv WebApp menyu ochilishi.
+5. 🌐 **Ko'p Tillilik Tizimi (UZ / RU / EN):** Sayyohlar va mehmonlar uchun to'liq 3 tilli interfeys va AI tarjima.
+
+### 🔵 Bosqich 2.0 — Masshtablash va Enterprise Ekotizim (50+ Restoranlar uchun)
+1. 🏢 **Tarmoqli Restoranlar (Multi-branch / Franchise):** Bitta bosh ofisdan (Head Office) 5-50 tagacha filiallar menyusi, narxlari va hisobotlarini boshqarish.
+2. 🥩 **Omborxona va Kalkulyatsiya (Inventory & Recipe Costing / Tex-karta):** Taom tayyorlanganda xomashyolarni avtomatik hisobdan chiqarish va qoldiq monitoringi.
+3. 📍 **Yaqin Atrofdagi Oshxonalar (Discovery Marketplace & Geolocation):** ZAAD portalida GPS bo'yicha masofa, reyting va ochiq/yopiq holatiga ko'ra saralash agregatori.
+4. 📦 **B2B Ta'minotchilar (Postavshiklar) Bozori:** Restoranlarga ulgurji go'sht, yog', poliz mahsulotlari yetkazib beruvchilar maydonchasi va komissiya modeli.
+5. 🧠 **AI Menu Engineering & Prediktiv Analitika:** Taomlar rentabelligi (BCG matritsasi) va savdo prognozlari bo'yicha AI tavsiyalar.
+6. 💳 **Universal ZAAD Keshbek Tarmog'i:** Barcha a'zo restoranlarda amal qiluvchi yagona sodiqlik ekotizimi.
 
 ---
-*Ushbu hujjat Obsidian formatida yaratildi va barcha tizim modullari bilan to'liq sinxronlashtirildi.*
+*Ushbu hujjat Obsidian formatida yaratildi va barcha tizim modullari hamda ROADMAP.md bilan to'liq sinxronlashtirildi.*

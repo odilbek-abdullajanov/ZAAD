@@ -4,13 +4,14 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import flag_modified
 
 from shared.config import settings
+from shared.services.ai_menu_importer import parse_menu_with_gemini
 
 from backend.deps import (
     get_admin_restaurant_id,
@@ -49,6 +50,8 @@ from shared.models import (
 )
 from shared.schemas import RestaurantOut
 from shared.schemas.admin import (
+    AIMenuCommitRequest,
+    AIMenuCommitResponse,
     DashboardStats,
     MenuCategoryCreate,
     MenuCategoryOut,
@@ -588,6 +591,108 @@ async def delete_item(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Taom topilmadi")
     await db.delete(item)
     await db.commit()
+
+
+# ===== AI Menu Importer =====
+
+
+@router.post("/menu/ai-parse")
+async def ai_parse_menu(
+    file: UploadFile | None = File(None),
+    text: str | None = Form(None),
+    restaurant_id: UUID = Depends(get_admin_restaurant_id),
+):
+    """Qog'oz menyu rasmi, PDF yoki matndan Gemini Vision orqali taomlarni ajratib olish."""
+    file_bytes = None
+    mime_type = None
+    if file:
+        file_bytes = await file.read()
+        mime_type = file.content_type or "image/jpeg"
+        if len(file_bytes) > 20 * 1024 * 1024:
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST, "Fayl hajmi 20MB dan oshmasligi kerak"
+            )
+
+    if not file_bytes and not (text and text.strip()):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Iltimos, menyu rasmi/faylini yuklang yoki matn kiriting",
+        )
+
+    try:
+        result = await parse_menu_with_gemini(
+            file_bytes=file_bytes,
+            mime_type=mime_type,
+            text_content=text,
+        )
+        return {
+            "success": True,
+            "categories": result.get("categories", []),
+        }
+    except Exception as e:
+        logger.error("AI menu parse error: %s", e)
+        raise HTTPException(
+            status.HTTP_500_INTERNAL_SERVER_ERROR, f"AI tahlilda xatolik: {e}"
+        )
+
+
+@router.post("/menu/ai-commit", response_model=AIMenuCommitResponse)
+async def ai_commit_menu(
+    body: AIMenuCommitRequest,
+    db: AsyncSession = Depends(get_db),
+    restaurant_id: UUID = Depends(get_admin_restaurant_id),
+) -> AIMenuCommitResponse:
+    """AI tomonidan topilgan taom va kategoriyalarni bazaga saqlash."""
+    categories_created = 0
+    items_created = 0
+
+    for cat_data in body.categories:
+        cat_name_uz = cat_data.name_uz.strip()
+        cat_name_ru = (cat_data.name_ru or cat_name_uz).strip()
+
+        cat = await db.scalar(
+            select(MenuCategory).where(
+                MenuCategory.restaurant_id == restaurant_id,
+                func.lower(MenuCategory.name_uz) == cat_name_uz.lower(),
+            )
+        )
+        if not cat:
+            cat = MenuCategory(
+                restaurant_id=restaurant_id,
+                name_uz=cat_name_uz,
+                name_ru=cat_name_ru,
+                sort_order=categories_created,
+                is_active=True,
+            )
+            db.add(cat)
+            await db.flush()
+            categories_created += 1
+
+        for item_data in cat_data.items:
+            item_name_uz = item_data.name_uz.strip()
+            item_name_ru = (item_data.name_ru or item_name_uz).strip()
+            item = MenuItem(
+                restaurant_id=restaurant_id,
+                category_id=cat.id,
+                name_uz=item_name_uz,
+                name_ru=item_name_ru,
+                description_uz=item_data.description_uz or "",
+                description_ru=item_data.description_ru or item_data.description_uz or "",
+                price=item_data.price,
+                prep_minutes=item_data.prep_minutes or 15,
+                is_available=True,
+                sort_order=items_created,
+            )
+            db.add(item)
+            items_created += 1
+
+    await db.commit()
+    return AIMenuCommitResponse(
+        success=True,
+        categories_created=categories_created,
+        items_created=items_created,
+        message=f"{categories_created} ta kategoriya va {items_created} ta taom muvaffaqiyatli saqlandi!",
+    )
 
 
 # ===== Tables =====

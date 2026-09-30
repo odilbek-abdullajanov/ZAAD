@@ -897,6 +897,7 @@ async def request_bill(
         restaurant_id=resto.id,
         type_=NotificationType.REQUEST_BILL,
         title=f"Hisob so'ralmoqda: {place_label}",
+        body=body.note,
         related_table_id=body.table_id,
         waiter_id=waiter_id,
     )
