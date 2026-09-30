@@ -646,53 +646,64 @@ async def ai_commit_menu(
     categories_created = 0
     items_created = 0
 
-    for cat_data in body.categories:
-        cat_name_uz = cat_data.name_uz.strip()
-        cat_name_ru = (cat_data.name_ru or cat_name_uz).strip()
+    try:
+        for cat_data in body.categories:
+            cat_name_uz = cat_data.name_uz.strip()
+            cat_name_ru = (cat_data.name_ru or cat_name_uz).strip()
 
-        cat = await db.scalar(
-            select(MenuCategory).where(
-                MenuCategory.restaurant_id == restaurant_id,
-                func.lower(MenuCategory.name_uz) == cat_name_uz.lower(),
+            cat = await db.scalar(
+                select(MenuCategory).where(
+                    MenuCategory.restaurant_id == restaurant_id,
+                    func.lower(MenuCategory.name_uz) == cat_name_uz.lower(),
+                )
             )
+            if not cat:
+                cat = MenuCategory(
+                    restaurant_id=restaurant_id,
+                    name_uz=cat_name_uz,
+                    name_ru=cat_name_ru,
+                    sort_order=categories_created,
+                    is_active=True,
+                )
+                db.add(cat)
+                await db.flush()
+                categories_created += 1
+
+            for item_data in cat_data.items:
+                item_name_uz = item_data.name_uz.strip()
+                item_name_ru = (item_data.name_ru or item_name_uz).strip()
+                item = MenuItem(
+                    restaurant_id=restaurant_id,
+                    category_id=cat.id,
+                    name_uz=item_name_uz,
+                    name_ru=item_name_ru,
+                    description_uz=item_data.description_uz or "",
+                    description_ru=item_data.description_ru or item_data.description_uz or "",
+                    price=Decimal(str(item_data.price)),
+                    prep_minutes=item_data.prep_minutes or 15,
+                    is_available=True,
+                    is_daily_special=False,
+                    rating_avg=Decimal("0.00"),
+                    rating_count=0,
+                    sort_order=items_created,
+                )
+                db.add(item)
+                items_created += 1
+
+        await db.commit()
+        return AIMenuCommitResponse(
+            success=True,
+            categories_created=categories_created,
+            items_created=items_created,
+            message=f"{categories_created} ta yangi kategoriya va {items_created} ta taom muvaffaqiyatli saqlandi!",
         )
-        if not cat:
-            cat = MenuCategory(
-                restaurant_id=restaurant_id,
-                name_uz=cat_name_uz,
-                name_ru=cat_name_ru,
-                sort_order=categories_created,
-                is_active=True,
-            )
-            db.add(cat)
-            await db.flush()
-            categories_created += 1
-
-        for item_data in cat_data.items:
-            item_name_uz = item_data.name_uz.strip()
-            item_name_ru = (item_data.name_ru or item_name_uz).strip()
-            item = MenuItem(
-                restaurant_id=restaurant_id,
-                category_id=cat.id,
-                name_uz=item_name_uz,
-                name_ru=item_name_ru,
-                description_uz=item_data.description_uz or "",
-                description_ru=item_data.description_ru or item_data.description_uz or "",
-                price=item_data.price,
-                prep_minutes=item_data.prep_minutes or 15,
-                is_available=True,
-                sort_order=items_created,
-            )
-            db.add(item)
-            items_created += 1
-
-    await db.commit()
-    return AIMenuCommitResponse(
-        success=True,
-        categories_created=categories_created,
-        items_created=items_created,
-        message=f"{categories_created} ta kategoriya va {items_created} ta taom muvaffaqiyatli saqlandi!",
-    )
+    except Exception as e:
+        await db.rollback()
+        logger.error("AI menu commit failed: %s", e, exc_info=True)
+        raise HTTPException(
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            f"Taomlarni saqlashda xatolik: {e}",
+        )
 
 
 # ===== Tables =====

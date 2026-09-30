@@ -148,6 +148,11 @@ class MenuItemOut(BaseModel):
     price: Decimal
     image_url: str | None
     is_available: bool
+    is_daily_special: bool
+    sort_order: int
+    prep_minutes: int | None
+    rating_avg: Decimal
+    rating_count: int
 
 
 # ===== AI Menu Importer Schemas =====
@@ -177,11 +182,6 @@ class AIMenuCommitResponse(BaseModel):
     categories_created: int
     items_created: int
     message: str
-    is_daily_special: bool
-    sort_order: int
-    prep_minutes: int | None
-    rating_avg: Decimal
-    rating_count: int
 
 
 # ===== Tables =====
