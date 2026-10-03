@@ -30,7 +30,13 @@ from shared.services.reservation_service import (
     end_session,
     reject_reservation,
 )
-from shared.enums import OrderStatus, ReservationStatus, RestaurantStatus, TableStatus
+from shared.enums import (
+    AdminRole,
+    OrderStatus,
+    ReservationStatus,
+    RestaurantStatus,
+    TableStatus,
+)
 from shared.models import (
     AdminUser,
     Expense,
@@ -835,6 +841,11 @@ async def get_self_restaurant(
     db: AsyncSession = Depends(get_db),
     admin: AdminUser = Depends(get_current_admin),
 ) -> Restaurant:
+    if admin.role not in (AdminRole.SUPER_ADMIN, AdminRole.RESTAURANT_ADMIN):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Faqat restoran bosh admini bu ma'lumotlarni ko'rishi mumkin",
+        )
     resto = None
     if admin.restaurant_id:
         resto = await db.scalar(select(Restaurant).where(Restaurant.id == admin.restaurant_id))
@@ -857,6 +868,11 @@ async def update_self_restaurant(
     db: AsyncSession = Depends(get_db),
     admin: AdminUser = Depends(get_current_admin),
 ) -> Restaurant:
+    if admin.role not in (AdminRole.SUPER_ADMIN, AdminRole.RESTAURANT_ADMIN):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Faqat restoran bosh admini bu ma'lumotlarni o'zgartirishi mumkin",
+        )
     resto = None
     if admin.restaurant_id:
         resto = await db.scalar(select(Restaurant).where(Restaurant.id == admin.restaurant_id))

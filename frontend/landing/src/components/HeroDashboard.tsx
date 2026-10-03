@@ -6,17 +6,15 @@ import {
   BellRing,
   CreditCard,
   ChefHat,
-  Utensils,
   CheckCircle2,
-  Clock,
-  Zap,
   Sparkles,
   QrCode,
   Users,
-  Layers,
 } from 'lucide-react'
+import { useLang } from '../lib/i18n'
 
 export default function HeroDashboard() {
+  const { lang } = useLang()
   const [activeTab, setActiveTab] = useState<'live' | 'orders' | 'kds'>('live')
   const [pulse, setPulse] = useState(0)
 
@@ -58,7 +56,11 @@ export default function HeroDashboard() {
             <div className="flex items-center gap-3">
               <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[#10b981] text-[11px] font-mono font-semibold">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Jonli Sinxronizatsiya</span>
+                <span>
+                  {lang === 'ru'
+                    ? 'Прямая синхронизация'
+                    : (lang === 'en' ? 'Live Synchronization' : 'Jonli Sinxronizatsiya')}
+                </span>
               </div>
               <span className="text-xs font-mono text-slate-700 dark:text-zinc-300 font-semibold">
                 Sultan Gourmet
@@ -78,14 +80,14 @@ export default function HeroDashboard() {
                 {/* Stat 1: Bugungi Savdo */}
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10 relative overflow-hidden">
                   <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-400 mb-1 flex items-center justify-between">
-                    <span>Bugungi Savdo</span>
+                    <span>{lang === 'ru' ? 'Выручка сегодня' : (lang === 'en' ? "Today's Sales" : 'Bugungi Savdo')}</span>
                     <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
                   </div>
                   <div className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white font-manrope">
-                    12,850,000 <span className="text-xs font-normal text-slate-500">so'm</span>
+                    12,850,000 <span className="text-xs font-normal text-slate-500">{lang === 'ru' ? 'сум' : (lang === 'en' ? 'UZS' : "so'm")}</span>
                   </div>
                   <div className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 mt-1 font-semibold">
-                    ▲ +28.4% kechagidan ko'p
+                    ▲ +28.4% {lang === 'ru' ? 'к вчера' : (lang === 'en' ? 'vs yesterday' : "kechagidan ko'p")}
                   </div>
                   <div className="absolute top-0 right-0 w-16 h-16 bg-emerald-500/10 rounded-full blur-xl pointer-events-none" />
                 </div>
@@ -93,28 +95,28 @@ export default function HeroDashboard() {
                 {/* Stat 2: Faol Stollar */}
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10">
                   <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-400 mb-1 flex items-center justify-between">
-                    <span>Band Stollar</span>
+                    <span>{lang === 'ru' ? 'Занятые столы' : (lang === 'en' ? 'Active Tables' : 'Band Stollar')}</span>
                     <Users className="w-3.5 h-3.5 text-blue-500" />
                   </div>
                   <div className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white font-manrope">
                     18 <span className="text-xs font-normal text-slate-500">/ 24</span>
                   </div>
                   <div className="text-[10px] font-mono text-blue-600 dark:text-blue-400 mt-1 font-semibold">
-                    ● 75% zal bandligi
+                    ● 75% {lang === 'ru' ? 'загрузка зала' : (lang === 'en' ? 'table occupancy' : 'zal bandligi')}
                   </div>
                 </div>
 
                 {/* Stat 3: Navbatdagi Buyurtmalar */}
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-zinc-900/80 border border-slate-200/80 dark:border-white/10">
                   <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-400 mb-1 flex items-center justify-between">
-                    <span>Oshxona KDS</span>
+                    <span>{lang === 'ru' ? 'Кухня KDS' : (lang === 'en' ? 'Kitchen KDS' : 'Oshxona KDS')}</span>
                     <ChefHat className="w-3.5 h-3.5 text-amber-500" />
                   </div>
                   <div className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white font-manrope">
-                    6 <span className="text-xs font-normal text-slate-500">taom</span>
+                    6 <span className="text-xs font-normal text-slate-500">{lang === 'ru' ? 'блюд' : (lang === 'en' ? 'orders' : 'taom')}</span>
                   </div>
                   <div className="text-[10px] font-mono text-amber-600 dark:text-amber-400 mt-1 font-semibold">
-                    ⏱ O'rtacha 8 daqiqa
+                    ⏱ {lang === 'ru' ? 'В среднем 8 минут' : (lang === 'en' ? 'Avg. prep 8 mins' : "O'rtacha 8 daqiqa")}
                   </div>
                 </div>
 
@@ -124,7 +126,9 @@ export default function HeroDashboard() {
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-mono font-bold uppercase text-slate-600 dark:text-zinc-400 tracking-wider">
-                    Jonli Buyurtmalar Oqimi (Live Telemetry)
+                    {lang === 'ru'
+                      ? 'Лента заказов в реальном времени'
+                      : (lang === 'en' ? 'Live Order Feed & Telemetry' : 'Jonli Buyurtmalar Oqimi')}
                   </span>
                   <div className="flex gap-1 p-0.5 bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-white/10 rounded-lg text-[10px] font-mono">
                     <button
@@ -136,7 +140,7 @@ export default function HeroDashboard() {
                           : 'text-slate-500 dark:text-zinc-400'
                       }`}
                     >
-                      Barchasi
+                      {lang === 'ru' ? 'Все' : (lang === 'en' ? 'All' : 'Barchasi')}
                     </button>
                     <button
                       type="button"
@@ -147,7 +151,7 @@ export default function HeroDashboard() {
                           : 'text-slate-500 dark:text-zinc-400'
                       }`}
                     >
-                      Kassa
+                      {lang === 'ru' ? 'Касса' : (lang === 'en' ? 'POS' : 'Kassa')}
                     </button>
                   </div>
                 </div>
@@ -167,13 +171,19 @@ export default function HeroDashboard() {
                       </div>
                       <div>
                         <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                          <span>Sultan Kabob Mix x2, Tandir Somsa x4</span>
+                          <span>
+                            {lang === 'ru'
+                              ? 'Шашлык-микс x2, Тандырная самса x4'
+                              : (lang === 'en' ? 'Sultan Kebab Mix x2, Tandoor Samosa x4' : 'Sultan Kabob Mix x2, Tandir Somsa x4')}
+                          </span>
                           <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono">
-                            Oshxonada
+                            {lang === 'ru' ? 'На кухне' : (lang === 'en' ? 'In Kitchen' : 'Oshxonada')}
                           </span>
                         </div>
                         <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-0.5">
-                          QR Menyu orqali buyurtma berildi • ⏱ 2 daqiqa oldin
+                          {lang === 'ru'
+                            ? 'Заказ через QR-меню • ⏱ 2 мин назад'
+                            : (lang === 'en' ? 'Placed via Table QR Menu • ⏱ 2 mins ago' : 'QR Menyu orqali buyurtma berildi • ⏱ 2 daqiqa oldin')}
                         </div>
                       </div>
                     </div>
@@ -195,13 +205,19 @@ export default function HeroDashboard() {
                       </div>
                       <div>
                         <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                          <span>Ribeye Steak & Garnir, Maxsus Choy</span>
+                          <span>
+                            {lang === 'ru'
+                              ? 'Рибай стейк с гарниром, Чай фирменный'
+                              : (lang === 'en' ? 'Ribeye Steak & Sides, Herbal Tea' : 'Ribeye Steak & Garnir, Maxsus Choy')}
+                          </span>
                           <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 font-mono">
-                            Tayyor
+                            {lang === 'ru' ? 'Готово' : (lang === 'en' ? 'Ready' : 'Tayyor')}
                           </span>
                         </div>
                         <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-0.5">
-                          Ofitsiant chaqirildi • Stol №12
+                          {lang === 'ru'
+                            ? 'Вызов официанта • Стол №12'
+                            : (lang === 'en' ? 'Waiter call accepted • Table #12' : 'Ofitsiant chaqirildi • Stol №12')}
                         </div>
                       </div>
                     </div>
@@ -223,13 +239,19 @@ export default function HeroDashboard() {
                       </div>
                       <div>
                         <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                          <span>Qo'zichoq Tandir & Sharbatlar</span>
+                          <span>
+                            {lang === 'ru'
+                              ? 'Баранина из тандыра, Свежие соки'
+                              : (lang === 'en' ? 'Braised Lamb Tandoor & Fresh Juices' : "Qo'zichoq Tandir & Sharbatlar")}
+                          </span>
                           <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#10b981] font-mono">
-                            Payme To'landi
+                            {lang === 'ru' ? 'Оплачено Payme' : (lang === 'en' ? 'Paid via Payme' : "Payme To'landi")}
                           </span>
                         </div>
                         <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono mt-0.5">
-                          Telegram Bot orqali oldindan band qilingan
+                          {lang === 'ru'
+                            ? 'Бронь через Telegram-бот'
+                            : (lang === 'en' ? 'Pre-booked via Telegram Bot' : 'Telegram Bot orqali oldindan band qilingan')}
                         </div>
                       </div>
                     </div>
@@ -249,7 +271,7 @@ export default function HeroDashboard() {
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-xs font-mono font-bold uppercase text-slate-700 dark:text-zinc-300">
-                    Kassa & Savdo Grafigi
+                    {lang === 'ru' ? 'График продаж и касса' : (lang === 'en' ? 'Sales & Revenue Velocity' : 'Kassa & Savdo Grafigi')}
                   </span>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">
                     Real-time
@@ -283,13 +305,13 @@ export default function HeroDashboard() {
                     <Bot className="w-3.5 h-3.5 text-blue-500" />
                     <span>Telegram Bot 2.0:</span>
                   </span>
-                  <span className="text-emerald-500 font-bold">FAOL</span>
+                  <span className="text-emerald-500 font-bold">{lang === 'ru' ? 'АКТИВЕН' : (lang === 'en' ? 'ACTIVE' : 'FAOL')}</span>
                 </div>
 
                 <div className="flex items-center justify-between text-slate-600 dark:text-zinc-400">
                   <span className="flex items-center gap-1.5">
                     <QrCode className="w-3.5 h-3.5 text-emerald-500" />
-                    <span>QR Menyu Tezligi:</span>
+                    <span>{lang === 'ru' ? 'Скорость QR-меню:' : (lang === 'en' ? 'QR Menu Speed:' : 'QR Menyu Tezligi:')}</span>
                   </span>
                   <span className="text-slate-900 dark:text-white font-bold">0.12s (Ultra)</span>
                 </div>
@@ -297,15 +319,19 @@ export default function HeroDashboard() {
                 <div className="flex items-center justify-between text-slate-600 dark:text-zinc-400">
                   <span className="flex items-center gap-1.5">
                     <CreditCard className="w-3.5 h-3.5 text-purple-500" />
-                    <span>Avtomatik Chek:</span>
+                    <span>{lang === 'ru' ? 'Авто-фискализация:' : (lang === 'en' ? 'Fiscal Receipt:' : 'Avtomatik Chek:')}</span>
                   </span>
-                  <span className="text-slate-900 dark:text-white font-bold">Ulangan</span>
+                  <span className="text-slate-900 dark:text-white font-bold">{lang === 'ru' ? 'Подключено' : (lang === 'en' ? 'Enabled' : 'Ulangan')}</span>
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2.5 text-xs text-emerald-600 dark:text-emerald-400 font-mono">
                 <Sparkles className="w-4 h-4 shrink-0" />
-                <span>Restoraningiz to'liq avtomatlashtirildi</span>
+                <span>
+                  {lang === 'ru'
+                    ? 'Ресторан полностью оцифрован'
+                    : (lang === 'en' ? 'Your restaurant is fully automated' : "Restoraningiz to'liq avtomatlashtirildi")}
+                </span>
               </div>
 
             </div>
@@ -327,10 +353,14 @@ export default function HeroDashboard() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-900 dark:text-white font-manrope">Yangi Bron (Telegram)</span>
+              <span className="text-xs font-bold text-slate-900 dark:text-white font-manrope">
+                {lang === 'ru' ? 'Бронь через Telegram' : (lang === 'en' ? 'New Reservation (Telegram)' : 'Yangi Bron (Telegram)')}
+              </span>
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">Stol №5 • 4 kishi, 19:30</p>
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
+              {lang === 'ru' ? 'Стол №5 • 4 гостя, 19:30' : (lang === 'en' ? 'Table #5 • 4 guests, 19:30' : 'Stol №5 • 4 kishi, 19:30')}
+            </p>
           </div>
         </motion.div>
 
@@ -345,10 +375,16 @@ export default function HeroDashboard() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-900 dark:text-white font-manrope">Ofitsiant Chaqiruvi</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold">Stol #9</span>
+              <span className="text-xs font-bold text-slate-900 dark:text-white font-manrope">
+                {lang === 'ru' ? 'Вызов официанта' : (lang === 'en' ? 'Waiter Call Alert' : 'Ofitsiant Chaqiruvi')}
+              </span>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold">
+                {lang === 'ru' ? 'Стол #9' : (lang === 'en' ? 'Table #9' : 'Stol #9')}
+              </span>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">Hisob-kitob qilish uchun</p>
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
+              {lang === 'ru' ? 'Запрос счёта' : (lang === 'en' ? 'Bill requested' : 'Hisob-kitob qilish uchun')}
+            </p>
           </div>
         </motion.div>
 
@@ -362,7 +398,9 @@ export default function HeroDashboard() {
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-xs font-bold text-slate-900 dark:text-white font-manrope">To'lov Tasdiqlandi</span>
+            <span className="text-xs font-bold text-slate-900 dark:text-white font-manrope">
+              {lang === 'ru' ? 'Оплата подтверждена' : (lang === 'en' ? 'Payment Verified' : "To'lov Tasdiqlandi")}
+            </span>
             <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono font-bold">+340,000 UZS (Payme)</p>
           </div>
         </motion.div>
@@ -377,8 +415,12 @@ export default function HeroDashboard() {
             <ChefHat className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-xs font-bold text-slate-900 dark:text-white font-manrope">Oshpaz KDS Rejimi</span>
-            <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">Barcha 4 taom tayyorlandi</p>
+            <span className="text-xs font-bold text-slate-900 dark:text-white font-manrope">
+              {lang === 'ru' ? 'Режим кухни KDS' : (lang === 'en' ? 'Chef KDS Live Mode' : 'Oshpaz KDS Rejimi')}
+            </span>
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
+              {lang === 'ru' ? 'Все 4 блюда готовы' : (lang === 'en' ? 'All 4 dishes plated & ready' : 'Barcha 4 taom tayyorlandi')}
+            </p>
           </div>
         </motion.div>
 

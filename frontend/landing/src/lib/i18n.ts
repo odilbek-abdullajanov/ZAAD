@@ -303,6 +303,35 @@ export const MESSAGES: Dict = {
     ru: '© 2026 ZAAD SaaS. Все права защищены.',
     en: '© 2026 ZAAD SaaS. All rights reserved.',
   },
+
+  // Additional sections and keys
+  nav_restaurants: { uz: 'Restoranlar', ru: 'Рестораны', en: 'Restaurants' },
+  hero_title_3: { uz: 'endi oson', ru: 'теперь просто', en: 'made simple' },
+  hero_stat_restaurants: { uz: 'Restoranlar', ru: 'Ресторанов', en: 'Restaurants' },
+  hero_stat_orders: { uz: 'Buyurtmalar', ru: 'Заказов', en: 'Orders' },
+  hero_stat_uptime: { uz: 'Bardosh', ru: 'Аптайм', en: 'Uptime' },
+  restos_title_1: { uz: 'Bizning', ru: 'Наши', en: 'Our' },
+  restos_title_2: { uz: 'hamkorlar', ru: 'партнёры', en: 'Partners' },
+  restos_subtitle: {
+    uz: 'ZAAD platformasida ishlayotgan yetakchi restoranlar',
+    ru: 'Рестораны, работающие на платформе ZAAD',
+    en: 'Leading restaurants operating on the ZAAD platform',
+  },
+  restos_visit: { uz: 'Menyuga o‘tish', ru: 'Перейти в меню', en: 'View Menu' },
+  restos_empty: { uz: 'Hozircha restoranlar yo‘q', ru: 'Пока ресторанов нет', en: 'No restaurants yet' },
+  pricing_plan: { uz: 'Bepul Beta', ru: 'Бесплатная бета', en: 'Free Beta' },
+  pricing_price: { uz: '0 so‘m', ru: '0 сум', en: '0 UZS' },
+  pricing_period: { uz: '/oy', ru: '/мес', en: '/mo' },
+  pricing_inc_1: { uz: 'Cheksiz buyurtmalar', ru: 'Безлимит заказов', en: 'Unlimited orders' },
+  pricing_inc_2: { uz: 'Cheksiz stollar', ru: 'Безлимит столов', en: 'Unlimited tables' },
+  pricing_inc_3: { uz: 'Telegram bot integratsiyasi', ru: 'Telegram-бот', en: 'Telegram bot integration' },
+  pricing_inc_4: { uz: 'Moliyaviy hisobotlar', ru: 'Финансовые отчёты', en: 'Financial reports' },
+  pricing_inc_5: { uz: '24/7 qo‘llab-quvvatlash', ru: 'Поддержка 24/7', en: '24/7 Support' },
+  pricing_inc_6: { uz: 'Beta davri uchun barcha yangiliklar bepul', ru: 'Все обновления бесплатно', en: 'All beta updates included' },
+  pricing_cta: { uz: 'Boshlash', ru: 'Начать', en: 'Get Started' },
+  contact_or: { uz: 'yoki', ru: 'или', en: 'or' },
+  contact_telegram: { uz: 'Telegram orqali', ru: 'Через Telegram', en: 'Via Telegram' },
+  contact_required: { uz: 'Majburiy maydon', ru: 'Обязательное поле', en: 'Required field' },
 }
 
 export function getInitialLang(): Lang {
@@ -375,12 +404,23 @@ export function useLang() {
     (key: keyof typeof MESSAGES): string => {
       const server = serverContent?.texts?.[key as string]
       if (server) {
-        const val = lang === 'uz' ? server.uz : (lang === 'ru' ? server.ru : (server.en || server.ru || server.uz))
-        if (val && val.trim()) return val
+        if (lang === 'uz' && server.uz?.trim()) return server.uz
+        if (lang === 'ru' && server.ru?.trim()) return server.ru
+        if (lang === 'en' && server.en?.trim()) return server.en
       }
       const entry = MESSAGES[key]
-      if (!entry) return key as string
-      return entry[lang] || entry['uz'] || (key as string)
+      if (entry) {
+        if (lang === 'uz' && entry.uz?.trim()) return entry.uz
+        if (lang === 'ru' && entry.ru?.trim()) return entry.ru
+        if (lang === 'en' && entry.en?.trim()) return entry.en
+      }
+      if (server) {
+        if (lang === 'en') {
+          return server.en?.trim() || entry?.en?.trim() || server.uz?.trim() || (key as string)
+        }
+        return (lang === 'uz' ? server.uz : server.ru) || (key as string)
+      }
+      return (key as string)
     },
     [lang, serverContent]
   )

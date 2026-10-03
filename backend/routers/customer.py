@@ -213,12 +213,42 @@ async def _find_active_session(
 # ===== Restaurant info =====
 
 
+def sanitize_public_payment_settings(raw: dict | None) -> dict:
+    """Xavfsizlik: Mijozlarga faqat qaysi to'lov tizimlari faolligi qaytariladi.
+    Hech qanday secret_key, merchant_id yoki api_key tashqariga chiqmaydi."""
+    if not raw or not isinstance(raw, dict):
+        return {}
+    sanitized: dict[str, Any] = {}
+    for provider in ("payme", "click", "uzum", "cash", "card_terminal"):
+        cfg = raw.get(provider)
+        if isinstance(cfg, dict):
+            sanitized[provider] = {
+                "is_active": bool(cfg.get("is_active", False)),
+                "is_test": bool(cfg.get("is_test", False)),
+            }
+        elif provider in ("cash", "card_terminal") and cfg:
+            sanitized[provider] = {"is_active": True}
+    return sanitized
+
+
 @router.get("/r/{restaurant_id}/info", response_model=RestaurantPublicOut)
 async def restaurant_info(
     restaurant_id: str,
     db: AsyncSession = Depends(get_db),
-) -> Restaurant:
-    return await _get_active_restaurant(db, restaurant_id)
+) -> RestaurantPublicOut:
+    resto = await _get_active_restaurant(db, restaurant_id)
+    return RestaurantPublicOut(
+        id=resto.id,
+        name=resto.name,
+        description=resto.description,
+        phone=resto.phone,
+        address=resto.address,
+        logo_url=resto.logo_url,
+        default_language=resto.default_language,
+        working_hours_open=resto.working_hours_open,
+        working_hours_close=resto.working_hours_close,
+        payment_settings=sanitize_public_payment_settings(resto.payment_settings),
+    )
 
 
 @router.get("/r/{restaurant_id}/theme")
@@ -318,6 +348,8 @@ async def table_context(
             select(Reservation).where(Reservation.id == session.reservation_id)
         )
 
+    masked_name = (reservation.customer_name[:1] + "***") if reservation and reservation.customer_name else None
+
     return PlaceContextOut(
         place_type="table",
         place_id=table.id,
@@ -326,8 +358,8 @@ async def table_context(
         has_active_session=session is not None,
         session_id=session.id if session else None,
         reservation_id=reservation.id if reservation else None,
-        reserved_customer_name=reservation.customer_name if reservation else None,
-        reserved_customer_phone=reservation.customer_phone if reservation else None,
+        reserved_customer_name=masked_name,
+        reserved_customer_phone=None,  # Xavfsizlik: mijoz telefon raqami anonim QR skaneriga berilmaydi
     )
 
 
@@ -346,6 +378,8 @@ async def room_context(
             select(Reservation).where(Reservation.id == session.reservation_id)
         )
 
+    masked_room_res_name = (reservation.customer_name[:1] + "***") if reservation and reservation.customer_name else None
+
     return PlaceContextOut(
         place_type="room",
         place_id=room.id,
@@ -354,8 +388,8 @@ async def room_context(
         has_active_session=session is not None,
         session_id=session.id if session else None,
         reservation_id=reservation.id if reservation else None,
-        reserved_customer_name=reservation.customer_name if reservation else None,
-        reserved_customer_phone=reservation.customer_phone if reservation else None,
+        reserved_customer_name=masked_room_res_name,
+        reserved_customer_phone=None,  # Xavfsizlik: mijoz telefon raqami anonim QR skaneriga berilmaydi
     )
 
 

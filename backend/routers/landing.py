@@ -44,7 +44,7 @@ class RegisterRestaurantRequest(BaseModel):
     owner_name: str = Field(..., min_length=2, max_length=200)
     phone: str = Field(..., min_length=7, max_length=30)
     username: str = Field(..., min_length=3, max_length=100)
-    password: str = Field(..., min_length=4, max_length=100)
+    password: str = Field(..., min_length=6, max_length=100)
     bot_token: str = Field(..., min_length=10, max_length=200)
     owner_telegram_id: int = Field(..., gt=0)
     address: str | None = None

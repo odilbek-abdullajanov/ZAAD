@@ -87,6 +87,7 @@ class LandingTextEntry(BaseModel):
 
     uz: str = ""
     ru: str = ""
+    en: str = ""
 
 
 SocialPlatform = Literal[
@@ -101,6 +102,7 @@ class LandingSocialLink(BaseModel):
     platform: SocialPlatform
     label_uz: str = ""
     label_ru: str = ""
+    label_en: str = ""
     url: str = Field(..., min_length=1, max_length=500)
     is_active: bool = True
     order_idx: int = 0
@@ -112,18 +114,25 @@ class LandingTariff(BaseModel):
     id: str = Field(..., min_length=1, max_length=50)
     name_uz: str = ""
     name_ru: str = ""
+    name_en: str = ""
     description_uz: str | None = ""
     description_ru: str | None = ""
+    description_en: str | None = ""
     price_uz: str = ""
     price_ru: str = ""
+    price_en: str = ""
     period_uz: str = ""
     period_ru: str = ""
+    period_en: str = ""
     badge_uz: str | None = ""
     badge_ru: str | None = ""
+    badge_en: str | None = ""
     features_uz: list[str] = []
     features_ru: list[str] = []
+    features_en: list[str] = []
     cta_text_uz: str = "Boshlash"
     cta_text_ru: str = "Начать"
+    cta_text_en: str = "Get Started"
     cta_url: str = "#contact"
     is_highlighted: bool = False
     is_active: bool = True

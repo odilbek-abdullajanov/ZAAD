@@ -59,8 +59,8 @@ async def get_merged_content(db: AsyncSession) -> dict[str, dict[str, str]]:
     settings = await get_or_create(db)
     merged = {**get_default_texts()}
     for k, v in (settings.landing_overrides or {}).items():
-        if isinstance(v, dict) and ("uz" in v or "ru" in v):
-            base = merged.get(k, {"uz": "", "ru": ""})
+        if isinstance(v, dict) and ("uz" in v or "ru" in v or "en" in v):
+            base = merged.get(k, {"uz": "", "ru": "", "en": ""})
             merged[k] = {**base, **v}
     return merged
 
@@ -79,7 +79,7 @@ async def replace_overrides(
             continue
         d = defaults[k]
         sub: dict[str, str] = {}
-        for lang in ("uz", "ru"):
+        for lang in ("uz", "ru", "en"):
             new = (v.get(lang) or "").strip()
             old = (d.get(lang) or "")
             if new and new != old:
@@ -128,6 +128,7 @@ async def set_social_links(
                 "platform": item.get("platform") or "custom",
                 "label_uz": (item.get("label_uz") or "").strip(),
                 "label_ru": (item.get("label_ru") or "").strip(),
+                "label_en": (item.get("label_en") or "").strip(),
                 "url": url,
                 "is_active": bool(item.get("is_active", True)),
                 "order_idx": int(item.get("order_idx", i)),
@@ -166,20 +167,31 @@ async def set_tariffs(
                 "id": tariff_id,
                 "name_uz": (item.get("name_uz") or "").strip(),
                 "name_ru": (item.get("name_ru") or "").strip(),
+                "name_en": (item.get("name_en") or "").strip(),
+                "description_uz": (item.get("description_uz") or "").strip(),
+                "description_ru": (item.get("description_ru") or "").strip(),
+                "description_en": (item.get("description_en") or "").strip(),
                 "price_uz": (item.get("price_uz") or "").strip(),
                 "price_ru": (item.get("price_ru") or "").strip(),
+                "price_en": (item.get("price_en") or "").strip(),
                 "period_uz": (item.get("period_uz") or "").strip(),
                 "period_ru": (item.get("period_ru") or "").strip(),
+                "period_en": (item.get("period_en") or "").strip(),
                 "badge_uz": (item.get("badge_uz") or "").strip(),
                 "badge_ru": (item.get("badge_ru") or "").strip(),
+                "badge_en": (item.get("badge_en") or "").strip(),
                 "features_uz": [
                     s.strip() for s in (item.get("features_uz") or []) if s and s.strip()
                 ],
                 "features_ru": [
                     s.strip() for s in (item.get("features_ru") or []) if s and s.strip()
                 ],
+                "features_en": [
+                    s.strip() for s in (item.get("features_en") or []) if s and s.strip()
+                ],
                 "cta_text_uz": (item.get("cta_text_uz") or "Boshlash").strip(),
                 "cta_text_ru": (item.get("cta_text_ru") or "Начать").strip(),
+                "cta_text_en": (item.get("cta_text_en") or "Get Started").strip(),
                 "cta_url": (item.get("cta_url") or "#contact").strip(),
                 "is_highlighted": bool(item.get("is_highlighted", False)),
                 "is_active": bool(item.get("is_active", True)),

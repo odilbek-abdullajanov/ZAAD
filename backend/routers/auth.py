@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+import time
+from collections import defaultdict
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,10 +15,45 @@ from shared.schemas import AdminMe, LoginRequest, TokenResponse
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
+_failed_attempts: dict[str, list[float]] = defaultdict(list)
+_MAX_FAILED_ATTEMPTS = 5
+_BLOCK_WINDOW_SECONDS = 60
+
+
+def _check_rate_limit(key: str) -> None:
+    now = time.time()
+    attempts = [t for t in _failed_attempts[key] if now - t < _BLOCK_WINDOW_SECONDS]
+    _failed_attempts[key] = attempts
+    if len(attempts) >= _MAX_FAILED_ATTEMPTS:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Juda ko'p muvaffaqiyatsiz urinishlar. Iltimos, 1 daqiqadan so'ng qayta urinib ko'ring.",
+        )
+
+
+def _record_failure(key: str) -> None:
+    now = time.time()
+    _failed_attempts[key].append(now)
+
+
+def _clear_failures(key: str) -> None:
+    _failed_attempts.pop(key, None)
+
 
 @router.post("/login", response_model=TokenResponse)
-async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)) -> TokenResponse:
+async def login(
+    request: Request,
+    body: LoginRequest,
+    db: AsyncSession = Depends(get_db),
+) -> TokenResponse:
     username = body.username.strip()
+    client_ip = request.client.host if request.client else "unknown"
+    rate_key_ip = f"ip:{client_ip}"
+    rate_key_user = f"user:{username.lower()}"
+
+    _check_rate_limit(rate_key_ip)
+    _check_rate_limit(rate_key_user)
+
     # 1. Avval aniq (exact) mos keluvchi username bo'yicha qidiramiz
     admin = await db.scalar(
         select(AdminUser).where(AdminUser.username == username)
@@ -34,6 +71,8 @@ async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)) -> Token
                 admin = cand
                 break
         if not admin:
+            _record_failure(rate_key_ip)
+            _record_failure(rate_key_user)
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Login yoki parol noto'g'ri",
@@ -43,6 +82,9 @@ async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)) -> Token
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Foydalanuvchi faol emas",
         )
+
+    _clear_failures(rate_key_ip)
+    _clear_failures(rate_key_user)
 
     role_str = admin.role.value if hasattr(admin.role, "value") else str(admin.role)
     token = create_access_token(

@@ -80,6 +80,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+cors_regex = (
+    r"^https?://([a-zA-Z0-9-]+\.)?zaad\.uz(:\d+)?$"
+    if settings.environment == "production"
+    else r"^https?://(localhost|127\.0\.0\.1|([a-zA-Z0-9-]+\.)?zaad\.uz|.*\.sslip\.io|.*\.nip\.io)(:\d+)?$"
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -94,19 +100,29 @@ app.add_middleware(
         "http://127.0.0.1:5175",
         "http://127.0.0.1:5176",
         "https://zaad.uz",
-        "http://zaad.uz",
         "https://admin.zaad.uz",
-        "http://admin.zaad.uz",
         "https://super.zaad.uz",
-        "http://super.zaad.uz",
         "https://api.zaad.uz",
-        "http://api.zaad.uz",
+        "https://menu.zaad.uz",
     ],
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|.*\.zaad\.uz|.*\.sslip\.io|.*\.nip\.io)(:\d+)?$",
+    allow_origin_regex=cors_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+from fastapi import Request
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
 
 app.include_router(auth.router)
 app.include_router(super_admin.router)

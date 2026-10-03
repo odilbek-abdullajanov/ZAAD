@@ -76,6 +76,11 @@ def delete_image(url: str) -> None:
         return
     name = url[len(UPLOAD_URL_PREFIX) + 1 :]
     try:
-        (UPLOAD_DIR / name).unlink(missing_ok=True)
-    except OSError:
+        resolved_path = (UPLOAD_DIR / name).resolve()
+        # Xavfsizlik: path traversal (masalan /uploads/../../etc/passwd) oldini olish
+        if resolved_path.parent != UPLOAD_DIR.resolve():
+            logger.warning("Xavfli rasm o'chirish urinishi bloklandi: %s", url)
+            return
+        resolved_path.unlink(missing_ok=True)
+    except (OSError, ValueError):
         pass

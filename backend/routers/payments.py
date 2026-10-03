@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import time
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -16,6 +18,27 @@ from shared.models.order import Order
 from shared.models.restaurant import Restaurant
 
 router = APIRouter(tags=["Payments"])
+
+
+def _verify_payme_auth(request: Request, resto: Restaurant | None) -> bool:
+    """Payme Authorization sarlavhasini tekshirish."""
+    if not resto:
+        return False
+    payme_cfg = (resto.payment_settings or {}).get("payme", {})
+    secret_key = (payme_cfg.get("secret_key") or "").strip()
+    if not secret_key:
+        return True
+    auth_header = request.headers.get("Authorization") or ""
+    if not auth_header.startswith("Basic "):
+        return False
+    try:
+        raw = base64.b64decode(auth_header.split(" ", 1)[1]).decode("utf-8")
+        parts = raw.split(":", 1)
+        if len(parts) == 2 and parts[1] == secret_key:
+            return True
+    except Exception:
+        return False
+    return False
 
 
 # ============================================================================
@@ -99,6 +122,10 @@ async def payme_webhook(
         if not order:
             return {"id": req_id, "error": {"code": -31050, "message": {"uz": "Buyurtma topilmadi", "ru": "Order not found"}}}
 
+        resto = await db.scalar(select(Restaurant).where(Restaurant.id == order.restaurant_id))
+        if not _verify_payme_auth(request, resto):
+            return {"id": req_id, "error": {"code": -32504, "message": {"uz": "Ruxsat etilmagan so'rov", "ru": "Insufficient privilege"}}}
+
         expected_tiyin = int((order.total_amount - order.discount_amount) * 100)
         if amount != expected_tiyin:
             return {"id": req_id, "error": {"code": -31001, "message": {"uz": "Noto'g'ri to'lov summasi", "ru": "Incorrect amount"}}}
@@ -119,6 +146,10 @@ async def payme_webhook(
         order = await db.scalar(select(Order).where(Order.id == order_uuid))
         if not order:
             return {"id": req_id, "error": {"code": -31050, "message": "Order not found"}}
+
+        resto = await db.scalar(select(Restaurant).where(Restaurant.id == order.restaurant_id))
+        if not _verify_payme_auth(request, resto):
+            return {"id": req_id, "error": {"code": -32504, "message": "Insufficient privilege"}}
 
         meta = order.payment_metadata or {}
         meta["payme_trans_id"] = trans_id
@@ -144,6 +175,10 @@ async def payme_webhook(
         order = await db.scalar(select(Order).where(Order.payment_transaction_id == trans_id))
         if not order:
             return {"id": req_id, "error": {"code": -31003, "message": "Transaction not found"}}
+
+        resto = await db.scalar(select(Restaurant).where(Restaurant.id == order.restaurant_id))
+        if not _verify_payme_auth(request, resto):
+            return {"id": req_id, "error": {"code": -32504, "message": "Insufficient privilege"}}
 
         meta = order.payment_metadata or {}
         perform_time = int(time.time() * 1000)
@@ -185,6 +220,10 @@ async def payme_webhook(
         if not order:
             return {"id": req_id, "error": {"code": -31003, "message": "Transaction not found"}}
 
+        resto = await db.scalar(select(Restaurant).where(Restaurant.id == order.restaurant_id))
+        if not _verify_payme_auth(request, resto):
+            return {"id": req_id, "error": {"code": -32504, "message": "Insufficient privilege"}}
+
         meta = order.payment_metadata or {}
         return {
             "id": req_id,
@@ -205,6 +244,10 @@ async def payme_webhook(
         order = await db.scalar(select(Order).where(Order.payment_transaction_id == trans_id))
         if not order:
             return {"id": req_id, "error": {"code": -31003, "message": "Transaction not found"}}
+
+        resto = await db.scalar(select(Restaurant).where(Restaurant.id == order.restaurant_id))
+        if not _verify_payme_auth(request, resto):
+            return {"id": req_id, "error": {"code": -32504, "message": "Insufficient privilege"}}
 
         meta = order.payment_metadata or {}
         cancel_time = int(time.time() * 1000)
@@ -257,6 +300,16 @@ async def click_prepare(
     if not order:
         return {"error": -5, "error_note": "Order not found"}
 
+    resto = await db.scalar(select(Restaurant).where(Restaurant.id == order.restaurant_id))
+    click_cfg = (resto.payment_settings or {}).get("click", {}) if resto else {}
+    secret_key = (click_cfg.get("secret_key") or "").strip()
+    if secret_key:
+        calc1 = hashlib.md5(f"{click_trans_id}{service_id}{secret_key}{merchant_trans_id}{amount}{action}{sign_time}".encode()).hexdigest()
+        calc2 = hashlib.md5(f"{click_trans_id}{service_id}{secret_key}{merchant_trans_id}{int(amount) if float(amount).is_integer() else amount}{action}{sign_time}".encode()).hexdigest()
+        calc3 = hashlib.md5(f"{click_trans_id}{service_id}{secret_key}{merchant_trans_id}{amount:.2f}{action}{sign_time}".encode()).hexdigest()
+        if sign_string.lower() not in (calc1.lower(), calc2.lower(), calc3.lower()):
+            return {"error": -1, "error_note": "SIGN CHECK FAILED!"}
+
     expected_amount = float(order.total_amount - order.discount_amount)
     if abs(amount - expected_amount) > 0.01:
         return {"error": -2, "error_note": "Incorrect amount"}
@@ -305,6 +358,16 @@ async def click_complete(
 
     if error < 0:
         return {"error": error, "error_note": error_note}
+
+    resto = await db.scalar(select(Restaurant).where(Restaurant.id == order.restaurant_id))
+    click_cfg = (resto.payment_settings or {}).get("click", {}) if resto else {}
+    secret_key = (click_cfg.get("secret_key") or "").strip()
+    if secret_key:
+        calc1 = hashlib.md5(f"{click_trans_id}{service_id}{secret_key}{merchant_trans_id}{merchant_prepare_id}{amount}{action}{sign_time}".encode()).hexdigest()
+        calc2 = hashlib.md5(f"{click_trans_id}{service_id}{secret_key}{merchant_trans_id}{merchant_prepare_id}{int(amount) if float(amount).is_integer() else amount}{action}{sign_time}".encode()).hexdigest()
+        calc3 = hashlib.md5(f"{click_trans_id}{service_id}{secret_key}{merchant_trans_id}{merchant_prepare_id}{amount:.2f}{action}{sign_time}".encode()).hexdigest()
+        if sign_string.lower() not in (calc1.lower(), calc2.lower(), calc3.lower()):
+            return {"error": -1, "error_note": "SIGN CHECK FAILED!"}
 
     order.is_paid = True
     order.paid_at = datetime.now(timezone.utc)
@@ -366,6 +429,15 @@ async def uzum_callback(
     order = await db.scalar(select(Order).where(Order.id == order_uuid))
     if not order:
         return {"status": "error", "message": "Order not found"}
+
+    resto = await db.scalar(select(Restaurant).where(Restaurant.id == order.restaurant_id))
+    uzum_cfg = (resto.payment_settings or {}).get("uzum", {}) if resto else {}
+    api_key = (uzum_cfg.get("api_key") or "").strip()
+    if api_key:
+        auth_h = request.headers.get("Authorization") or request.headers.get("X-API-KEY") or ""
+        token = auth_h.replace("Bearer ", "").strip()
+        if token != api_key:
+            return {"status": "error", "message": "Unauthorized"}
 
     order.is_paid = True
     order.paid_at = datetime.now(timezone.utc)

@@ -8,7 +8,7 @@ interface Props {
 }
 
 export default function Restaurants({ onOpenRegister }: Props) {
-  const { t } = useLang()
+  const { lang, t } = useLang()
   const [filter, setFilter] = useState<'all' | 'national' | 'steaks' | 'fastfood'>('all')
 
   const sampleRestaurants = [
@@ -16,42 +16,51 @@ export default function Restaurants({ onOpenRegister }: Props) {
       id: 1,
       name: 'Sultan Gourmet',
       category: 'national',
-      categoryLabel: 'Milliy Taomlar & Kabob',
+      categoryLabel:
+        lang === 'ru'
+          ? 'Национальная кухня и Шашлык'
+          : (lang === 'en' ? 'National Cuisine & Kebab' : 'Milliy Taomlar & Kabob'),
       rating: '4.9',
       reviews: 128,
-      location: 'Toshkent, Yakkasaroy',
-      tag: 'Mashhur',
+      location: lang === 'ru' ? 'г. Ташкент, Яккасарай' : (lang === 'en' ? 'Tashkent, Yakkasaray' : 'Toshkent, Yakkasaroy'),
+      tag: lang === 'ru' ? 'Популярно' : (lang === 'en' ? 'Popular' : 'Mashhur'),
       icon: '🥩',
     },
     {
       id: 2,
       name: 'Steakhouse Grill',
       category: 'steaks',
-      categoryLabel: 'Premium Steaks & Burger',
+      categoryLabel:
+        lang === 'ru'
+          ? 'Премиум Стейки и Бургеры'
+          : (lang === 'en' ? 'Premium Steaks & Burger' : 'Premium Steaks & Burger'),
       rating: '4.8',
       reviews: 94,
-      location: 'Toshkent, Mirabad',
-      tag: 'Tavsiya etiladi',
+      location: lang === 'ru' ? 'г. Ташкент, Мирабад' : (lang === 'en' ? 'Tashkent, Mirabad' : 'Toshkent, Mirabad'),
+      tag: lang === 'ru' ? 'Рекомендуется' : (lang === 'en' ? 'Recommended' : 'Tavsiya etiladi'),
       icon: '🍖',
     },
     {
       id: 3,
       name: 'Burger & Co',
       category: 'fastfood',
-      categoryLabel: 'Fast Food & Pizza',
+      categoryLabel:
+        lang === 'ru'
+          ? 'Фастфуд и Пицца'
+          : (lang === 'en' ? 'Fast Food & Pizza' : 'Fast Food & Pizza'),
       rating: '4.9',
       reviews: 210,
-      location: 'Toshkent, Chilonzor',
-      tag: 'Top Tanlov',
+      location: lang === 'ru' ? 'г. Ташкент, Чиланзар' : (lang === 'en' ? 'Tashkent, Chilanzar' : 'Toshkent, Chilonzor'),
+      tag: lang === 'ru' ? 'Топ Выбор' : (lang === 'en' ? 'Top Pick' : 'Top Tanlov'),
       icon: '🍔',
     },
   ]
 
   const filters = [
-    { key: 'all', label: 'Barchasi' },
-    { key: 'national', label: 'Milliy Taomlar' },
-    { key: 'steaks', label: 'Steak & Grill' },
-    { key: 'fastfood', label: 'Fast Food & Pizza' },
+    { key: 'all', label: lang === 'ru' ? 'Все' : (lang === 'en' ? 'All' : 'Barchasi') },
+    { key: 'national', label: lang === 'ru' ? 'Национальные' : (lang === 'en' ? 'National Cuisine' : 'Milliy Taomlar') },
+    { key: 'steaks', label: lang === 'ru' ? 'Стейк и Гриль' : (lang === 'en' ? 'Steak & Grill' : 'Steak & Grill') },
+    { key: 'fastfood', label: lang === 'ru' ? 'Фастфуд' : (lang === 'en' ? 'Fast Food' : 'Fast Food & Pizza') },
   ]
 
   const filteredList = sampleRestaurants.filter(
@@ -66,7 +75,11 @@ export default function Restaurants({ onOpenRegister }: Props) {
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-14">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[#10b981] text-xs font-semibold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>HAMKORLARIMIZ</span>
+            <span>
+              {lang === 'ru'
+                ? 'НАШИ ПАРТНЁРЫ'
+                : (lang === 'en' ? 'OUR PARTNERS' : 'HAMKORLARIMIZ')}
+            </span>
           </div>
 
           <h2 className="text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white font-manrope">
@@ -120,7 +133,9 @@ export default function Restaurants({ onOpenRegister }: Props) {
                 <div className="flex items-center gap-1.5 text-xs text-[#10b981] mb-1 font-mono">
                   <Star className="w-3.5 h-3.5 fill-[#10b981]" />
                   <span className="font-bold text-slate-900 dark:text-white">{resto.rating}</span>
-                  <span className="text-slate-500 dark:text-zinc-500">({resto.reviews} sharh)</span>
+                  <span className="text-slate-500 dark:text-zinc-500">
+                    ({resto.reviews} {lang === 'ru' ? 'отзывов' : (lang === 'en' ? 'reviews' : 'sharh')})
+                  </span>
                 </div>
 
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white font-manrope mb-1">
@@ -137,13 +152,17 @@ export default function Restaurants({ onOpenRegister }: Props) {
               </div>
 
               <div className="mt-6 pt-4 border-t border-slate-200 dark:border-white/10 flex items-center justify-between">
-                <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-semibold">● Online QR Faol</span>
+                <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+                  {lang === 'ru' ? '● QR-меню активно' : (lang === 'en' ? '● Online QR Active' : '● Online QR Faol')}
+                </span>
                 <button
                   type="button"
                   onClick={onOpenRegister}
                   className="inline-flex items-center gap-1 text-xs font-bold text-slate-800 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
                 >
-                  <span>Restoranni ulash</span>
+                  <span>
+                    {lang === 'ru' ? 'Подключить заведение' : (lang === 'en' ? 'Join Platform' : 'Restoranni ulash')}
+                  </span>
                   <PlusCircle className="w-3.5 h-3.5" />
                 </button>
               </div>

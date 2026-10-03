@@ -24,16 +24,16 @@ const ICON_MAP: Record<SocialPlatform, LucideIcon> = {
   custom: LinkIcon,
 }
 
-const LABEL_MAP: Record<SocialPlatform, { uz: string; ru: string }> = {
-  telegram: { uz: 'Telegram', ru: 'Telegram' },
-  instagram: { uz: 'Instagram', ru: 'Instagram' },
-  facebook: { uz: 'Facebook', ru: 'Facebook' },
-  whatsapp: { uz: 'WhatsApp', ru: 'WhatsApp' },
-  youtube: { uz: 'YouTube', ru: 'YouTube' },
-  email: { uz: 'Email', ru: 'Email' },
-  phone: { uz: 'Telefon', ru: 'Телефон' },
-  website: { uz: 'Veb-sayt', ru: 'Сайт' },
-  custom: { uz: 'Havola', ru: 'Ссылка' },
+const LABEL_MAP: Record<SocialPlatform, { uz: string; ru: string; en: string }> = {
+  telegram: { uz: 'Telegram', ru: 'Telegram', en: 'Telegram' },
+  instagram: { uz: 'Instagram', ru: 'Instagram', en: 'Instagram' },
+  facebook: { uz: 'Facebook', ru: 'Facebook', en: 'Facebook' },
+  whatsapp: { uz: 'WhatsApp', ru: 'WhatsApp', en: 'WhatsApp' },
+  youtube: { uz: 'YouTube', ru: 'YouTube', en: 'YouTube' },
+  email: { uz: 'Email', ru: 'Email', en: 'Email' },
+  phone: { uz: 'Telefon', ru: 'Телефон', en: 'Phone' },
+  website: { uz: 'Veb-sayt', ru: 'Сайт', en: 'Website' },
+  custom: { uz: 'Havola', ru: 'Ссылка', en: 'Link' },
 }
 
 const COLOR_MAP: Record<SocialPlatform, string> = {
@@ -54,7 +54,7 @@ export function getSocialIcon(platform: SocialPlatform): LucideIcon {
 
 export function getDefaultLabel(
   platform: SocialPlatform,
-  lang: 'uz' | 'ru'
+  lang: 'uz' | 'ru' | 'en'
 ): string {
   return LABEL_MAP[platform]?.[lang] ?? platform
 }

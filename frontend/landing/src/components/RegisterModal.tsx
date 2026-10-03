@@ -222,7 +222,9 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                   <div className="flex justify-between items-center pb-2 border-b border-stone-200/60">
                     <span className="text-stone-500">{t('register_tariff')}:</span>
                     <span className="text-stone-800 font-bold">
-                      {successData.tariff === 'pro' ? 'Pro Restoran' : "Starter"}
+                      {successData.tariff === 'pro'
+                        ? (lang === 'ru' ? 'Pro Ресторан' : (lang === 'en' ? 'Pro Restaurant' : 'Pro Restoran'))
+                        : 'Starter'}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
@@ -372,11 +374,15 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                     <div className="flex items-center justify-between px-1">
                       <span className="text-[11px] font-bold text-[#292524] uppercase tracking-wider flex items-center gap-1.5">
                         <Bot className="w-3.5 h-3.5 text-[#FF8A80]" />
-                        Telegram Bot Sozlamalari (Majburiy)
+                        {lang === 'ru'
+                          ? 'Настройки Telegram-бота (Обязательно)'
+                          : (lang === 'en' ? 'Telegram Bot Settings (Required)' : 'Telegram Bot Sozlamalari (Majburiy)')}
                       </span>
                       <span className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        Darhol ishga tushadi
+                        {lang === 'ru'
+                          ? 'Запуск мгновенно'
+                          : (lang === 'en' ? 'Launches instantly' : 'Darhol ishga tushadi')}
                       </span>
                     </div>
 
@@ -469,7 +475,11 @@ export default function RegisterModal({ isOpen, initialPlan = 'starter', onClose
                           type="button"
                           onClick={() => setShowPassword((prev) => !prev)}
                           className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 transition focus:outline-none"
-                          title={showPassword ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+                          title={
+                            showPassword
+                              ? (lang === 'ru' ? 'Скрыть пароль' : (lang === 'en' ? 'Hide password' : 'Parolni yashirish'))
+                              : (lang === 'ru' ? 'Показать пароль' : (lang === 'en' ? 'Show password' : "Parolni ko'rsatish"))
+                          }
                         >
                           {showPassword ? (
                             <EyeOff className="w-4 h-4" />

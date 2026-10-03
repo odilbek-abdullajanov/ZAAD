@@ -1,0 +1,19 @@
+# ZAAD.UZ — Cursor AI Project Rules
+
+You are working on ZAAD (zaad.uz), a modern restaurant automation platform.
+Before generating or modifying any code, consult the master knowledge file:
+`AI_PROJECT_CONTEXT.md` located at the root of the project.
+
+### Core Stack & Ports:
+- Backend: Python 3.11+, FastAPI (Async), SQLAlchemy 2.0, Redis (Port 8000)
+- Customer App: React + TypeScript + Vite, Tailwind/Vanilla CSS (Port 5174)
+- Admin / KDS / POS: React + TypeScript + Vite, Tailwind/Vanilla CSS (Port 5173)
+- Landing Page: React + TypeScript + Vite (Port 5175)
+
+### Strict Principles:
+1. Multi-tenant isolation: All database operations MUST filter by `restaurant_id`.
+2. Cards background: In all frontend components, cards must have `background: #FFFFFF !important;` (solid opaque white).
+3. Colors: Coral primary `#FFB7B2`, Deep stone `#292524`, Soft peach `#FFE4E1`, Emerald `#10B981`, Porcelain white `#FDFCF8`.
+4. Typography: Outfit (headings/titles), Plus Jakarta Sans (UI body/buttons), Reenie Beanie (chef stickers).
+5. Icons: Pure SVG / Lucide icons only. No childish emojis.
+6. Scope: Focus strictly on Restaurant Admin, POS, KDS, Customer App, and Waiter Bot. DO NOT generate Super Admin views or endpoints.

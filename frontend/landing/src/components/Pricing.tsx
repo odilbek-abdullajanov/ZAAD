@@ -136,19 +136,42 @@ export default function Pricing({ onOpenRegister }: Props) {
     ? tariffs.map((item) => {
         const isRu = lang === 'ru'
         const isEn = lang === 'en'
-        const name = isRu ? (item.name_ru || item.name_uz) : item.name_uz
-        const price = isRu ? (item.price_ru || item.price_uz) : item.price_uz
-        const period = isRu ? (item.period_ru || item.period_uz) : item.period_uz
-        const badge = isRu ? (item.badge_ru || item.badge_uz) : item.badge_uz
-        const features = (isRu && item.features_ru && item.features_ru.length > 0)
-          ? item.features_ru
-          : (item.features_uz || [])
-        const isHighlighted = !!item.is_highlighted
-        const btnText = isRu
-          ? (item.cta_text_ru || 'Подключить ⚡')
-          : (isEn ? 'Get Started ⚡' : (item.cta_text_uz || 'Ulanish ⚡'))
-
         const fallback = plans.find((p) => p.id === item.id)
+
+        const name = (isRu
+          ? (item.name_ru || fallback?.name || item.name_uz)
+          : (isEn
+              ? (item.name_en || fallback?.name || item.name_uz)
+              : (item.name_uz || fallback?.name))) || ''
+
+        const price = (isRu
+          ? (item.price_ru || fallback?.price || item.price_uz)
+          : (isEn
+              ? (item.price_en || fallback?.price || item.price_uz)
+              : (item.price_uz || fallback?.price))) || ''
+
+        const period = (isRu
+          ? (item.period_ru || fallback?.period || item.period_uz)
+          : (isEn
+              ? (item.period_en || fallback?.period || item.period_uz)
+              : (item.period_uz || fallback?.period))) || ''
+
+        const badge = (isRu
+          ? (item.badge_ru || fallback?.badge || item.badge_uz)
+          : (isEn
+              ? (item.badge_en || fallback?.badge || item.badge_uz)
+              : (item.badge_uz || fallback?.badge))) || ''
+
+        const features = isRu
+          ? (item.features_ru && item.features_ru.length > 0 ? item.features_ru : (fallback?.features || item.features_uz || []))
+          : (isEn
+              ? (item.features_en && item.features_en.length > 0 ? item.features_en : (fallback?.features || item.features_uz || []))
+              : (item.features_uz && item.features_uz.length > 0 ? item.features_uz : (fallback?.features || [])))
+
+        const isHighlighted = !!item.is_highlighted
+        const btnText = (isRu
+          ? (item.cta_text_ru || 'Подключить ⚡')
+          : (isEn ? (item.cta_text_en || fallback?.btnText || 'Get Started ⚡') : (item.cta_text_uz || 'Ulanish ⚡'))) || ''
 
         return {
           id: item.id,
@@ -238,7 +261,7 @@ export default function Pricing({ onOpenRegister }: Props) {
                     : 'text-[#78716C] hover:text-[#292524]'
                 }`}
               >
-                {p.name.split(' ')[0]}
+                {(p.name || '').split(' ')[0]}
               </button>
             ))}
           </div>
