@@ -103,11 +103,20 @@ export function PosReceiptModal({
     const originalTitle = document.title
     document.title = docTitle
 
+    // Temporarily ensure light mode so browser never paints dark background
+    const wasDark = document.documentElement.classList.contains('dark')
+    if (wasDark) {
+      document.documentElement.classList.remove('dark')
+    }
+
     window.print()
 
     setTimeout(() => {
       document.title = originalTitle
-    }, 1000)
+      if (wasDark) {
+        document.documentElement.classList.add('dark')
+      }
+    }, 500)
   }
 
   if (!open) return null
