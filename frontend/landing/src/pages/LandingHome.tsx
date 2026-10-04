@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import GrainOverlay from '../components/GrainOverlay'
 import Navbar from '../components/Navbar'
 import Hero from '../components/Hero'
@@ -12,17 +13,14 @@ import FAQ from '../components/FAQ'
 import Contact from '../components/Contact'
 import FounderSpotlight from '../components/FounderSpotlight'
 import Footer from '../components/Footer'
-import RegisterModal from '../components/RegisterModal'
 import { useLang } from '../lib/i18n'
 
 export default function LandingHome() {
+  const navigate = useNavigate()
   const { lang, setLang } = useLang()
-  const [isRegisterOpen, setIsRegisterOpen] = useState(false)
-  const [selectedPlan, setSelectedPlan] = useState<string>('starter')
 
   const handleOpenRegister = (planId?: string) => {
-    setSelectedPlan(planId || 'starter')
-    setIsRegisterOpen(true)
+    navigate(planId ? `/register?plan=${planId}` : '/register')
   }
 
   return (
@@ -84,13 +82,6 @@ export default function LandingHome() {
 
       {/* 5. Minimal Softly Footer */}
       <Footer onOpenRegister={() => handleOpenRegister('starter')} />
-
-      {/* 6. Onboarding Register Modal */}
-      <RegisterModal
-        isOpen={isRegisterOpen}
-        initialPlan={selectedPlan}
-        onClose={() => setIsRegisterOpen(false)}
-      />
     </div>
   )
 }
