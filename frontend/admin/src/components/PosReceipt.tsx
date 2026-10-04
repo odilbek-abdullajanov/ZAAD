@@ -49,99 +49,161 @@ export function PosReceiptModal({
     }
   }, [open, type, order, restaurant])
 
-  // Sync print container whenever modal is open
-  useEffect(() => {
-    if (open && order) {
-      const timer = setTimeout(() => {
-        const receiptEl = document.getElementById('printable-receipt')
-        if (receiptEl) {
-          let printContainer = document.getElementById('zaad-print-container')
-          if (!printContainer) {
-            printContainer = document.createElement('div')
-            printContainer.id = 'zaad-print-container'
-            document.body.appendChild(printContainer)
-          }
-          printContainer.setAttribute('data-width', selectedWidth === 58 ? '58' : '80')
-          printContainer.innerHTML = receiptEl.innerHTML
-        }
-      }, 50)
-      return () => clearTimeout(timer)
-    } else {
-      const printContainer = document.getElementById('zaad-print-container')
-      if (printContainer) {
-        printContainer.innerHTML = ''
-      }
-    }
-  }, [open, order, selectedWidth, qrCodeUrl, type])
+
+
 
   const handlePrint = () => {
     const receiptEl = document.getElementById('printable-receipt')
-    if (!receiptEl) {
-      window.print()
-      return
-    }
+    if (!receiptEl) return
 
     const widthMm = selectedWidth === 58 ? 58 : 80
     const docTitle = order ? `Chek #${order.order_number}` : 'Chek'
 
-    // Remove any legacy iframe
-    const oldIframe = document.getElementById('pos-print-iframe')
-    if (oldIframe) {
-      oldIframe.remove()
+    // Clone the receipt content and compute styles inline
+    const clonedReceipt = receiptEl.cloneNode(true) as HTMLElement
+
+    // Recursively inline all computed styles onto every element
+    const inlineStyles = (source: Element, target: HTMLElement) => {
+      const computed = window.getComputedStyle(source)
+      // Key properties to inline for print fidelity
+      const props = [
+        'display', 'position', 'width', 'max-width', 'min-width',
+        'height', 'max-height', 'margin', 'padding',
+        'font-family', 'font-size', 'font-weight', 'font-style',
+        'line-height', 'letter-spacing', 'text-align', 'text-decoration',
+        'text-transform', 'white-space', 'word-break', 'overflow',
+        'color', 'background-color', 'background',
+        'border', 'border-top', 'border-bottom', 'border-left', 'border-right',
+        'border-style', 'border-width', 'border-color', 'border-radius',
+        'flex', 'flex-direction', 'flex-wrap', 'flex-grow', 'flex-shrink', 'flex-basis',
+        'justify-content', 'align-items', 'gap',
+        'box-sizing', 'vertical-align',
+      ]
+      props.forEach(p => {
+        const val = computed.getPropertyValue(p)
+        if (val) {
+          target.style.setProperty(p, val)
+        }
+      })
+      // Force light-mode overrides: no dark backgrounds
+      const bg = computed.getPropertyValue('background-color')
+      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
+        // Keep explicitly set backgrounds (like .bg-black for headers)
+        target.style.setProperty('background-color', bg)
+      } else {
+        target.style.setProperty('background-color', 'transparent')
+      }
+      // Force text color to black unless it's inside a .bg-black
+      const bgColor = target.style.backgroundColor
+      const isDarkBg = bgColor === 'rgb(0, 0, 0)' || bgColor === '#000000' || bgColor === 'black'
+      if (!isDarkBg) {
+        const textColor = computed.getPropertyValue('color')
+        // If text is light-ish (for dark mode), force to black
+        const rgb = textColor.match(/\d+/g)
+        if (rgb && rgb.length >= 3) {
+          const r = parseInt(rgb[0]), g = parseInt(rgb[1]), b = parseInt(rgb[2])
+          const luminance = (0.299 * r + 0.587 * g + 0.114 * b)
+          if (luminance > 160) {
+            target.style.setProperty('color', '#000000')
+          }
+        }
+      }
+
+      // Recurse into children
+      const sourceChildren = source.children
+      const targetChildren = target.children
+      for (let i = 0; i < sourceChildren.length; i++) {
+        if (targetChildren[i]) {
+          inlineStyles(sourceChildren[i], targetChildren[i] as HTMLElement)
+        }
+      }
     }
 
-    let printContainer = document.getElementById('zaad-print-container')
-    if (!printContainer) {
-      printContainer = document.createElement('div')
-      printContainer.id = 'zaad-print-container'
-      document.body.appendChild(printContainer)
+    inlineStyles(receiptEl, clonedReceipt)
+
+    // Force the root receipt container styles
+    clonedReceipt.style.setProperty('background-color', '#ffffff')
+    clonedReceipt.style.setProperty('color', '#000000')
+    clonedReceipt.style.setProperty('width', '100%')
+    clonedReceipt.style.setProperty('max-width', `${widthMm}mm`)
+    clonedReceipt.style.setProperty('padding', '3mm 2mm 6mm 2mm')
+    clonedReceipt.style.setProperty('margin', '0 auto')
+    clonedReceipt.style.setProperty('font-family', "'Courier New', Courier, monospace")
+    clonedReceipt.style.setProperty('box-sizing', 'border-box')
+    clonedReceipt.removeAttribute('id')
+    clonedReceipt.removeAttribute('class')
+
+    // Build a standalone HTML document
+    const printHTML = `<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>${docTitle}</title>
+  <style>
+    @page {
+      margin: 0;
+      size: ${widthMm}mm auto;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: ${widthMm}mm;
+      margin: 0;
+      padding: 0;
+      background: #ffffff !important;
+      color: #000000 !important;
+      color-scheme: light !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>${clonedReceipt.outerHTML}</body>
+</html>`
+
+    // Open a new window, write content, print it
+    const printWin = window.open('', '_blank', `width=${widthMm * 3},height=800`)
+    if (!printWin) {
+      // Fallback: if popup blocked, try iframe approach
+      const iframe = document.createElement('iframe')
+      iframe.id = 'pos-print-iframe'
+      iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:0;height:0;border:none;'
+      document.body.appendChild(iframe)
+      const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document
+      if (iframeDoc) {
+        iframeDoc.open()
+        iframeDoc.write(printHTML)
+        iframeDoc.close()
+        setTimeout(() => {
+          iframe.contentWindow?.print()
+          setTimeout(() => iframe.remove(), 2000)
+        }, 300)
+      }
+      return
     }
 
-    printContainer.setAttribute('data-width', String(widthMm))
-    printContainer.innerHTML = receiptEl.innerHTML
-    const originalTitle = document.title
-    document.title = docTitle
+    printWin.document.open()
+    printWin.document.write(printHTML)
+    printWin.document.close()
 
-    // 1. Force root and body elements to pure light mode with white background
-    const rootEl = document.documentElement
-    const bodyEl = document.body
-
-    const prevRootDark = rootEl.classList.contains('dark')
-    const prevBodyDark = bodyEl.classList.contains('dark')
-    const prevColorScheme = rootEl.style.colorScheme
-    const prevRootBg = rootEl.style.backgroundColor
-    const prevBodyBg = bodyEl.style.backgroundColor
-
-    rootEl.classList.remove('dark')
-    bodyEl.classList.remove('dark')
-    rootEl.style.setProperty('color-scheme', 'light')
-    rootEl.style.setProperty('background-color', '#ffffff', 'important')
-    bodyEl.style.setProperty('background-color', '#ffffff', 'important')
-    bodyEl.style.setProperty('color', '#000000', 'important')
-
-    window.print()
-
+    // Wait for images/content to load, then print
+    printWin.onload = () => {
+      setTimeout(() => {
+        printWin.print()
+        setTimeout(() => printWin.close(), 1000)
+      }, 200)
+    }
+    // Fallback if onload doesn't fire
     setTimeout(() => {
-      document.title = originalTitle
-      if (prevRootDark) rootEl.classList.add('dark')
-      if (prevBodyDark) bodyEl.classList.add('dark')
-      if (prevColorScheme) {
-        rootEl.style.colorScheme = prevColorScheme
-      } else {
-        rootEl.style.removeProperty('color-scheme')
+      if (!printWin.closed) {
+        printWin.print()
+        setTimeout(() => printWin.close(), 1000)
       }
-      if (prevRootBg) {
-        rootEl.style.backgroundColor = prevRootBg
-      } else {
-        rootEl.style.removeProperty('background-color')
-      }
-      if (prevBodyBg) {
-        bodyEl.style.backgroundColor = prevBodyBg
-      } else {
-        bodyEl.style.removeProperty('background-color')
-      }
-      bodyEl.style.removeProperty('color')
-    }, 1000)
+    }, 1500)
   }
 
   if (!open) return null
