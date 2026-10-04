@@ -77,47 +77,48 @@ async def award_for_order(db: AsyncSession, order: Order) -> int:
     """Buyurtma COMPLETED bo'lganda ball berish. Idempotent —
     agar `order.loyalty_points_earned > 0` bo'lsa, qayta bermaydi."""
     try:
-        earned = getattr(order, "loyalty_points_earned", None) or 0
-        if earned > 0:
-            return 0
+        async with db.begin_nested():
+            earned = getattr(order, "loyalty_points_earned", None) or 0
+            if earned > 0:
+                return 0
 
-        bu = await find_bot_user(
-            db,
-            restaurant_id=order.restaurant_id,
-            telegram_id=order.customer_telegram_id,
-            phone=order.customer_phone,
-        )
-        if bu is None:
-            return 0
-
-        tot = getattr(order, "total_amount", 0) or 0
-        disc = getattr(order, "discount_amount", 0) or 0
-        net_amount = Decimal(str(tot)) - Decimal(str(disc))
-        if net_amount <= 0:
-            return 0
-
-        points = int(net_amount // Decimal("1000")) * POINTS_PER_THOUSAND
-        if points <= 0:
-            return 0
-
-        db.add(
-            LoyaltyLedger(
+            bu = await find_bot_user(
+                db,
                 restaurant_id=order.restaurant_id,
-                bot_user_id=bu.id,
-                order_id=order.id,
-                points_delta=points,
-                reason=LoyaltyReason.ORDER_EARN,
-                note=f"Buyurtma #{order.order_number}",
+                telegram_id=order.customer_telegram_id,
+                phone=order.customer_phone,
             )
-        )
-        curr_points = bu.loyalty_points or 0
-        await db.execute(
-            update(BotUser)
-            .where(BotUser.id == bu.id)
-            .values(loyalty_points=curr_points + points)
-        )
-        order.loyalty_points_earned = points
-        return points
+            if bu is None:
+                return 0
+
+            tot = getattr(order, "total_amount", 0) or 0
+            disc = getattr(order, "discount_amount", 0) or 0
+            net_amount = Decimal(str(tot)) - Decimal(str(disc))
+            if net_amount <= 0:
+                return 0
+
+            points = int(net_amount // Decimal("1000")) * POINTS_PER_THOUSAND
+            if points <= 0:
+                return 0
+
+            db.add(
+                LoyaltyLedger(
+                    restaurant_id=order.restaurant_id,
+                    bot_user_id=bu.id,
+                    order_id=order.id,
+                    points_delta=points,
+                    reason=LoyaltyReason.ORDER_EARN,
+                    note=f"Buyurtma #{order.order_number}",
+                )
+            )
+            curr_points = bu.loyalty_points or 0
+            await db.execute(
+                update(BotUser)
+                .where(BotUser.id == bu.id)
+                .values(loyalty_points=curr_points + points)
+            )
+            order.loyalty_points_earned = points
+            return points
     except Exception as e:
         logger.warning(f"Loyalty ball berishda xatolik: {e}")
         return 0

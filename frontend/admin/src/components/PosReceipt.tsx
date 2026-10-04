@@ -64,15 +64,15 @@ export function PosReceiptModal({
       iframe = document.createElement('iframe')
       iframe.id = 'pos-print-iframe'
       iframe.style.position = 'fixed'
-      iframe.style.right = '0'
-      iframe.style.bottom = '0'
-      iframe.style.width = '0'
-      iframe.style.height = '0'
+      iframe.style.left = '-9999px'
+      iframe.style.top = '0'
+      iframe.style.width = `${widthMm}mm`
+      iframe.style.height = '100vh'
       iframe.style.border = 'none'
-      iframe.style.opacity = '0'
-      iframe.style.pointerEvents = 'none'
       iframe.style.zIndex = '-9999'
       document.body.appendChild(iframe)
+    } else {
+      iframe.style.width = `${widthMm}mm`
     }
 
     const doc = iframe.contentWindow?.document
@@ -100,14 +100,24 @@ export function PosReceiptModal({
               margin: 0mm;
             }
             @media print {
+              *, *::before, *::after {
+                visibility: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+              }
               html, body {
                 margin: 0 !important;
                 padding: 0 !important;
                 width: ${widthMm}mm !important;
                 background: #ffffff !important;
                 color: #000000 !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
+                visibility: visible !important;
+              }
+              #printable-receipt,
+              #printable-receipt *,
+              .receipt-print-wrapper,
+              .receipt-print-wrapper * {
+                visibility: visible !important;
               }
             }
             html, body {
@@ -117,8 +127,10 @@ export function PosReceiptModal({
               background: #ffffff;
               color: #000000;
               font-family: 'Courier New', Courier, monospace;
+              visibility: visible !important;
             }
-            .receipt-print-wrapper {
+            .receipt-print-wrapper,
+            #printable-receipt {
               width: ${widthMm}mm;
               max-width: ${widthMm}mm;
               padding: 2mm 3mm 4mm 3mm;
@@ -128,12 +140,14 @@ export function PosReceiptModal({
               box-sizing: border-box;
               font-family: 'Courier New', Courier, monospace;
               overflow: visible !important;
+              visibility: visible !important;
             }
-            * {
+            *, *::before, *::after {
               box-sizing: border-box;
               color: #000000 !important;
               text-shadow: none !important;
               box-shadow: none !important;
+              visibility: visible !important;
             }
             .truncate {
               white-space: normal !important;
@@ -144,11 +158,12 @@ export function PosReceiptModal({
               height: auto;
               display: block;
               margin: 0 auto;
+              visibility: visible !important;
             }
           </style>
         </head>
         <body>
-          <div class="receipt-print-wrapper">
+          <div id="printable-receipt" class="receipt-print-wrapper">
             ${receiptEl.innerHTML}
           </div>
         </body>
@@ -164,7 +179,7 @@ export function PosReceiptModal({
         console.error('Print iframe error:', err)
         window.print()
       }
-    }, 200)
+    }, 250)
   }
 
   if (!open) return null

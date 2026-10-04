@@ -168,8 +168,10 @@
   }
 
   body * {
-    visibility: hidden !important;
+    visibility: hidden;
   }
+  #pos-print-iframe,
+  #pos-print-iframe *,
   #printable-receipt,
   #printable-receipt * {
     visibility: visible !important;

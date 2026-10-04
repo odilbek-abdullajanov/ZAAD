@@ -118,6 +118,51 @@ async def auto_upgrade_db_schema() -> None:
         "ALTER TABLE orders ADD COLUMN IF NOT EXISTS service_fee_amount NUMERIC(12, 2) DEFAULT 0;",
         "ALTER TABLE orders ADD COLUMN IF NOT EXISTS service_fee_percent NUMERIC(5, 2) DEFAULT 0;",
         "ALTER TABLE orders ADD COLUMN IF NOT EXISTS cashier_shift_id UUID;",
+        "ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_metadata JSONB DEFAULT '{}'::jsonb;",
+
+        # 10b. Enum values sync (safe against uppercase/lowercase discrepancies)
+        "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'CASH';",
+        "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'CARD';",
+        "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'CLICK';",
+        "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'PAYME';",
+        "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'UZUM';",
+        "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'OTHER';",
+        "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'cash';",
+        "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'card';",
+        "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'click';",
+        "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'payme';",
+        "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'uzum';",
+        "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'other';",
+
+        "ALTER TYPE table_status_enum ADD VALUE IF NOT EXISTS 'AVAILABLE';",
+        "ALTER TYPE table_status_enum ADD VALUE IF NOT EXISTS 'OCCUPIED';",
+        "ALTER TYPE table_status_enum ADD VALUE IF NOT EXISTS 'RESERVED';",
+        "ALTER TYPE table_status_enum ADD VALUE IF NOT EXISTS 'PENDING_ORDER';",
+        "ALTER TYPE table_status_enum ADD VALUE IF NOT EXISTS 'DIRTY';",
+        "ALTER TYPE table_status_enum ADD VALUE IF NOT EXISTS 'available';",
+        "ALTER TYPE table_status_enum ADD VALUE IF NOT EXISTS 'occupied';",
+        "ALTER TYPE table_status_enum ADD VALUE IF NOT EXISTS 'reserved';",
+        "ALTER TYPE table_status_enum ADD VALUE IF NOT EXISTS 'pending_order';",
+        "ALTER TYPE table_status_enum ADD VALUE IF NOT EXISTS 'dirty';",
+
+        "ALTER TYPE order_status_enum ADD VALUE IF NOT EXISTS 'PENDING';",
+        "ALTER TYPE order_status_enum ADD VALUE IF NOT EXISTS 'CONFIRMED';",
+        "ALTER TYPE order_status_enum ADD VALUE IF NOT EXISTS 'COOKING';",
+        "ALTER TYPE order_status_enum ADD VALUE IF NOT EXISTS 'READY';",
+        "ALTER TYPE order_status_enum ADD VALUE IF NOT EXISTS 'COMPLETED';",
+        "ALTER TYPE order_status_enum ADD VALUE IF NOT EXISTS 'CANCELLED';",
+        "ALTER TYPE order_status_enum ADD VALUE IF NOT EXISTS 'SCHEDULED';",
+        "ALTER TYPE order_status_enum ADD VALUE IF NOT EXISTS 'pending';",
+        "ALTER TYPE order_status_enum ADD VALUE IF NOT EXISTS 'confirmed';",
+        "ALTER TYPE order_status_enum ADD VALUE IF NOT EXISTS 'cooking';",
+        "ALTER TYPE order_status_enum ADD VALUE IF NOT EXISTS 'ready';",
+        "ALTER TYPE order_status_enum ADD VALUE IF NOT EXISTS 'completed';",
+        "ALTER TYPE order_status_enum ADD VALUE IF NOT EXISTS 'cancelled';",
+        "ALTER TYPE order_status_enum ADD VALUE IF NOT EXISTS 'scheduled';",
+
+        # 10c. Timestamps on inventory tables
+        "ALTER TABLE inventory_transactions ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();",
+        "ALTER TABLE menu_item_ingredients ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();",
 
         # 11. Cashier Shifts (Kassa smenalari)
         """CREATE TABLE IF NOT EXISTS cashier_shifts (

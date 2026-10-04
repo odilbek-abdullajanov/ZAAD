@@ -350,12 +350,14 @@ async def update_order(
                 if room is not None and room.status == TableStatus.OCCUPIED:
                     room.status = TableStatus.AVAILABLE
             try:
-                await award_for_order(db, order)
+                async with db.begin_nested():
+                    await award_for_order(db, order)
             except Exception as _loyalty_err:
                 logger.warning(f"Loyalty error: {_loyalty_err}")
             try:
-                from shared.services.inventory_service import deduct_inventory_for_order
-                await deduct_inventory_for_order(db, order)
+                async with db.begin_nested():
+                    from shared.services.inventory_service import deduct_inventory_for_order
+                    await deduct_inventory_for_order(db, order)
             except Exception as _inv_err:
                 logger.warning(f"Ombordan yechishda xatolik: {_inv_err}")
         elif new_status == OrderStatus.CANCELLED and order.cancelled_at is None:

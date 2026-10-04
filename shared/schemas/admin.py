@@ -67,7 +67,12 @@ class OrderOut(BaseModel):
     confirmed_at: datetime | None
     ready_at: datetime | None
     completed_at: datetime | None
-    cancelled_at: datetime | None
+    cancelled_at: datetime | None = None
+    is_paid: bool = False
+    paid_at: datetime | None = None
+    service_fee_amount: Decimal = Decimal("0")
+    service_fee_percent: Decimal = Decimal("0")
+    payment_metadata: dict[str, Any] | None = None
     created_at: datetime
     updated_at: datetime
 

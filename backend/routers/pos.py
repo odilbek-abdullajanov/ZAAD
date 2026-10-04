@@ -86,6 +86,11 @@ def _order_to_out(order: Order, table_number: int | None = None, room_name: str 
         ready_at=order.ready_at,
         completed_at=order.completed_at,
         cancelled_at=order.cancelled_at,
+        is_paid=order.is_paid,
+        paid_at=order.paid_at,
+        service_fee_amount=order.service_fee_amount or Decimal("0"),
+        service_fee_percent=order.service_fee_percent or Decimal("0"),
+        payment_metadata=order.payment_metadata,
         created_at=order.created_at,
         updated_at=order.updated_at,
     )
@@ -472,16 +477,23 @@ async def pay_order(
                 if room and room.status == TableStatus.OCCUPIED:
                     room.status = TableStatus.AVAILABLE
 
-        try:
-            await award_for_order(db, order)
-        except Exception as _loyalty_err:
-            logger.warning(f"POS loyalty error: {_loyalty_err}")
+        # 1. Asosiy to'lov va stol holatini DB ga yozamiz
+        await db.flush()
 
+        # 2. Loyalty ballarini xavfsiz (savepoint orqali) berish
         try:
-            from shared.services.inventory_service import deduct_inventory_for_order
-            await deduct_inventory_for_order(db, order)
+            async with db.begin_nested():
+                await award_for_order(db, order)
+        except Exception as _loyalty_err:
+            logger.warning(f"POS loyalty error (savepoint rolled back): {_loyalty_err}")
+
+        # 3. Ombordan masalliqlarni xavfsiz (savepoint orqali) yechish
+        try:
+            async with db.begin_nested():
+                from shared.services.inventory_service import deduct_inventory_for_order
+                await deduct_inventory_for_order(db, order)
         except Exception as _inv_err:
-            logger.warning(f"POS ombordan yechishda xatolik: {_inv_err}")
+            logger.warning(f"POS ombordan yechishda xatolik (savepoint rolled back): {_inv_err}")
 
         await db.commit()
         await db.refresh(order)
