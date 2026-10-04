@@ -99,24 +99,49 @@ export function PosReceiptModal({
 
     printContainer.setAttribute('data-width', String(widthMm))
     printContainer.innerHTML = receiptEl.innerHTML
-
     const originalTitle = document.title
     document.title = docTitle
 
-    // Temporarily ensure light mode so browser never paints dark background
-    const wasDark = document.documentElement.classList.contains('dark')
-    if (wasDark) {
-      document.documentElement.classList.remove('dark')
-    }
+    // 1. Force root and body elements to pure light mode with white background
+    const rootEl = document.documentElement
+    const bodyEl = document.body
+
+    const prevRootDark = rootEl.classList.contains('dark')
+    const prevBodyDark = bodyEl.classList.contains('dark')
+    const prevColorScheme = rootEl.style.colorScheme
+    const prevRootBg = rootEl.style.backgroundColor
+    const prevBodyBg = bodyEl.style.backgroundColor
+
+    rootEl.classList.remove('dark')
+    bodyEl.classList.remove('dark')
+    rootEl.style.setProperty('color-scheme', 'light')
+    rootEl.style.setProperty('background-color', '#ffffff', 'important')
+    bodyEl.style.setProperty('background-color', '#ffffff', 'important')
+    bodyEl.style.setProperty('color', '#000000', 'important')
 
     window.print()
 
     setTimeout(() => {
       document.title = originalTitle
-      if (wasDark) {
-        document.documentElement.classList.add('dark')
+      if (prevRootDark) rootEl.classList.add('dark')
+      if (prevBodyDark) bodyEl.classList.add('dark')
+      if (prevColorScheme) {
+        rootEl.style.colorScheme = prevColorScheme
+      } else {
+        rootEl.style.removeProperty('color-scheme')
       }
-    }, 500)
+      if (prevRootBg) {
+        rootEl.style.backgroundColor = prevRootBg
+      } else {
+        rootEl.style.removeProperty('background-color')
+      }
+      if (prevBodyBg) {
+        bodyEl.style.backgroundColor = prevBodyBg
+      } else {
+        bodyEl.style.removeProperty('background-color')
+      }
+      bodyEl.style.removeProperty('color')
+    }, 1000)
   }
 
   if (!open) return null
