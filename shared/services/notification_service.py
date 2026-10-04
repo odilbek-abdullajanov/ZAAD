@@ -1,5 +1,6 @@
 """Notification service — DB ga yozadi + Redis ws_events kanaliga publish qiladi."""
 import json
+import logging
 from typing import Any
 from uuid import UUID
 
@@ -8,6 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from shared.enums import NotificationType
 from shared.models.notification import Notification
 from shared.services.redis_client import get_redis
+
+logger = logging.getLogger(__name__)
 
 WS_EVENTS_CHANNEL_PREFIX = "ws_events"
 
@@ -23,9 +26,13 @@ async def publish_ws_event(
     payload: dict[str, Any],
 ) -> None:
     """Frontend WS uchun event push qiladi (Redis -> WS server bridge)."""
-    msg = {"type": event_type, "payload": payload}
-    r = get_redis()
-    await r.publish(ws_channel(restaurant_id), json.dumps(msg, default=str))
+    try:
+        msg = {"type": event_type, "payload": payload}
+        r = get_redis()
+        await r.publish(ws_channel(restaurant_id), json.dumps(msg, default=str))
+    except Exception as e:
+        logger.warning(f"Failed to publish WS event for restaurant {restaurant_id}: {e}")
+
 
 
 async def create_notification(

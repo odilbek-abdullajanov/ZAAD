@@ -229,31 +229,34 @@ async def create_order_admin(
     else:
         # Darhol to'langan bo'lsa smena hisobini oshiramiz
         if active_shift:
-            active_shift.total_orders_count += 1
-            active_shift.total_discount_amount += discount
+            active_shift.total_orders_count = (active_shift.total_orders_count or 0) + 1
+            active_shift.total_discount_amount = (active_shift.total_discount_amount or Decimal("0")) + discount
             pm = body.payment_method or PaymentMethod.CASH
             if pm == PaymentMethod.CASH:
-                active_shift.total_cash_sales += total_amount
+                active_shift.total_cash_sales = (active_shift.total_cash_sales or Decimal("0")) + total_amount
             elif pm == PaymentMethod.CARD:
-                active_shift.total_card_sales += total_amount
+                active_shift.total_card_sales = (active_shift.total_card_sales or Decimal("0")) + total_amount
             else:
-                active_shift.total_other_sales += total_amount
+                active_shift.total_other_sales = (active_shift.total_other_sales or Decimal("0")) + total_amount
 
     await db.commit()
     await db.refresh(order)
 
     # WebSocket orqali barcha terminallarga xabar berish
-    await publish_ws_event(
-        restaurant_id=restaurant_id,
-        event_type="order_created",
-        payload={"order_id": str(order.id), "status": order.status.value},
-    )
-    if table:
+    try:
         await publish_ws_event(
             restaurant_id=restaurant_id,
-            event_type="table_status_changed",
-            payload={"table_id": str(table.id), "status": table.status.value},
+            event_type="order_created",
+            payload={"order_id": str(order.id), "status": order.status.value},
         )
+        if table:
+            await publish_ws_event(
+                restaurant_id=restaurant_id,
+                event_type="table_status_changed",
+                payload={"table_id": str(table.id), "status": table.status.value},
+            )
+    except Exception as _ws_err:
+        logger.warning(f"create_order_admin WS error: {_ws_err}")
 
     return _order_to_out(order, table.number if table else None, room.name if room else None)
 
@@ -339,11 +342,14 @@ async def add_items_to_order(
     await db.commit()
     await db.refresh(order)
 
-    await publish_ws_event(
-        restaurant_id=restaurant_id,
-        event_type="order_updated",
-        payload={"order_id": str(order.id), "total_amount": str(order.total_amount)},
-    )
+    try:
+        await publish_ws_event(
+            restaurant_id=restaurant_id,
+            event_type="order_updated",
+            payload={"order_id": str(order.id), "total_amount": str(order.total_amount)},
+        )
+    except Exception as _ws_err:
+        logger.warning(f"add_items_to_order WS error: {_ws_err}")
 
     table_number = None
     if order.table_id:
@@ -367,129 +373,156 @@ async def pay_order(
     current_admin: AdminUser = Depends(get_current_admin),
 ) -> OrderOut:
     """Buyurtmani to'lov qilib yopish (Kassa)."""
-    order = await db.scalar(
-        select(Order).where(Order.id == order_id, Order.restaurant_id == restaurant_id)
-    )
-    if not order:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Buyurtma topilmadi")
-
-    now = datetime.now(timezone.utc)
-
-    # Agar chegirma yoki xizmat haqi o'zgartirilgan bo'lsa
-    subtotal = Decimal("0")
-    for it in order.items or []:
-        subtotal += Decimal(str(it.get("price", 0))) * int(it.get("qty", 1))
-
-    if body.discount_amount is not None:
-        order.discount_amount = body.discount_amount
-    if body.service_fee_percent is not None:
-        order.service_fee_percent = body.service_fee_percent
-
-    discount = order.discount_amount or Decimal("0")
-    if discount > subtotal:
-        discount = subtotal
-    service_pct = order.service_fee_percent or Decimal("10.0")
-    taxable_sum = subtotal - discount
-    service_amount = (taxable_sum * (service_pct / Decimal("100"))).quantize(Decimal("1"))
-
-    order.service_fee_amount = service_amount
-    order.total_amount = taxable_sum + service_amount
-
-    # To'lov holati
-    order.is_paid = True
-    order.paid_at = now
-    order.status = OrderStatus.COMPLETED
-    order.completed_at = now
-    order.payment_method = body.payment_method
-
-    # Qo'shimcha to'lov metama'lumotlari
-    meta = dict(order.payment_metadata or {})
-    meta["cashier_id"] = str(current_admin.id)
-    meta["cashier_name"] = current_admin.full_name or current_admin.username
-    if body.cash_received is not None:
-        meta["cash_received"] = str(body.cash_received)
-    if body.change_returned is not None:
-        meta["change_returned"] = str(body.change_returned)
-    if body.split_details:
-        meta["split_details"] = body.split_details
-    if body.note:
-        meta["cashier_note"] = body.note
-    order.payment_metadata = meta
-    flag_modified(order, "payment_metadata")
-
-    # Smenaga qo'shish
-    active_shift = await _get_active_shift(db, restaurant_id)
-    if active_shift:
-        order.cashier_shift_id = active_shift.id
-        active_shift.total_orders_count += 1
-        active_shift.total_discount_amount += discount
-        if body.payment_method == PaymentMethod.CASH:
-            active_shift.total_cash_sales += order.total_amount
-        elif body.payment_method == PaymentMethod.CARD:
-            active_shift.total_card_sales += order.total_amount
-        else:
-            active_shift.total_other_sales += order.total_amount
-
-    # Stol yoki xonani bo'shatish (agar boshqa to'lanmagan buyurtmalar bo'lmasa)
-    if order.table_id:
-        other_active = await db.scalar(
-            select(func.count(Order.id)).where(
-                Order.table_id == order.table_id,
-                Order.id != order.id,
-                Order.status.in_([OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.COOKING, OrderStatus.READY]),
-            )
-        )
-        if not other_active:
-            table = await db.scalar(select(Table).where(Table.id == order.table_id))
-            if table and table.status == TableStatus.OCCUPIED:
-                table.status = TableStatus.AVAILABLE
-
-    if order.room_id:
-        other_active_room = await db.scalar(
-            select(func.count(Order.id)).where(
-                Order.room_id == order.room_id,
-                Order.id != order.id,
-                Order.status.in_([OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.COOKING, OrderStatus.READY]),
-            )
-        )
-        if not other_active_room:
-            room = await db.scalar(select(Room).where(Room.id == order.room_id))
-            if room and room.status == TableStatus.OCCUPIED:
-                room.status = TableStatus.AVAILABLE
-
-    await award_for_order(db, order)
     try:
-        from shared.services.inventory_service import deduct_inventory_for_order
-        await deduct_inventory_for_order(db, order)
-    except Exception as _inv_err:
-        logger.warning(f"POS ombordan yechishda xatolik: {_inv_err}")
-    await db.commit()
-    await db.refresh(order)
-
-    # WS xabarnoma
-    await publish_ws_event(
-        restaurant_id=restaurant_id,
-        event_type="order_updated",
-        payload={"order_id": str(order.id), "status": order.status.value, "is_paid": True},
-    )
-    if order.table_id:
-        await publish_ws_event(
-            restaurant_id=restaurant_id,
-            event_type="table_status_changed",
-            payload={"table_id": str(order.table_id), "status": "available"},
+        order = await db.scalar(
+            select(Order).where(Order.id == order_id, Order.restaurant_id == restaurant_id)
         )
+        if not order:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Buyurtma topilmadi")
 
-    table_number = None
-    if order.table_id:
-        t = await db.scalar(select(Table).where(Table.id == order.table_id))
-        table_number = t.number if t else None
+        now = datetime.now(timezone.utc)
 
-    room_name = None
-    if order.room_id:
-        r = await db.scalar(select(Room).where(Room.id == order.room_id))
-        room_name = r.name if r else None
+        # Agar chegirma yoki xizmat haqi o'zgartirilgan bo'lsa
+        subtotal = Decimal("0")
+        for it in order.items or []:
+            p = it.get("price")
+            price_val = Decimal(str(p)) if p is not None else Decimal("0")
+            q = it.get("qty") or it.get("quantity") or 1
+            try:
+                qty_val = int(q)
+            except (ValueError, TypeError):
+                qty_val = 1
+            subtotal += price_val * qty_val
 
-    return _order_to_out(order, table_number, room_name)
+        if body.discount_amount is not None:
+            order.discount_amount = body.discount_amount
+        if body.service_fee_percent is not None:
+            order.service_fee_percent = body.service_fee_percent
+
+        discount = order.discount_amount or Decimal("0")
+        if discount > subtotal:
+            discount = subtotal
+        service_pct = order.service_fee_percent if order.service_fee_percent is not None else Decimal("10.0")
+        taxable_sum = max(Decimal("0"), subtotal - discount)
+        service_amount = (taxable_sum * (service_pct / Decimal("100"))).quantize(Decimal("1"))
+
+        order.service_fee_amount = service_amount
+        order.total_amount = taxable_sum + service_amount
+
+        # To'lov holati
+        order.is_paid = True
+        order.paid_at = now
+        order.status = OrderStatus.COMPLETED
+        order.completed_at = now
+        order.payment_method = body.payment_method
+
+        # Qo'shimcha to'lov metama'lumotlari
+        meta = dict(order.payment_metadata or {})
+        meta["cashier_id"] = str(current_admin.id)
+        meta["cashier_name"] = current_admin.full_name or current_admin.username
+        if body.cash_received is not None:
+            meta["cash_received"] = str(body.cash_received)
+        if body.change_returned is not None:
+            meta["change_returned"] = str(body.change_returned)
+        if body.split_details:
+            meta["split_details"] = body.split_details
+        if body.note:
+            meta["cashier_note"] = body.note
+        order.payment_metadata = meta
+        flag_modified(order, "payment_metadata")
+
+        # Smenaga qo'shish
+        active_shift = await _get_active_shift(db, restaurant_id)
+        if active_shift:
+            order.cashier_shift_id = active_shift.id
+            active_shift.total_orders_count = (active_shift.total_orders_count or 0) + 1
+            active_shift.total_discount_amount = (active_shift.total_discount_amount or Decimal("0")) + discount
+            pm = body.payment_method or PaymentMethod.CASH
+            if pm == PaymentMethod.CASH:
+                active_shift.total_cash_sales = (active_shift.total_cash_sales or Decimal("0")) + order.total_amount
+            elif pm == PaymentMethod.CARD:
+                active_shift.total_card_sales = (active_shift.total_card_sales or Decimal("0")) + order.total_amount
+            else:
+                active_shift.total_other_sales = (active_shift.total_other_sales or Decimal("0")) + order.total_amount
+
+        # Stol yoki xonani bo'shatish (agar boshqa to'lanmagan buyurtmalar bo'lmasa)
+        if order.table_id:
+            other_active = await db.scalar(
+                select(func.count(Order.id)).where(
+                    Order.table_id == order.table_id,
+                    Order.id != order.id,
+                    Order.status.in_([OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.COOKING, OrderStatus.READY]),
+                )
+            )
+            if not other_active:
+                table = await db.scalar(select(Table).where(Table.id == order.table_id))
+                if table and table.status == TableStatus.OCCUPIED:
+                    table.status = TableStatus.AVAILABLE
+
+        if order.room_id:
+            other_active_room = await db.scalar(
+                select(func.count(Order.id)).where(
+                    Order.room_id == order.room_id,
+                    Order.id != order.id,
+                    Order.status.in_([OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.COOKING, OrderStatus.READY]),
+                )
+            )
+            if not other_active_room:
+                room = await db.scalar(select(Room).where(Room.id == order.room_id))
+                if room and room.status == TableStatus.OCCUPIED:
+                    room.status = TableStatus.AVAILABLE
+
+        try:
+            await award_for_order(db, order)
+        except Exception as _loyalty_err:
+            logger.warning(f"POS loyalty error: {_loyalty_err}")
+
+        try:
+            from shared.services.inventory_service import deduct_inventory_for_order
+            await deduct_inventory_for_order(db, order)
+        except Exception as _inv_err:
+            logger.warning(f"POS ombordan yechishda xatolik: {_inv_err}")
+
+        await db.commit()
+        await db.refresh(order)
+
+        # WS xabarnoma (xatolik bo'lsa tranzaksiyani buzmaydi)
+        try:
+            await publish_ws_event(
+                restaurant_id=restaurant_id,
+                event_type="order_updated",
+                payload={"order_id": str(order.id), "status": order.status.value, "is_paid": True},
+            )
+            if order.table_id:
+                await publish_ws_event(
+                    restaurant_id=restaurant_id,
+                    event_type="table_status_changed",
+                    payload={"table_id": str(order.table_id), "status": "available"},
+                )
+        except Exception as _ws_err:
+            logger.warning(f"POS WS error: {_ws_err}")
+
+        table_number = None
+        if order.table_id:
+            t = await db.scalar(select(Table).where(Table.id == order.table_id))
+            table_number = t.number if t else None
+
+        room_name = None
+        if order.room_id:
+            r = await db.scalar(select(Room).where(Room.id == order.room_id))
+            room_name = r.name if r else None
+
+        return _order_to_out(order, table_number, room_name)
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error in pay_order for order {order_id}: {e}", exc_info=True)
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"To'lovni amalga oshirishda xatolik yuz berdi: {str(e)}",
+        )
 
 
 # ============================================================================

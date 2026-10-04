@@ -486,7 +486,14 @@ export function PosTerminal() {
       clearCart()
     },
     onError: (err: any) => {
-      showToast(err?.response?.data?.detail || err.message, 'error')
+      const detail = err?.response?.data?.detail
+      const msg =
+        typeof detail === 'string'
+          ? detail
+          : Array.isArray(detail)
+          ? detail.map((d: any) => d.msg || d.message || JSON.stringify(d)).join(', ')
+          : err?.response?.data?.message || err.message || "To'lovni amalga oshirishda xatolik yuz berdi"
+      showToast(msg, 'error')
     },
   })
 

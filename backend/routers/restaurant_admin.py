@@ -349,7 +349,10 @@ async def update_order(
                 room = await db.scalar(select(Room).where(Room.id == order.room_id))
                 if room is not None and room.status == TableStatus.OCCUPIED:
                     room.status = TableStatus.AVAILABLE
-            await award_for_order(db, order)
+            try:
+                await award_for_order(db, order)
+            except Exception as _loyalty_err:
+                logger.warning(f"Loyalty error: {_loyalty_err}")
             try:
                 from shared.services.inventory_service import deduct_inventory_for_order
                 await deduct_inventory_for_order(db, order)
