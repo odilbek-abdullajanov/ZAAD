@@ -49,6 +49,31 @@ export function PosReceiptModal({
     }
   }, [open, type, order, restaurant])
 
+  // Sync print container whenever modal is open
+  useEffect(() => {
+    if (open && order) {
+      const timer = setTimeout(() => {
+        const receiptEl = document.getElementById('printable-receipt')
+        if (receiptEl) {
+          let printContainer = document.getElementById('zaad-print-container')
+          if (!printContainer) {
+            printContainer = document.createElement('div')
+            printContainer.id = 'zaad-print-container'
+            document.body.appendChild(printContainer)
+          }
+          printContainer.setAttribute('data-width', selectedWidth === 58 ? '58' : '80')
+          printContainer.innerHTML = receiptEl.innerHTML
+        }
+      }, 50)
+      return () => clearTimeout(timer)
+    } else {
+      const printContainer = document.getElementById('zaad-print-container')
+      if (printContainer) {
+        printContainer.innerHTML = ''
+      }
+    }
+  }, [open, order, selectedWidth, qrCodeUrl, type])
+
   const handlePrint = () => {
     const receiptEl = document.getElementById('printable-receipt')
     if (!receiptEl) {
@@ -59,127 +84,30 @@ export function PosReceiptModal({
     const widthMm = selectedWidth === 58 ? 58 : 80
     const docTitle = order ? `Chek #${order.order_number}` : 'Chek'
 
-    let iframe = document.getElementById('pos-print-iframe') as HTMLIFrameElement | null
-    if (!iframe) {
-      iframe = document.createElement('iframe')
-      iframe.id = 'pos-print-iframe'
-      iframe.style.position = 'fixed'
-      iframe.style.left = '-9999px'
-      iframe.style.top = '0'
-      iframe.style.width = `${widthMm}mm`
-      iframe.style.height = '100vh'
-      iframe.style.border = 'none'
-      iframe.style.zIndex = '-9999'
-      document.body.appendChild(iframe)
-    } else {
-      iframe.style.width = `${widthMm}mm`
+    // Remove any legacy iframe
+    const oldIframe = document.getElementById('pos-print-iframe')
+    if (oldIframe) {
+      oldIframe.remove()
     }
 
-    const doc = iframe.contentWindow?.document
-    if (!doc) {
-      window.print()
-      return
+    let printContainer = document.getElementById('zaad-print-container')
+    if (!printContainer) {
+      printContainer = document.createElement('div')
+      printContainer.id = 'zaad-print-container'
+      document.body.appendChild(printContainer)
     }
 
-    // Clone all stylesheets and style tags so Tailwind utility classes apply
-    const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
-      .map((el) => el.outerHTML)
-      .join('\n')
+    printContainer.setAttribute('data-width', String(widthMm))
+    printContainer.innerHTML = receiptEl.innerHTML
 
-    doc.open()
-    doc.write(`
-      <!DOCTYPE html>
-      <html lang="uz">
-        <head>
-          <meta charset="utf-8" />
-          <title>${docTitle}</title>
-          ${styles}
-          <style>
-            @page {
-              size: ${widthMm}mm auto;
-              margin: 0mm;
-            }
-            @media print {
-              *, *::before, *::after {
-                visibility: visible !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-              }
-              html, body {
-                margin: 0 !important;
-                padding: 0 !important;
-                width: ${widthMm}mm !important;
-                background: #ffffff !important;
-                color: #000000 !important;
-                visibility: visible !important;
-              }
-              #printable-receipt,
-              #printable-receipt *,
-              .receipt-print-wrapper,
-              .receipt-print-wrapper * {
-                visibility: visible !important;
-              }
-            }
-            html, body {
-              margin: 0;
-              padding: 0;
-              width: ${widthMm}mm;
-              background: #ffffff;
-              color: #000000;
-              font-family: 'Courier New', Courier, monospace;
-              visibility: visible !important;
-            }
-            .receipt-print-wrapper,
-            #printable-receipt {
-              width: ${widthMm}mm;
-              max-width: ${widthMm}mm;
-              padding: 2mm 3mm 4mm 3mm;
-              margin: 0 auto;
-              background: #ffffff;
-              color: #000000;
-              box-sizing: border-box;
-              font-family: 'Courier New', Courier, monospace;
-              overflow: visible !important;
-              visibility: visible !important;
-            }
-            *, *::before, *::after {
-              box-sizing: border-box;
-              color: #000000 !important;
-              text-shadow: none !important;
-              box-shadow: none !important;
-              visibility: visible !important;
-            }
-            .truncate {
-              white-space: normal !important;
-              overflow: visible !important;
-            }
-            img {
-              max-width: 100%;
-              height: auto;
-              display: block;
-              margin: 0 auto;
-              visibility: visible !important;
-            }
-          </style>
-        </head>
-        <body>
-          <div id="printable-receipt" class="receipt-print-wrapper">
-            ${receiptEl.innerHTML}
-          </div>
-        </body>
-      </html>
-    `)
-    doc.close()
+    const originalTitle = document.title
+    document.title = docTitle
+
+    window.print()
 
     setTimeout(() => {
-      try {
-        iframe?.contentWindow?.focus()
-        iframe?.contentWindow?.print()
-      } catch (err) {
-        console.error('Print iframe error:', err)
-        window.print()
-      }
-    }, 250)
+      document.title = originalTitle
+    }, 1000)
   }
 
   if (!open) return null
