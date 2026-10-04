@@ -17,8 +17,8 @@ export interface RegisterRestaurantPayload {
   phone: string
   username: string
   password: string
-  bot_token: string
-  owner_telegram_id: number
+  bot_token?: string | null
+  owner_telegram_id?: number | null
   address?: string
   description?: string
   tariff?: string

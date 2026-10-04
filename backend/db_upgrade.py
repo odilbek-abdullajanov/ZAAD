@@ -54,6 +54,7 @@ async def auto_upgrade_db_schema() -> None:
         );""",
 
         # 4. Restaurants table additions
+        "ALTER TABLE restaurants ALTER COLUMN bot_token DROP NOT NULL;",
         "ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS owner_telegram_id BIGINT;",
         "ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS card_number VARCHAR(50);",
         "ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS card_holder VARCHAR(100);",

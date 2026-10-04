@@ -11,6 +11,7 @@ import {
   BookOpen,
   Grid3X3,
   ArrowRight,
+  Bot,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api, type DashboardStats } from '@/lib/api'
@@ -22,6 +23,12 @@ export function DashboardPage() {
     queryKey: ['dashboard'],
     queryFn: async () => (await api.get<DashboardStats>('/admin/dashboard')).data,
     refetchInterval: 10000,
+  })
+
+  const { data: restaurant } = useQuery({
+    queryKey: ['admin-restaurant-profile'],
+    queryFn: async () => (await api.get<{ bot_token?: string | null }>('/admin/restaurant')).data,
+    staleTime: 60000,
   })
 
   if (!stats) {
@@ -131,6 +138,37 @@ export function DashboardPage() {
         {/* Ambient background soft blur */}
         <div className="absolute top-0 right-0 w-72 h-72 bg-[#FFE4E1]/40 dark:bg-[#FFB7B2]/5 rounded-full blur-3xl pointer-events-none" />
       </div>
+
+      {/* Telegram Bot Reminder Banner (Shows when bot_token is not yet configured) */}
+      {restaurant && !restaurant.bot_token && (
+        <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-[#FFE4E1]/60 dark:bg-amber-950/30 border border-[#FFB7B2]/70 dark:border-amber-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-soft-sm">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-2xl bg-[#FFB7B2] dark:bg-amber-900/40 text-[#292524] dark:text-amber-300 flex items-center justify-center shrink-0 shadow-soft-sm">
+              <Bot className="w-5 h-5 text-[#292524] dark:text-amber-300" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h4 className="text-sm font-bold text-[#292524] dark:text-amber-200">
+                  Telegram Bot hali ulanmagan
+                </h4>
+                <span className="px-2 py-0.5 rounded-full bg-white/80 dark:bg-amber-900/60 text-[10px] font-bold text-[#292524] dark:text-amber-200 border border-[#FFB7B2]/50">
+                  Tavsiya etiladi
+                </span>
+              </div>
+              <p className="text-xs text-stone-700 dark:text-amber-300/85 font-medium max-w-2xl mt-1 leading-relaxed">
+                Ofitsiantlar buyurtma olishi, oshxona KDS xabarnomalari va har kungi moliyaviy hisobotlarni Telegram'da qabul qilish uchun bot tokenini sozlamalardan kiriting.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/settings"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:text-[#292524] text-xs font-bold transition-all shadow-soft active:scale-95 shrink-0 self-start sm:self-auto"
+          >
+            <span>Sozlamalarga o‘tish</span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#FFB7B2] dark:text-[#292524]" />
+          </Link>
+        </div>
+      )}
 
       {/* 8 KPI Cards Grid (Mobile 2-columns, Desktop 4-columns) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">

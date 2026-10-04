@@ -44,9 +44,9 @@ class RegisterRestaurantRequest(BaseModel):
     owner_name: str = Field(..., min_length=2, max_length=200)
     phone: str = Field(..., min_length=7, max_length=30)
     username: str = Field(..., min_length=3, max_length=100)
-    password: str = Field(..., min_length=6, max_length=100)
-    bot_token: str = Field(..., min_length=10, max_length=200)
-    owner_telegram_id: int = Field(..., gt=0)
+    password: str = Field(..., min_length=4, max_length=100)
+    bot_token: str | None = Field(default=None, max_length=200)
+    owner_telegram_id: int | None = Field(default=None)
     address: str | None = None
     description: str | None = None
     tariff: str = Field(default="starter", max_length=50)
@@ -73,8 +73,8 @@ async def register_restaurant(
 ) -> RegisterRestaurantResponse:
     """Landing sahifasidan yangi restoran va uning adminini to'g'ridan-to'g'ri ro'yxatdan o'tkazish.
     
-    Telegram Bot API tokeni va Oshxona egasi Telegram ID si majburiy.
-    Ro'yxatdan o'tgach, bot shu zahotiyoq ishga tushiriladi.
+    Telegram Bot API tokeni va Oshxona egasi Telegram ID si ixtiyoriy.
+    Kiritilgan taqdirda bot shu zahotiyoq ishga tushiriladi, aks holda keyinroq sozlamalardan ulanishi mumkin.
     """
     # 1. Login band emasligini tekshirish
     clean_username = body.username.strip()
@@ -93,26 +93,31 @@ async def register_restaurant(
             detail="Ushbu login allaqachon band qilingan. Boshqa login tanlang.",
         )
 
-    # 2. Telegram bot tokenni tozalash va tekshirish
-    clean_bot_token = body.bot_token.strip()
-    existing_bot = await db.scalar(
-        select(Restaurant).where(Restaurant.bot_token == clean_bot_token)
-    )
-    if existing_bot:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Ushbu Telegram bot tokeni allaqachon boshqa restoran tomonidan ro'yxatdan o'tkazilgan.",
-        )
+    # 2. Telegram bot tokenni tozalash va tekshirish (agar kiritilgan bo'lsa)
+    clean_bot_token = body.bot_token.strip() if body.bot_token and body.bot_token.strip() else None
+    bot_username = None
 
-    # Telegram API orqali bot tokenini tekshirish
-    try:
-        bot_info = await validate_bot_token(clean_bot_token)
-        bot_username = bot_info.get("username")
-    except BotTokenError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Telegram bot tokeni yaroqsiz: {e}. Iltimos, @BotFather bergan to'g'ri tokenni kiriting.",
+    if clean_bot_token:
+        existing_bot = await db.scalar(
+            select(Restaurant).where(Restaurant.bot_token == clean_bot_token)
         )
+        if existing_bot:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Ushbu Telegram bot tokeni allaqachon boshqa restoran tomonidan ro'yxatdan o'tkazilgan.",
+            )
+
+        # Telegram API orqali bot tokenini tekshirish
+        try:
+            bot_info = await validate_bot_token(clean_bot_token)
+            bot_username = bot_info.get("username")
+        except BotTokenError as e:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Telegram bot tokeni yaroqsiz: {e}. Iltimos, @BotFather bergan to'g'ri tokenni kiriting yoki o'tkazib yuboring.",
+            )
+
+    clean_owner_id = body.owner_telegram_id if (body.owner_telegram_id and body.owner_telegram_id > 0) else None
 
     # 3. Restoran yaratish
     selected_tariff = body.tariff.strip().lower() if body.tariff else "starter"
@@ -123,7 +128,7 @@ async def register_restaurant(
         address=body.address.strip() if body.address else None,
         bot_token=clean_bot_token,
         bot_username=str(bot_username) if bot_username else None,
-        owner_telegram_id=body.owner_telegram_id,
+        owner_telegram_id=clean_owner_id,
         default_language=Language.UZ,
         status=RestaurantStatus.ACTIVE,
         working_hours_open="10:00",
@@ -185,21 +190,22 @@ async def register_restaurant(
             detail="Ro'yxatdan o'tkazishda tizim xatoligi yuz berdi. Iltimos qaytadan urinib ko'ring.",
         )
 
-    # 7. Telegram botni shu zahotiyoq ishga tushirish (Redis IPC orqali)
-    try:
-        await publish_bot_command(
-            BotCommand.ADD_BOT,
-            restaurant_id=resto.id,
-            bot_token=resto.bot_token,
-        )
-        logger.info(
-            "Yangi restoran boti shu zahotiyoq ishga tushirildi: id=%s token=%s username=@%s",
-            resto.id,
-            resto.bot_token[:10] + "...",
-            resto.bot_username,
-        )
-    except Exception as e:
-        logger.error("publish_bot_command ADD_BOT xatoligi: %s", e, exc_info=True)
+    # 7. Telegram botni shu zahotiyoq ishga tushirish (agar bot_token kiritilgan bo'lsa)
+    if resto.bot_token:
+        try:
+            await publish_bot_command(
+                BotCommand.ADD_BOT,
+                restaurant_id=resto.id,
+                bot_token=resto.bot_token,
+            )
+            logger.info(
+                "Yangi restoran boti shu zahotiyoq ishga tushirildi: id=%s token=%s username=@%s",
+                resto.id,
+                resto.bot_token[:10] + "...",
+                resto.bot_username,
+            )
+        except Exception as e:
+            logger.error("publish_bot_command ADD_BOT xatoligi: %s", e, exc_info=True)
 
     # Super admin'ga xabar (xatolik bo'lsa ham ro'yxatdan o'tish to'xtamasligi uchun)
     try:

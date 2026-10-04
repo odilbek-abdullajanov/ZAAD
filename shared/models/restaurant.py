@@ -24,7 +24,7 @@ class Restaurant(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    bot_token: Mapped[str] = mapped_column(String(200), unique=True, nullable=False)
+    bot_token: Mapped[str | None] = mapped_column(String(200), unique=True, nullable=True)
     bot_username: Mapped[str | None] = mapped_column(String(100), nullable=True)
     phone: Mapped[str | None] = mapped_column(String(30), nullable=True)
     address: Mapped[str | None] = mapped_column(Text, nullable=True)

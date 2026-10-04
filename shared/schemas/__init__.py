@@ -30,7 +30,7 @@ class RestaurantCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=200)
     description: str | None = None
     tariff: str = "starter"
-    bot_token: str = Field(..., min_length=10, max_length=200)
+    bot_token: str | None = Field(default=None, max_length=200)
     waiter_bot_token: str | None = None
     phone: str | None = Field(None, max_length=30)
     address: str | None = None

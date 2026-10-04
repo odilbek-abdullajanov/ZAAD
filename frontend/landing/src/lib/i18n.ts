@@ -288,6 +288,27 @@ export const MESSAGES: Dict = {
   },
   register_bot_live_badge: { uz: 'Telegram Bot Ishga Tushdi!', ru: 'Telegram бот запущен!', en: 'Telegram Bot is Live!' },
   register_open_bot: { uz: 'Telegram Botni ochish', ru: 'Открыть Telegram бота', en: 'Open Telegram Bot' },
+  register_step_1: { uz: 'Restoran', ru: 'Заведение', en: 'Restaurant' },
+  register_step_2: { uz: 'Admin hisobi', ru: 'Аккаунт', en: 'Admin' },
+  register_step_3: { uz: 'Telegram Bot', ru: 'Telegram-бот', en: 'Telegram Bot' },
+  register_owner_name: { uz: 'Egasi / Rahbar ismi', ru: 'Имя владельца / администратора', en: 'Owner / Manager Name' },
+  register_address: { uz: 'Shahar / Manzil (ixtiyoriy)', ru: 'Город / Адрес (необязательно)', en: 'City / Address (optional)' },
+  register_next: { uz: 'Davom etish ➔', ru: 'Продолжить ➔', en: 'Continue ➔' },
+  register_back: { uz: 'Orqaga', ru: 'Назад', en: 'Back' },
+  register_skip_bot: { uz: 'Keyinroq sozlamalardan ulayman — Hozir boshlash ➔', ru: 'Подключу позже в настройках — Начать ➔', en: 'Connect later in Settings — Get Started ➔' },
+  register_bot_optional_badge: { uz: 'Ixtiyoriy qadam', ru: 'Необязательный шаг', en: 'Optional step' },
+  register_bot_optional_desc: {
+    uz: 'Telegram botni hozir ulashingiz yoki ro‘yxatdan o‘tgach, boshqaruv panelining «Sozlamalar» bo‘limidan istalgan paytda kiritishingiz mumkin.',
+    ru: 'Вы можете подключить Telegram-бота прямо сейчас или сделать это позже в настройках панели управления.',
+    en: 'You can connect your Telegram bot right now or add it later anytime from the Admin Settings.',
+  },
+  register_now_with_bot: { uz: 'Bot bilan ro‘yxatdan o‘tish', ru: 'Зарегистрироваться с ботом', en: 'Register with Bot' },
+  register_success_no_bot_hint: {
+    uz: '💡 Eslatma: Ofitsiantlar buyurtma olishi va Telegram hisobotlarini faollashtirish uchun botingizni boshqaruv panelining «Sozlamalar» bo‘limidan ulab oling.',
+    ru: '💡 Напоминание: Для получения заказов официантами и Telegram-отчётов подключите бота в разделе «Настройки».',
+    en: '💡 Reminder: To enable waiter orders and daily Telegram reports, connect your bot anytime in Admin Settings.',
+  },
+  register_bot_enter_toggle: { uz: 'Yoki hozir Bot Token kiritish', ru: 'Или ввести токен бота сейчас', en: 'Or enter Bot Token now' },
   register_go_admin: { uz: 'Admin panelga o‘tish ➔', ru: 'Перейти в админ-панель ➔', en: 'Go to Admin Panel ➔' },
 
   // Footer
