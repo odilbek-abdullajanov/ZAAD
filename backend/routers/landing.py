@@ -3,7 +3,7 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 logger = logging.getLogger(__name__)
@@ -166,8 +166,7 @@ async def register_restaurant(
         lead = Lead(
             name=body.owner_name.strip(),
             phone=body.phone.strip(),
-            restaurant_name=body.restaurant_name.strip(),
-            message=f"Landing o'zidan ro'yxatdan o'tdi (Tarif: {selected_tariff}, Login: {body.username}, Bot: @{bot_username or 'unknown'}, Owner TG: {body.owner_telegram_id})",
+            message=f"Landing o'zidan ro'yxatdan o'tdi (Tarif: {selected_tariff}, Login: {body.username}, Bot: @{bot_username or 'ulanganicha yo''q'}, Owner TG: {clean_owner_id or 'biriktirilmagan'})",
             source=LeadSource.LANDING_FORM.value,
         )
         db.add(lead)
@@ -247,7 +246,11 @@ async def register_restaurant(
         tariff=resto.tariff,
         access_token=token,
         bot_username=resto.bot_username,
-        message="Restoran muvaffaqiyatli ro'yxatdan o'tdi va Telegram bot ishga tushirildi!",
+        message=(
+            f"Restoran muvaffaqiyatli ro'yxatdan o'tdi va @{resto.bot_username} boti ishga tushirildi!"
+            if resto.bot_username
+            else "Restoran muvaffaqiyatli ro'yxatdan o'tkazildi!"
+        ),
     )
 
 
