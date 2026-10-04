@@ -332,6 +332,64 @@ export const MESSAGES: Dict = {
   contact_or: { uz: 'yoki', ru: 'или', en: 'or' },
   contact_telegram: { uz: 'Telegram orqali', ru: 'Через Telegram', en: 'Via Telegram' },
   contact_required: { uz: 'Majburiy maydon', ru: 'Обязательное поле', en: 'Required field' },
+
+  // CEO & Founder Spotlight
+  nav_ceo: { uz: 'CEO / Asoschi', ru: 'CEO / Основатель', en: 'CEO / Founder' },
+  founder_badge: { uz: 'Loyiha Asoschisi & Bosh Me’mor', ru: 'Основатель и Главный Архитектор', en: 'Founder & Chief Architect' },
+  founder_title_1: { uz: 'ZAAD — 18 yoshli muhandis va', ru: 'ZAAD — создан 18-летним инженером и', en: 'ZAAD — crafted by an 18-year-old engineer &' },
+  founder_title_2: { uz: 'Sun’iy Intellekt uyg‘unligi', ru: 'силой искусственного интеллекта', en: 'the power of Artificial Intelligence' },
+  founder_desc: {
+    uz: 'Men Odiljon Abdullajonov — 18 yoshdaman. Zamonaviy AI va avtomatlashtirish yordamida har qanday murakkab biznes tizimlari, SaaS platformalari va ekotizimlarni noldan to‘liq ishga tushirishgacha yarata olaman. ZAAD — restoranlar jarayonlarini xotirjam va mukammal qilish uchun qad ko‘tardi.',
+    ru: 'Я Одилжон Абдуллажонов — мне 18 лет. С помощью современного искусственного интеллекта я создаю любые сложные бизнес-системы, SaaS-платформы и экосистемы с нуля. ZAAD создан для того, чтобы сделать ресторанный бизнес безупречным и спокойным.',
+    en: 'I am Odiljon Abdullajonov — 18 years old. Leveraging cutting-edge AI and modern engineering, I build complex business architectures, SaaS platforms, and intelligent digital ecosystems from scratch. ZAAD was crafted to make restaurant management seamless and calm.',
+  },
+  founder_cta: { uz: 'CEO haqida batafsil', ru: 'Подробнее о CEO', en: 'Explore CEO Profile' },
+  founder_role: { uz: 'Asoschi & CEO', ru: 'Основатель и CEO', en: 'Founder & CEO' },
+  founder_age_badge: { uz: '18 yoshli AI Builder', ru: '18-летний AI Builder', en: '18 y/o AI Builder' },
+
+  // Dedicated CEO Page (/ceo)
+  ceo_page_title: { uz: 'Odiljon Abdullajonov — ZAAD Asoschisi & Bosh Me’mori', ru: 'Одилжон Абдуллажонов — Основатель и Главный Архитектор ZAAD', en: 'Odiljon Abdullajonov — Founder & Chief Architect of ZAAD' },
+  ceo_hero_name: { uz: 'Odiljon Abdullajonov', ru: 'Одилжон Абдуллажонов', en: 'Odiljon Abdullajonov' },
+  ceo_hero_tagline: { uz: '18 yoshli AI Engineer & Visionary Builder', ru: '18-летний AI Engineer и Visionary Builder', en: '18-year-old AI Engineer & Visionary Builder' },
+  ceo_status: { uz: 'Ambitsiyali AI loyihalar va innovatsiyalar uchun doim tayyor', ru: 'Всегда готов к амбициозным проектам и инновациям', en: 'Always ready for ambitious AI ventures & breakthrough software' },
+  ceo_quote: {
+    uz: '“AI bilan imkonsiz narsaning o‘zi yo‘q — g‘oyadan tayyor keng qamrovli mahsulotgacha bor-yo‘g‘i bir necha qadam.”',
+    ru: '«С искусственным интеллектом нет ничего невозможного — от сырой идеи до масштабного продукта всего несколько шагов.»',
+    en: '“With AI, nothing is impossible — from a raw vision to a scalable, full-scale ecosystem is just a few decisive steps.”',
+  },
+  ceo_bio: {
+    uz: '18 yoshdaman. Zamonaviy sun’iy intellekt texnologiyalari va agentik dasturlash yordamida har qanday murakkab dasturiy ta’minot, SaaS tizimlari, mobil web-ilovalar va avtomatlashtirilgan platformalarni noldan yarataman. ZAAD — bu cheksiz imkoniyatlarning faqatgina bitta yorqin isboti.',
+    ru: 'Мне 18 лет. С помощью новейших технологий искусственного интеллекта и агентной разработки я проектирую и создаю любое сложное программное обеспечение, SaaS-платформы, веб-приложения и системы автоматизации с нуля. ZAAD — одно из ярких доказательств этих возможностей.',
+    en: 'I am 18 years old. Armed with advanced AI workflows and agentic engineering, I architect and build enterprise-grade software, SaaS suites, web apps, and autonomous systems from scratch. ZAAD is just one living proof of what is possible.',
+  },
+  ceo_back_home: { uz: 'Bosh sahifaga qaytish', ru: 'На главную страницу', en: 'Back to Home' },
+  ceo_stats_age: { uz: '18 Yosh', ru: '18 Лет', en: '18 Years Old' },
+  ceo_stats_age_sub: { uz: 'Kreativ energiya va g‘oya', ru: 'Энергия и свежие идеи', en: 'Fresh vision & drive' },
+  ceo_stats_speed: { uz: '10x Tezlik', ru: '10x Скорость', en: '10x Build Speed' },
+  ceo_stats_speed_sub: { uz: 'AI Agentlar ko‘magida', ru: 'С помощью AI-агентов', en: 'Powered by AI Agents' },
+  ceo_stats_scope: { uz: 'Fullstack', ru: 'Fullstack', en: 'Fullstack' },
+  ceo_stats_scope_sub: { uz: 'Arxitekturadan dizayngacha', ru: 'От архитектуры до UI', en: 'Architecture to UI' },
+  ceo_stat_label_age: { uz: 'Yosh', ru: 'Возраст', en: 'Age' },
+  ceo_stat_label_speed: { uz: 'Unumdorlik', ru: 'Продуктивность', en: 'Velocity' },
+  ceo_stat_label_scope: { uz: 'Qamrov', ru: 'Охват', en: 'Scope' },
+  ceo_cta_title: {
+    uz: 'Ambitsiyali g‘oyalarni birgalikda amalga oshiramiz',
+    ru: 'Реализуем амбициозные идеи вместе',
+    en: 'Let’s build ambitious ideas together',
+  },
+  ceo_cta_sub: {
+    uz: 'AI agentlar, SaaS yoki maxsus platformalar yaratish bo‘yicha to‘g‘ridan-to‘g‘ri murojaat qiling',
+    ru: 'Свяжитесь напрямую для создания AI-агентов, SaaS или заказных платформ',
+    en: 'Reach out directly for custom AI agents, SaaS products, or next-gen platforms',
+  },
+  ceo_footer_copy: {
+    uz: 'ZAAD.uz © 2026 · Odiljon Abdullajonov — Barcha huquqlar himoyalangan.',
+    ru: 'ZAAD.uz © 2026 · Одилжон Абдуллажонов — Все права защищены.',
+    en: 'ZAAD.uz © 2026 · Odiljon Abdullajonov — All rights reserved.',
+  },
+  ceo_terminal_title: { uz: 'AI Studio — Jonli jarayon', ru: 'AI Studio — Живой процесс', en: 'AI Studio — Live Workflow' },
+  ceo_btn_telegram: { uz: 'Telegram orqali bog‘lanish', ru: 'Написать в Telegram', en: 'Chat on Telegram' },
+  ceo_btn_instagram: { uz: 'Instagram profil', ru: 'Профиль Instagram', en: 'Instagram Profile' },
 }
 
 export function getInitialLang(): Lang {
