@@ -11,8 +11,9 @@ import {
   ChevronDown,
   ChevronUp,
   Loader2,
+  AlertCircle,
 } from 'lucide-react'
-import { registerRestaurant } from '../lib/api'
+import { registerRestaurant, checkUsername } from '../lib/api'
 import { getAdminUrl } from '../lib/urls'
 import { useLang } from '../lib/i18n'
 import type { Lang } from '../lib/types'
@@ -53,9 +54,89 @@ export default function RegisterPage() {
     bot_username?: string | null
   } | null>(null)
 
+  // Real-time username check state
+  const [usernameStatus, setUsernameStatus] = useState<
+    'idle' | 'checking' | 'available' | 'taken' | 'invalid'
+  >('idle')
+  const [usernameFeedback, setUsernameFeedback] = useState<string>('')
+
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [step])
+
+  // Real-time debounce check for admin username
+  useEffect(() => {
+    const raw = form.username.trim().toLowerCase()
+    if (!raw) {
+      setUsernameStatus('idle')
+      setUsernameFeedback('')
+      return
+    }
+
+    if (raw.length < 3) {
+      setUsernameStatus('invalid')
+      setUsernameFeedback(
+        lang === 'ru'
+          ? 'Минимум 3 символа'
+          : lang === 'en'
+          ? 'Minimum 3 characters'
+          : 'Kamida 3 ta belgi'
+      )
+      return
+    }
+
+    if (['admin', 'superadmin', 'root', 'administrator', 'support'].includes(raw)) {
+      setUsernameStatus('taken')
+      setUsernameFeedback(
+        lang === 'ru'
+          ? 'Этот логин зарезервирован'
+          : lang === 'en'
+          ? 'Reserved by system'
+          : 'Tizim tomonidan band qilingan'
+      )
+      return
+    }
+
+    setUsernameStatus('checking')
+    setUsernameFeedback(
+      lang === 'ru'
+        ? 'Проверка...'
+        : lang === 'en'
+        ? 'Checking...'
+        : 'Tekshirilmoqda...'
+    )
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await checkUsername(raw)
+        if (res.available) {
+          setUsernameStatus('available')
+          setUsernameFeedback(
+            lang === 'ru'
+              ? 'Логин свободен'
+              : lang === 'en'
+              ? 'Username available'
+              : 'Login bo‘sh (foydalanish mumkin)'
+          )
+        } else {
+          setUsernameStatus('taken')
+          setUsernameFeedback(
+            res.message ||
+              (lang === 'ru'
+                ? 'Этот логин уже занят'
+                : lang === 'en'
+                ? 'Username already taken'
+                : 'Ushbu login band qilingan')
+          )
+        }
+      } catch {
+        setUsernameStatus('idle')
+        setUsernameFeedback('')
+      }
+    }, 350)
+
+    return () => clearTimeout(timer)
+  }, [form.username, lang])
 
   // Step 1 Validation -> Next to Step 2
   const handleNextToStep2 = () => {
@@ -103,6 +184,27 @@ export default function RegisterPage() {
           : lang === 'en'
           ? 'Username must be at least 3 characters.'
           : 'Admin taxallusi kamida 3 ta belgidan iborat bo‘lishi kerak.'
+      )
+      return
+    }
+    if (usernameStatus === 'taken' || usernameStatus === 'invalid') {
+      setError(
+        usernameFeedback ||
+          (lang === 'ru'
+            ? 'Указанный логин уже занят. Пожалуйста, выберите другой.'
+            : lang === 'en'
+            ? 'This username is not available. Please choose another.'
+            : 'Ushbu login band qilingan. Iltimos, boshqa login tanlang.')
+      )
+      return
+    }
+    if (usernameStatus === 'checking') {
+      setError(
+        lang === 'ru'
+          ? 'Пожалуйста, подождите проверки логина...'
+          : lang === 'en'
+          ? 'Please wait, checking username...'
+          : 'Iltimos, login tekshirilishini kuting...'
       )
       return
     }
@@ -509,13 +611,33 @@ export default function RegisterPage() {
 
                     {/* Admin Username */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-stone-700 block">
-                        {lang === 'ru'
-                          ? 'Логин для входа *'
-                          : lang === 'en'
-                          ? 'Username *'
-                          : 'Admin login (taxallusi) *'}
-                      </label>
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-semibold text-stone-700 block">
+                          {lang === 'ru'
+                            ? 'Логин для входа *'
+                            : lang === 'en'
+                            ? 'Username *'
+                            : 'Admin login (taxallusi) *'}
+                        </label>
+                        {usernameStatus === 'available' && (
+                          <span className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
+                            <Check className="w-3.5 h-3.5" />
+                            <span>{usernameFeedback}</span>
+                          </span>
+                        )}
+                        {(usernameStatus === 'taken' || usernameStatus === 'invalid') && (
+                          <span className="text-[11px] font-semibold text-red-600 flex items-center gap-1">
+                            <AlertCircle className="w-3.5 h-3.5" />
+                            <span>{usernameFeedback}</span>
+                          </span>
+                        )}
+                        {usernameStatus === 'checking' && (
+                          <span className="text-[11px] font-medium text-stone-400 flex items-center gap-1">
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <span>{usernameFeedback}</span>
+                          </span>
+                        )}
+                      </div>
                       <div className="relative">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 font-mono text-sm">
                           @
@@ -530,8 +652,25 @@ export default function RegisterPage() {
                             })
                           }
                           placeholder="rayhon_admin"
-                          className="w-full pl-9 pr-4 py-3 rounded-xl border border-stone-200 bg-white text-sm text-stone-900 outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900 transition-all placeholder:text-stone-400 font-mono"
+                          className={`w-full pl-9 pr-10 py-3 rounded-xl border bg-white text-sm text-stone-900 outline-none transition-all placeholder:text-stone-400 font-mono ${
+                            usernameStatus === 'available'
+                              ? 'border-emerald-400 focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600'
+                              : usernameStatus === 'taken' || usernameStatus === 'invalid'
+                              ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500'
+                              : 'border-stone-200 focus:border-stone-900 focus:ring-1 focus:ring-stone-900'
+                          }`}
                         />
+                        <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                          {usernameStatus === 'checking' && (
+                            <Loader2 className="w-4 h-4 animate-spin text-stone-400" />
+                          )}
+                          {usernameStatus === 'available' && (
+                            <Check className="w-4 h-4 text-emerald-600" />
+                          )}
+                          {(usernameStatus === 'taken' || usernameStatus === 'invalid') && (
+                            <AlertCircle className="w-4 h-4 text-red-500" />
+                          )}
+                        </div>
                       </div>
                     </div>
 

@@ -63,6 +63,49 @@ class RegisterRestaurantResponse(BaseModel):
     message: str
 
 
+class CheckUsernameResponse(BaseModel):
+    available: bool
+    username: str
+    message: str
+
+
+@router.get("/check-username", response_model=CheckUsernameResponse)
+async def check_username_availability(
+    username: str, db: AsyncSession = Depends(get_db)
+) -> CheckUsernameResponse:
+    """Admin login (username) band yoki bo'shligini real-vaqtda tekshirish."""
+    clean = (username or "").strip().lower()
+    if len(clean) < 3:
+        return CheckUsernameResponse(
+            available=False,
+            username=clean,
+            message="Login kamida 3 ta belgidan iborat bo'lishi kerak.",
+        )
+
+    if clean in {"admin", "superadmin", "root", "administrator", "support"}:
+        return CheckUsernameResponse(
+            available=False,
+            username=clean,
+            message="Ushbu login tizim tomonidan band qilingan.",
+        )
+
+    existing_user = await db.scalar(
+        select(AdminUser).where(func.lower(AdminUser.username) == clean)
+    )
+    if existing_user:
+        return CheckUsernameResponse(
+            available=False,
+            username=clean,
+            message="Ushbu login allaqachon band qilingan.",
+        )
+
+    return CheckUsernameResponse(
+        available=True,
+        username=clean,
+        message="Login bo'sh va foydalanish mumkin.",
+    )
+
+
 @router.post(
     "/register-restaurant",
     response_model=RegisterRestaurantResponse,

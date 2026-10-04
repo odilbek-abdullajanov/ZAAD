@@ -35,6 +35,19 @@ export interface RegisterRestaurantResult {
   message: string
 }
 
+export interface CheckUsernameResult {
+  available: boolean
+  username: string
+  message: string
+}
+
+export async function checkUsername(username: string): Promise<CheckUsernameResult> {
+  const { data } = await api.get<CheckUsernameResult>('/landing/check-username', {
+    params: { username },
+  })
+  return data
+}
+
 export async function registerRestaurant(
   payload: RegisterRestaurantPayload
 ): Promise<RegisterRestaurantResult> {
