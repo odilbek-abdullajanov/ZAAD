@@ -59,6 +59,65 @@ export default function RegisterPage() {
     'idle' | 'checking' | 'available' | 'taken' | 'invalid'
   >('idle')
   const [usernameFeedback, setUsernameFeedback] = useState<string>('')
+  const [phoneTouched, setPhoneTouched] = useState(false)
+  const [passwordTouched, setPasswordTouched] = useState(false)
+
+  // Derived phone validation
+  const phoneClean = form.phone.trim()
+  const phoneDigits = phoneClean.replace(/\D/g, '')
+  const isPhoneValid = phoneDigits.length >= 7 && phoneClean.length >= 7
+  const phoneFeedback = (() => {
+    if (!phoneClean) {
+      if (phoneTouched) {
+        return lang === 'ru'
+          ? 'Пожалуйста, укажите номер телефона'
+          : lang === 'en'
+          ? 'Please enter phone number'
+          : 'Iltimos, telefon raqamingizni kiriting'
+      }
+      return ''
+    }
+    if (phoneDigits.length < 7 || phoneClean.length < 7) {
+      return lang === 'ru'
+        ? 'Минимум 7 цифр'
+        : lang === 'en'
+        ? 'Minimum 7 digits'
+        : 'Kamida 7 ta raqam bo‘lishi kerak'
+    }
+    return lang === 'ru'
+      ? 'Номер корректен'
+      : lang === 'en'
+      ? 'Valid phone number'
+      : 'Raqam to‘g‘ri kiritildi'
+  })()
+
+  // Derived password validation
+  const passwordClean = form.password.trim()
+  const isPasswordValid = passwordClean.length >= 4
+  const passwordFeedback = (() => {
+    if (!passwordClean) {
+      if (passwordTouched) {
+        return lang === 'ru'
+          ? 'Пожалуйста, введите пароль'
+          : lang === 'en'
+          ? 'Please enter password'
+          : 'Iltimos, parol kiriting'
+      }
+      return ''
+    }
+    if (passwordClean.length < 4) {
+      return lang === 'ru'
+        ? 'Минимум 4 символа'
+        : lang === 'en'
+        ? 'Minimum 4 characters'
+        : 'Kamida 4 ta belgi bo‘lishi kerak'
+    }
+    return lang === 'ru'
+      ? 'Пароль принят'
+      : lang === 'en'
+      ? 'Password accepted'
+      : 'Yaroqli parol'
+  })()
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -152,7 +211,8 @@ export default function RegisterPage() {
   // Step 1 Validation -> Next to Step 2
   const handleNextToStep2 = () => {
     setError('')
-    if (!form.restaurant_name.trim()) {
+    const rName = form.restaurant_name.trim()
+    if (!rName) {
       setError(
         lang === 'ru'
           ? 'Пожалуйста, укажите название заведения.'
@@ -162,7 +222,18 @@ export default function RegisterPage() {
       )
       return
     }
-    if (!form.owner_name.trim()) {
+    if (rName.length < 2) {
+      setError(
+        lang === 'ru'
+          ? 'Название заведения должно содержать не менее 2 символов.'
+          : lang === 'en'
+          ? 'Restaurant name must be at least 2 characters.'
+          : 'Restoran nomi kamida 2 ta belgidan iborat bo‘lishi kerak.'
+      )
+      return
+    }
+    const oName = form.owner_name.trim()
+    if (!oName) {
       setError(
         lang === 'ru'
           ? 'Пожалуйста, укажите имя владельца.'
@@ -172,13 +243,26 @@ export default function RegisterPage() {
       )
       return
     }
+    if (oName.length < 2) {
+      setError(
+        lang === 'ru'
+          ? 'Имя владельца должно содержать не менее 2 символов.'
+          : lang === 'en'
+          ? 'Owner name must be at least 2 characters.'
+          : 'Rahbar ismi kamida 2 ta belgidan iborat bo‘lishi kerak.'
+      )
+      return
+    }
     setStep(2)
   }
 
   // Step 2 Validation -> Next to Step 3
   const handleNextToStep3 = async () => {
     setError('')
-    if (!form.phone.trim()) {
+    const phoneTrimmed = form.phone.trim()
+    const digits = phoneTrimmed.replace(/\D/g, '')
+
+    if (!phoneTrimmed) {
       setError(
         lang === 'ru'
           ? 'Пожалуйста, укажите номер телефона.'
@@ -186,6 +270,19 @@ export default function RegisterPage() {
           ? 'Please enter phone number.'
           : 'Iltimos, telefon raqamingizni kiriting.'
       )
+      setPhoneTouched(true)
+      return
+    }
+
+    if (digits.length < 7 || phoneTrimmed.length < 7) {
+      setError(
+        lang === 'ru'
+          ? 'Номер телефона должен содержать минимум 7 цифр.'
+          : lang === 'en'
+          ? 'Phone number must contain at least 7 digits.'
+          : 'Telefon raqami kamida 7 ta raqamdan iborat bo‘lishi kerak (masalan: +998 90 123 45 67).'
+      )
+      setPhoneTouched(true)
       return
     }
 
@@ -264,7 +361,20 @@ export default function RegisterPage() {
       }
     }
 
-    if (!form.password.trim() || form.password.trim().length < 4) {
+    const pass = form.password.trim()
+    if (!pass) {
+      setError(
+        lang === 'ru'
+          ? 'Пожалуйста, введите пароль.'
+          : lang === 'en'
+          ? 'Please enter password.'
+          : 'Iltimos, parol kiriting.'
+      )
+      setPasswordTouched(true)
+      return
+    }
+
+    if (pass.length < 4) {
       setError(
         lang === 'ru'
           ? 'Пароль должен содержать не менее 4 символов.'
@@ -272,8 +382,10 @@ export default function RegisterPage() {
           ? 'Password must be at least 4 characters.'
           : 'Parol kamida 4 ta belgidan iborat bo‘lishi kerak.'
       )
+      setPasswordTouched(true)
       return
     }
+
     setStep(3)
   }
 
@@ -328,8 +440,46 @@ export default function RegisterPage() {
       if (typeof detail === 'string') {
         setError(detail)
       } else if (Array.isArray(detail)) {
-        const msg = detail.map((d: any) => d.msg || d.message || JSON.stringify(d)).join(', ')
-        setError(msg)
+        const formatted = detail.map((d: any) => {
+          const field = Array.isArray(d.loc) ? d.loc[d.loc.length - 1] : ''
+          if (field === 'phone') {
+            return lang === 'ru'
+              ? 'Номер телефона должен содержать минимум 7 цифр.'
+              : lang === 'en'
+              ? 'Phone number must contain at least 7 digits.'
+              : 'Telefon raqami kamida 7 ta raqamdan iborat bo‘lishi kerak.'
+          }
+          if (field === 'username') {
+            return lang === 'ru'
+              ? 'Логин должен содержать не менее 3 символов.'
+              : lang === 'en'
+              ? 'Username must be at least 3 characters.'
+              : 'Admin logini kamida 3 ta belgidan iborat bo‘lishi kerak.'
+          }
+          if (field === 'password') {
+            return lang === 'ru'
+              ? 'Пароль должен содержать не менее 4 символов.'
+              : lang === 'en'
+              ? 'Password must be at least 4 characters.'
+              : 'Parol kamida 4 ta belgidan iborat bo‘lishi kerak.'
+          }
+          if (field === 'restaurant_name') {
+            return lang === 'ru'
+              ? 'Название заведения должно содержать не менее 2 символов.'
+              : lang === 'en'
+              ? 'Restaurant name must be at least 2 characters.'
+              : 'Restoran nomi kamida 2 ta belgidan iborat bo‘lishi kerak.'
+          }
+          if (field === 'owner_name') {
+            return lang === 'ru'
+              ? 'Имя владельца должно содержать не менее 2 символов.'
+              : lang === 'en'
+              ? 'Owner name must be at least 2 characters.'
+              : 'Rahbar ismi kamida 2 ta belgidan iborat bo‘lishi kerak.'
+          }
+          return d.msg || d.message || JSON.stringify(d)
+        })
+        setError(formatted.join('. '))
       } else if (err?.message) {
         setError(err.message)
       } else {
@@ -648,19 +798,45 @@ export default function RegisterPage() {
                   <div className="space-y-4">
                     {/* Phone */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-stone-700 block">
-                        {lang === 'ru'
-                          ? 'Номер телефона *'
-                          : lang === 'en'
-                          ? 'Phone Number *'
-                          : 'Telefon raqam *'}
-                      </label>
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-semibold text-stone-700 block">
+                          {lang === 'ru'
+                            ? 'Номер телефона *'
+                            : lang === 'en'
+                            ? 'Phone Number *'
+                            : 'Telefon raqam *'}
+                        </label>
+                        {phoneFeedback && (
+                          <span
+                            className={`text-[11px] font-semibold flex items-center gap-1 ${
+                              isPhoneValid ? 'text-emerald-600' : 'text-red-600'
+                            }`}
+                          >
+                            {isPhoneValid ? (
+                              <Check className="w-3.5 h-3.5" />
+                            ) : (
+                              <AlertCircle className="w-3.5 h-3.5" />
+                            )}
+                            <span>{phoneFeedback}</span>
+                          </span>
+                        )}
+                      </div>
                       <input
                         type="tel"
                         value={form.phone}
-                        onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                        onBlur={() => setPhoneTouched(true)}
+                        onChange={(e) => {
+                          setError('')
+                          setForm({ ...form, phone: e.target.value })
+                        }}
                         placeholder="+998 90 123 45 67"
-                        className="w-full px-4 py-3 rounded-xl border border-stone-200 bg-white text-sm text-stone-900 outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900 transition-all placeholder:text-stone-400 font-mono"
+                        className={`w-full px-4 py-3 rounded-xl border bg-white text-sm text-stone-900 outline-none transition-all placeholder:text-stone-400 font-mono ${
+                          (phoneClean.length > 0 && !isPhoneValid) || (phoneTouched && !isPhoneValid)
+                            ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500'
+                            : isPhoneValid
+                            ? 'border-emerald-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500'
+                            : 'border-stone-200 focus:border-stone-900 focus:ring-1 focus:ring-stone-900'
+                        }`}
                         autoFocus
                       />
                     </div>
@@ -750,16 +926,42 @@ export default function RegisterPage() {
 
                     {/* Password */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-stone-700 block">
-                        {lang === 'ru' ? 'Пароль *' : lang === 'en' ? 'Password *' : 'Parol *'}
-                      </label>
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-semibold text-stone-700 block">
+                          {lang === 'ru' ? 'Пароль *' : lang === 'en' ? 'Password *' : 'Parol *'}
+                        </label>
+                        {passwordFeedback && (
+                          <span
+                            className={`text-[11px] font-semibold flex items-center gap-1 ${
+                              isPasswordValid ? 'text-emerald-600' : 'text-red-600'
+                            }`}
+                          >
+                            {isPasswordValid ? (
+                              <Check className="w-3.5 h-3.5" />
+                            ) : (
+                              <AlertCircle className="w-3.5 h-3.5" />
+                            )}
+                            <span>{passwordFeedback}</span>
+                          </span>
+                        )}
+                      </div>
                       <div className="relative">
                         <input
                           type={showPassword ? 'text' : 'password'}
                           value={form.password}
-                          onChange={(e) => setForm({ ...form, password: e.target.value })}
+                          onBlur={() => setPasswordTouched(true)}
+                          onChange={(e) => {
+                            setError('')
+                            setForm({ ...form, password: e.target.value })
+                          }}
                           placeholder="••••••••"
-                          className="w-full px-4 py-3 pr-12 rounded-xl border border-stone-200 bg-white text-sm text-stone-900 outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900 transition-all placeholder:text-stone-400"
+                          className={`w-full px-4 py-3 pr-12 rounded-xl border bg-white text-sm text-stone-900 outline-none transition-all placeholder:text-stone-400 ${
+                            (passwordClean.length > 0 && !isPasswordValid) || (passwordTouched && !isPasswordValid)
+                              ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500'
+                              : isPasswordValid
+                              ? 'border-emerald-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500'
+                              : 'border-stone-200 focus:border-stone-900 focus:ring-1 focus:ring-stone-900'
+                          }`}
                         />
                         <button
                           type="button"
@@ -789,7 +991,7 @@ export default function RegisterPage() {
 
                     <button
                       type="button"
-                      disabled={usernameStatus === 'taken' || usernameStatus === 'invalid' || usernameStatus === 'checking'}
+                      disabled={usernameStatus === 'checking'}
                       onClick={handleNextToStep3}
                       className="flex-1 py-3.5 rounded-xl bg-stone-900 hover:bg-black text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
