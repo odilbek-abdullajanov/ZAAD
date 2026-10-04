@@ -10,12 +10,14 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        target: process.env.VITE_BACKEND_TARGET || 'https://zaad.uz',
         changeOrigin: true,
+        secure: false,
       },
       '/uploads': {
-        target: 'http://localhost:8000',
+        target: process.env.VITE_BACKEND_TARGET || 'https://zaad.uz',
         changeOrigin: true,
+        secure: false,
       },
     },
   },

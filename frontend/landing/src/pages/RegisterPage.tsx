@@ -62,6 +62,7 @@ export default function RegisterPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0)
+    setError('')
   }, [step])
 
   // Real-time debounce check for admin username
@@ -165,7 +166,7 @@ export default function RegisterPage() {
   }
 
   // Step 2 Validation -> Next to Step 3
-  const handleNextToStep3 = () => {
+  const handleNextToStep3 = async () => {
     setError('')
     if (!form.phone.trim()) {
       setError(
@@ -177,7 +178,9 @@ export default function RegisterPage() {
       )
       return
     }
-    if (!form.username.trim() || form.username.trim().length < 3) {
+
+    const rawUsername = form.username.trim().toLowerCase()
+    if (!rawUsername || rawUsername.length < 3) {
       setError(
         lang === 'ru'
           ? 'Логин должен содержать не менее 3 символов.'
@@ -187,6 +190,7 @@ export default function RegisterPage() {
       )
       return
     }
+
     if (usernameStatus === 'taken' || usernameStatus === 'invalid') {
       setError(
         usernameFeedback ||
@@ -198,16 +202,31 @@ export default function RegisterPage() {
       )
       return
     }
-    if (usernameStatus === 'checking') {
-      setError(
-        lang === 'ru'
-          ? 'Пожалуйста, подождите проверки логина...'
-          : lang === 'en'
-          ? 'Please wait, checking username...'
-          : 'Iltimos, login tekshirilishini kuting...'
-      )
-      return
+
+    // Direct synchronous check if not already verified
+    if (usernameStatus !== 'available') {
+      try {
+        const check = await checkUsername(rawUsername)
+        if (!check.available) {
+          setUsernameStatus('taken')
+          setUsernameFeedback(check.message)
+          setError(check.message)
+          return
+        } else {
+          setUsernameStatus('available')
+          setUsernameFeedback(
+            lang === 'ru'
+              ? 'Логин свободен'
+              : lang === 'en'
+              ? 'Username available'
+              : 'Login bo‘sh (foydalanish mumkin)'
+          )
+        }
+      } catch (e) {
+        console.error('Username check error:', e)
+      }
     }
+
     if (!form.password.trim() || form.password.trim().length < 4) {
       setError(
         lang === 'ru'
@@ -715,8 +734,9 @@ export default function RegisterPage() {
 
                     <button
                       type="button"
+                      disabled={usernameStatus === 'taken' || usernameStatus === 'invalid' || usernameStatus === 'checking'}
                       onClick={handleNextToStep3}
-                      className="flex-1 py-3.5 rounded-xl bg-stone-900 hover:bg-black text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.99]"
+                      className="flex-1 py-3.5 rounded-xl bg-stone-900 hover:bg-black text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <span>
                         {lang === 'ru'
