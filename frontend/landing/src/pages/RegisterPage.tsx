@@ -67,7 +67,9 @@ export default function RegisterPage() {
 
   // Real-time debounce check for admin username
   useEffect(() => {
+    let isCancelled = false
     const raw = form.username.trim().toLowerCase()
+
     if (!raw) {
       setUsernameStatus('idle')
       setUsernameFeedback('')
@@ -110,14 +112,17 @@ export default function RegisterPage() {
     const timer = setTimeout(async () => {
       try {
         const res = await checkUsername(raw)
+        if (isCancelled) return
+        if (form.username.trim().toLowerCase() !== raw) return
+
         if (res.available) {
           setUsernameStatus('available')
           setUsernameFeedback(
             lang === 'ru'
-              ? 'Логин свободен'
+              ? 'Логин свободен (доступен)'
               : lang === 'en'
               ? 'Username available'
-              : 'Login bo‘sh (foydalanish mumkin)'
+              : 'Login band emas (foydalanish mumkin)'
           )
         } else {
           setUsernameStatus('taken')
@@ -131,12 +136,17 @@ export default function RegisterPage() {
           )
         }
       } catch {
-        setUsernameStatus('idle')
-        setUsernameFeedback('')
+        if (!isCancelled) {
+          setUsernameStatus('idle')
+          setUsernameFeedback('')
+        }
       }
-    }, 350)
+    }, 300)
 
-    return () => clearTimeout(timer)
+    return () => {
+      isCancelled = true
+      clearTimeout(timer)
+    }
   }, [form.username, lang])
 
   // Step 1 Validation -> Next to Step 2
@@ -180,13 +190,40 @@ export default function RegisterPage() {
     }
 
     const rawUsername = form.username.trim().toLowerCase()
-    if (!rawUsername || rawUsername.length < 3) {
+    if (!rawUsername) {
+      setError(
+        lang === 'ru'
+          ? 'Пожалуйста, введите логин администратора.'
+          : lang === 'en'
+          ? 'Please enter admin username.'
+          : 'Iltimos, admin loginini kiriting.'
+      )
+      setUsernameStatus('invalid')
+      setUsernameFeedback(
+        lang === 'ru'
+          ? 'Пожалуйста, введите логин'
+          : lang === 'en'
+          ? 'Please enter username'
+          : 'Iltimos, login kiriting'
+      )
+      return
+    }
+
+    if (rawUsername.length < 3) {
       setError(
         lang === 'ru'
           ? 'Логин должен содержать не менее 3 символов.'
           : lang === 'en'
           ? 'Username must be at least 3 characters.'
           : 'Admin taxallusi kamida 3 ta belgidan iborat bo‘lishi kerak.'
+      )
+      setUsernameStatus('invalid')
+      setUsernameFeedback(
+        lang === 'ru'
+          ? 'Минимум 3 символа'
+          : lang === 'en'
+          ? 'Minimum 3 characters'
+          : 'Kamida 3 ta belgi'
       )
       return
     }
@@ -216,10 +253,10 @@ export default function RegisterPage() {
           setUsernameStatus('available')
           setUsernameFeedback(
             lang === 'ru'
-              ? 'Логин свободен'
+              ? 'Логин свободен (доступен)'
               : lang === 'en'
               ? 'Username available'
-              : 'Login bo‘sh (foydalanish mumkin)'
+              : 'Login band emas (foydalanish mumkin)'
           )
         }
       } catch (e) {
@@ -664,12 +701,30 @@ export default function RegisterPage() {
                         <input
                           type="text"
                           value={form.username}
-                          onChange={(e) =>
+                          onBlur={() => {
+                            if (!form.username.trim()) {
+                              setUsernameStatus('invalid')
+                              setUsernameFeedback(
+                                lang === 'ru'
+                                  ? 'Пожалуйста, введите логин'
+                                  : lang === 'en'
+                                  ? 'Please enter username'
+                                  : 'Iltimos, login kiriting'
+                              )
+                            }
+                          }}
+                          onChange={(e) => {
+                            setError('')
+                            const val = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '')
                             setForm({
                               ...form,
-                              username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''),
+                              username: val,
                             })
-                          }
+                            if (!val.trim()) {
+                              setUsernameStatus('idle')
+                              setUsernameFeedback('')
+                            }
+                          }}
                           placeholder="rayhon_admin"
                           className={`w-full pl-9 pr-10 py-3 rounded-xl border bg-white text-sm text-stone-900 outline-none transition-all placeholder:text-stone-400 font-mono ${
                             usernameStatus === 'available'
