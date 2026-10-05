@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
-import { Printer, X, Check, FileText } from 'lucide-react'
+import { Printer, X, Check, FileText, Download } from 'lucide-react'
+import html2canvas from 'html2canvas'
+import jsPDF from 'jspdf'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { type Order, type Restaurant, type CashierShift } from '@/lib/api'
@@ -56,6 +58,47 @@ export function PosReceiptModal({
         .catch(() => setQrCodeUrl(''))
     }
   }, [open, type, order, restaurant])
+
+  const [isDownloading, setIsDownloading] = useState(false)
+
+  const handleDownload = async () => {
+    const receiptEl = document.getElementById('printable-receipt')
+    if (!receiptEl) return
+    setIsDownloading(true)
+    try {
+      const canvas = await html2canvas(receiptEl, {
+        scale: 3,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        logging: false,
+      })
+
+      const fileName = order ? `Chek-#${order.order_number}` : 'Chek'
+
+      if (selectedWidth === 'a4') {
+        const imgData = canvas.toDataURL('image/png')
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: 'a4',
+        })
+        const imgProps = pdf.getImageProperties(imgData)
+        const pdfWidth = pdf.internal.pageSize.getWidth() - 20
+        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width
+        pdf.addImage(imgData, 'PNG', 10, 10, pdfWidth, pdfHeight)
+        pdf.save(`${fileName}.pdf`)
+      } else {
+        const link = document.createElement('a')
+        link.download = `${fileName}.png`
+        link.href = canvas.toDataURL('image/png')
+        link.click()
+      }
+    } catch (err) {
+      console.error('Chekni yuklashda xatolik:', err)
+    } finally {
+      setIsDownloading(false)
+    }
+  }
 
   const handlePrint = () => {
     const receiptEl = document.getElementById('printable-receipt')
@@ -794,14 +837,24 @@ export function PosReceiptModal({
         </div>
 
         {/* Modal Action Buttons */}
-        <div className="flex gap-2 pt-3 border-t border-stone-200 dark:border-stone-800">
+        <div className="flex items-center gap-2 pt-3 border-t border-stone-200 dark:border-stone-800">
           <Button
             type="button"
             variant="outline"
-            className="flex-1 rounded-xl text-xs font-bold"
+            className="px-3.5 rounded-xl text-xs font-bold"
             onClick={() => onOpenChange(false)}
           >
             Yopish
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isDownloading}
+            className="flex-1 bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 border-stone-300 dark:border-stone-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all text-stone-900 dark:text-stone-100 shadow-sm"
+            onClick={handleDownload}
+          >
+            <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span>{isDownloading ? 'Yuklanmoqda...' : 'Chekni yuklash'}</span>
           </Button>
           <Button
             type="button"
