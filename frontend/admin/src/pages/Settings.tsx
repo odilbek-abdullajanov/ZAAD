@@ -77,8 +77,7 @@ export function SettingsPage() {
   const qc = useQueryClient()
   
   // Tab state
-  const [activeTab, setActiveTab] = useState<'general' | 'portals' | 'gallery' | 'waiters' | 'payments'>('general')
-  const [rightPanelTab, setRightPanelTab] = useState<'portals' | 'gallery' | 'waiters'>('portals')
+  const [activeTab, setActiveTab] = useState<'general' | 'portals' | 'gallery' | 'payments'>('general')
 
   // Payments State
   const [payments, setPayments] = useState({
@@ -163,51 +162,6 @@ export function SettingsPage() {
   const [newCaption, setNewCaption] = useState('')
   const [newType, setNewType] = useState('interior')
 
-  // Waiters tab states
-  const [waiterQrUrl, setWaiterQrUrl] = useState('')
-
-  // Waiters queries/mutations
-  const { data: waiters = [] } = useQuery<Waiter[]>({
-    queryKey: ['waiters'],
-    queryFn: async () => (await api.get<Waiter[]>('/admin/waiters')).data,
-    enabled: activeTab === 'waiters' || activeTab === 'general',
-  })
-
-  const { data: waiterConfig } = useQuery<WaiterConfig>({
-    queryKey: ['waiter-config'],
-    queryFn: async () => (await api.get<WaiterConfig>('/admin/waiters/config')).data,
-    enabled: activeTab === 'waiters' || activeTab === 'general',
-  })
-
-  const removeWaiter = useMutation({
-    mutationFn: async (id: string) => {
-      await api.delete(`/admin/waiters/${id}`)
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['waiters'] }),
-  })
-
-  const regenerateJoinCode = useMutation({
-    mutationFn: async () => {
-      await api.post('/admin/waiters/config/regenerate')
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['waiter-config'] }),
-  })
-
-  const waiterBotLink = waiterConfig?.bot_username
-    ? `https://t.me/${waiterConfig.bot_username}`
-    : ''
-
-  useEffect(() => {
-    if (waiterBotLink) {
-      QRCode.toDataURL(waiterBotLink, {
-        width: 512,
-        margin: 2,
-        color: { dark: '#1C1917', light: '#FDFCF8' },
-      })
-        .then(setWaiterQrUrl)
-        .catch((err) => console.error('Waiter QR generate error:', err))
-    }
-  }, [waiterBotLink])
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
@@ -426,24 +380,6 @@ export function SettingsPage() {
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('waiters')}
-          className={cn(
-            'inline-flex items-center gap-2 py-2 px-4 text-xs sm:text-sm rounded-xl transition-all font-outfit shrink-0',
-            activeTab === 'waiters'
-              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
-              : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
-          )}
-        >
-          <Users className="h-4 w-4" />
-          <span>Ofitsiantlar</span>
-          {waiters.length > 0 && (
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-stone-200 dark:bg-stone-800 text-[#292524] dark:text-[#FFB7B2]">
-              {waiters.length}
-            </span>
-          )}
-        </button>
 
         <button
           type="button"
@@ -590,49 +526,6 @@ export function SettingsPage() {
                         </p>
                       </div>
 
-                      <div className="space-y-1.5">
-                        <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Ofitsiantlar boti tokeni</Label>
-                        <Input 
-                          type="password"
-                          value={r.waiter_bot_token || ''} 
-                          onChange={(e) => setR({ ...r, waiter_bot_token: e.target.value })} 
-                          placeholder="Waiter BotToken (masalan, 987654:XYZ...)"
-                          className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] font-mono text-xs"
-                        />
-                        {r.waiter_bot_username && (
-                          <div className="text-xs text-[#292524] dark:text-[#FFB7B2] font-semibold">
-                            Ofitsiantlar boti ulandi: <a href={`https://t.me/${r.waiter_bot_username}`} target="_blank" rel="noreferrer" className="underline">@{r.waiter_bot_username}</a>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Deposit Card Details */}
-                  <div className="border-t border-stone-100 dark:border-stone-800 pt-4 mt-4 space-y-4">
-                    <h3 className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8]">Bron Depoziti Karta Ma'lumotlari</h3>
-                    <p className="text-[11px] text-stone-500">
-                      Mijoz WebApp orqali bron qilayotganda depozit to'lash uchun karta raqami (masalan 8600 •••• •••• 1234) va ism-familiyangizning bosh harflari (A. B.) xavfsiz ko'rsatiladi.
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
-                        <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Karta raqami (Uzcard / Humo)</Label>
-                        <Input 
-                          value={r.card_number || ''} 
-                          onChange={(e) => setR({ ...r, card_number: e.target.value })} 
-                          placeholder="8600 0000 0000 0000"
-                          className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] text-xs font-mono"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Karta egasining ism-sharifi</Label>
-                        <Input 
-                          value={r.card_holder || ''} 
-                          onChange={(e) => setR({ ...r, card_holder: e.target.value })} 
-                          placeholder="Azizbek Aliyev"
-                          className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2] text-xs"
-                        />
-                      </div>
                     </div>
                   </div>
 
@@ -1246,159 +1139,6 @@ export function SettingsPage() {
         </div>
       )}
 
-      {/* ========================================================
-          TAB 3: WAITERS
-          ======================================================== */}
-      {activeTab === 'waiters' && (
-        <div className="space-y-6">
-          <Card className="rounded-[2rem] border border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm">
-            <CardHeader>
-              <CardTitle className="text-xl font-bold flex items-center gap-2 text-[#292524] dark:text-[#FDFCF8]">
-                <Users className="h-5 w-5 text-[#292524] dark:text-[#FFB7B2]" />
-                Ofitsiantlarni ulash
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                <div className="space-y-4">
-                  <p className="text-sm text-[#78716C] dark:text-[#A8A29E] leading-relaxed">
-                    Yangi ofitsiantlarni botga ulanishlari uchun ularga bot havolasini yuboring va quyidagi <b>Oshxona ulanish kodi</b>ni kiriting.
-                  </p>
-                  
-                  {waiterBotLink ? (
-                    <div className="space-y-2">
-                      <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Ofitsiantlar Telegram Boti</Label>
-                      <div className="flex gap-2">
-                        <Input value={waiterBotLink} readOnly className="font-mono text-xs select-all rounded-2xl border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900" />
-                        <Button 
-                          onClick={() => {
-                            navigator.clipboard.writeText(waiterBotLink)
-                            alert("Havola nusxalandi!")
-                          }}
-                          variant="secondary"
-                          size="sm"
-                          className="rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800 text-[#292524] dark:text-[#FDFCF8]"
-                        >
-                          Nusxalash
-                        </Button>
-                      </div>
-                      <a 
-                        href={waiterBotLink} 
-                        target="_blank" 
-                        rel="noreferrer"
-                        className="inline-block text-xs font-bold text-[#292524] dark:text-[#FFB7B2] hover:underline"
-                      >
-                        Botni Telegram'da ochish ↗
-                      </a>
-                    </div>
-                  ) : (
-                    <div className="text-sm text-[#78716C] dark:text-[#A8A29E]">Ofitsiant bot tokenini sozlang (WAITER_BOT_TOKEN va WAITER_BOT_USERNAME)</div>
-                  )}
-
-                  {waiterConfig?.join_code && (
-                    <div className="space-y-2 pt-3 border-t border-stone-100 dark:border-stone-800">
-                      <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">Oshxona ulanish kodi</Label>
-                      <div className="flex gap-2 items-center">
-                        <span className="font-mono text-2xl font-bold tracking-wider bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2] px-4 py-1.5 rounded-2xl border border-[#FFB7B2]/40 shadow-soft-sm">
-                          {waiterConfig.join_code}
-                        </span>
-                        <Button
-                          onClick={() => {
-                            navigator.clipboard.writeText(waiterConfig.join_code || '')
-                            alert("Kod nusxalandi!")
-                          }}
-                          variant="outline"
-                          size="sm"
-                          className="rounded-2xl border-stone-200 dark:border-stone-700"
-                        >
-                          Nusxalash
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            if (confirm("Ulanish kodini yangilamoqchimisiz? Eski kod o'z kuchini yo'qotadi.")) {
-                              regenerateJoinCode.mutate()
-                            }
-                          }}
-                          variant="ghost"
-                          size="sm"
-                          className="text-[#78716C] hover:text-[#292524] dark:hover:text-[#FFB7B2] font-semibold"
-                          disabled={regenerateJoinCode.isPending}
-                        >
-                          {regenerateJoinCode.isPending ? '...' : 'Yangilash'}
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-col items-center justify-center p-4 border border-stone-200 dark:border-stone-800 rounded-3xl bg-stone-50 dark:bg-stone-900">
-                  {waiterQrUrl ? (
-                    <div className="text-center space-y-2">
-                      <img src={waiterQrUrl} alt="QR Code" className="w-44 h-44 rounded-2xl border border-stone-200 dark:border-stone-700 bg-white p-2 shadow-soft-sm" />
-                      <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Telefon kamerasi orqali skanerlang</p>
-                    </div>
-                  ) : (
-                    <div className="w-44 h-44 rounded-2xl bg-stone-200 dark:bg-stone-800 animate-pulse flex items-center justify-center text-xs text-stone-400">
-                      QR kod...
-                    </div>
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="space-y-4">
-            <h2 className="text-lg font-bold text-[#292524] dark:text-[#FDFCF8]">Ulangan ofitsiantlar ({waiters.length})</h2>
-            
-            {waiters.length === 0 ? (
-              <Card className="rounded-[2rem] border border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm">
-                <CardContent className="py-12 text-center text-[#78716C] dark:text-[#A8A29E]">
-                  <Users className="h-12 w-12 mx-auto mb-3 opacity-30 text-[#FFB7B2]" />
-                  <p className="font-bold text-base text-[#292524] dark:text-[#FDFCF8]">Hozircha ofitsiantlar ulanmagan</p>
-                  <p className="text-xs mt-1 text-[#78716C] dark:text-[#A8A29E]">Ofitsiantlar botni faollashtirgach ro'yxatda paydo bo'ladi.</p>
-                </CardContent>
-              </Card>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {waiters.map((waiter) => (
-                  <Card key={waiter.id} className="rounded-[1.75rem] border border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm hover:shadow-soft-md transition-shadow">
-                    <CardContent className="p-4 flex items-center justify-between gap-4">
-                      <div className="space-y-1">
-                        <p className="font-bold text-sm text-[#292524] dark:text-white">{waiter.full_name}</p>
-                        {waiter.phone && (
-                          <p className="text-xs text-[#78716C] dark:text-[#A8A29E] font-medium">📞 {waiter.phone}</p>
-                        )}
-                        {waiter.username && (
-                          <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">@{waiter.username}</p>
-                        )}
-                        <div className="flex items-center gap-2 mt-1">
-                          <span className={`w-2 h-2 rounded-full ${waiter.is_active ? 'bg-[#FF857F]' : 'bg-stone-400'}`} />
-                          <span className="text-[10px] font-semibold text-[#78716C] dark:text-[#A8A29E] uppercase">
-                            {waiter.is_active ? 'Faol' : 'Nofaol'}
-                          </span>
-                          <span className="text-[10px] text-[#78716C] dark:text-[#A8A29E]">• {waiter.language.toUpperCase()}</span>
-                        </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl shrink-0"
-                        onClick={() => {
-                          if (confirm('Ushbu ofitsiantni oʻchirish (tizimdan uzish) ni tasdiqlaysizmi?')) {
-                            removeWaiter.mutate(waiter.id)
-                          }
-                        }}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* ========================================================
           TAB 5: PAYMENT GATEWAYS (PAYME, CLICK, UZUM PAY)
