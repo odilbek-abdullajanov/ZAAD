@@ -73,7 +73,19 @@ export default function CheckReceiptPage() {
     setLoading(true)
     setError(null)
     try {
-      const data = await verifyReceipt(id.trim())
+      let cleanId = id.trim()
+      if (cleanId.includes('/check/')) {
+        cleanId = cleanId.split('/check/').pop()?.split('?')[0] || cleanId
+      } else if (cleanId.includes('/chek/')) {
+        cleanId = cleanId.split('/chek/').pop()?.split('?')[0] || cleanId
+      }
+      if (cleanId.startsWith('ZAAD_RECEIPT:') || cleanId.includes('_SUM:')) {
+        const numMatch = cleanId.match(/#?(\d+)/)
+        if (numMatch) {
+          cleanId = numMatch[1]
+        }
+      }
+      const data = await verifyReceipt(cleanId)
       setReceipt(data)
     } catch (err: any) {
       console.error('Check receipt error:', err)
@@ -414,9 +426,9 @@ export default function CheckReceiptPage() {
                 <span>Chop etish / Saqlash</span>
               </button>
 
-              {receipt.restaurant?.slug && (
+              {receipt.restaurant?.id && (
                 <a
-                  href={`https://menu.zaad.uz/r/${receipt.restaurant.slug}`}
+                  href={`https://menu.zaad.uz/r/${receipt.restaurant.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex-1 py-3 px-4 bg-stone-100 hover:bg-stone-200 border border-stone-200 text-stone-800 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-all"

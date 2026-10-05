@@ -1,4 +1,5 @@
 import logging
+import re
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -423,80 +424,106 @@ async def verify_receipt(
     Chek haqiqiyligini tekshirish (QR-kod orqali olingan ID yoki chek raqami).
     Ochiq (public) API - mijozlar kamerada QR kodni skaner qilganda ishlaydi.
     """
-    order = None
-
-    # 1. UUID orqali qidirish
     try:
-        order_uuid = UUID(identifier.strip())
-        res = await db.execute(select(Order).where(Order.id == order_uuid))
-        order = res.scalar_one_or_none()
-    except (ValueError, TypeError):
-        pass
+        raw_id = identifier.strip()
+        order = None
 
-    # 2. Agar UUID bo'lmasa, raqam bo'yicha qidirish (#8 yoki 8)
-    clean_id = identifier.strip().lstrip("#")
-    if not order and clean_id.isdigit():
-        num = int(clean_id)
-        res = await db.execute(
-            select(Order)
-            .where(Order.order_number == num)
-            .order_by(Order.created_at.desc())
-        )
-        order = res.scalars().first()
+        # 1. Agar UUID bo'lsa
+        try:
+            order_uuid = UUID(raw_id)
+            res = await db.execute(select(Order).where(Order.id == order_uuid))
+            order = res.scalar_one_or_none()
+        except (ValueError, TypeError):
+            pass
 
-    if not order:
+        # 2. Agar legacy format bo'lsa (ZAAD_RECEIPT:#8...) yoki oddiy chek raqami (#8, 8)
+        if not order:
+            digits = re.findall(r"\d+", raw_id)
+            if digits:
+                num = int(digits[0])
+                res = await db.execute(
+                    select(Order)
+                    .where(Order.order_number == num)
+                    .order_by(Order.created_at.desc())
+                )
+                order = res.scalars().first()
+
+        if not order:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Ushbu raqamli chek tizimda topilmadi yoki chek kodi haqiqiy emas.",
+            )
+
+        # Restoran ma'lumotlari
+        resto = None
+        if order.restaurant_id:
+            resto_res = await db.execute(
+                select(Restaurant).where(Restaurant.id == order.restaurant_id)
+            )
+            resto = resto_res.scalar_one_or_none()
+
+        # Stol va xona ma'lumotlari
+        table_num = None
+        if order.table_id:
+            t_res = await db.execute(select(Table).where(Table.id == order.table_id))
+            t = t_res.scalar_one_or_none()
+            if t:
+                table_num = t.number
+
+        room_name = None
+        if order.room_id:
+            r_res = await db.execute(select(Room).where(Room.id == order.room_id))
+            r = r_res.scalar_one_or_none()
+            if r:
+                room_name = r.name
+
+        clean_items = []
+        for it in (order.items or []):
+            if isinstance(it, dict):
+                qty = int(it.get("qty", 1))
+                price = float(it.get("price", 0))
+                total = float(it.get("total", price * qty))
+                clean_items.append({
+                    "name_uz": it.get("name_uz") or it.get("name") or "Taom",
+                    "qty": qty,
+                    "price": price,
+                    "total": total,
+                    "note": it.get("note"),
+                })
+
+        return {
+            "valid": True,
+            "id": str(order.id),
+            "order_number": order.order_number,
+            "created_at": order.created_at.isoformat() if order.created_at else None,
+            "paid_at": order.paid_at.isoformat() if order.paid_at else None,
+            "is_paid": bool(order.is_paid),
+            "status": order.status.value if hasattr(order.status, "value") else str(order.status or "completed"),
+            "service_type": order.service_type.value if hasattr(order.service_type, "value") else str(order.service_type or "waiter"),
+            "payment_method": order.payment_method.value if order.payment_method and hasattr(order.payment_method, "value") else (str(order.payment_method) if order.payment_method else "cash"),
+            "customer_name": order.customer_name or "Mijoz",
+            "table_number": table_num,
+            "room_name": room_name,
+            "note": order.note,
+            "items": clean_items,
+            "total_amount": float(order.total_amount or 0),
+            "discount_amount": float(order.discount_amount or 0),
+            "service_fee_amount": float(order.service_fee_amount or 0),
+            "service_fee_percent": float(order.service_fee_percent or 0),
+            "restaurant": {
+                "id": str(resto.id) if resto else None,
+                "name": resto.name if resto else "ZAAD Restoran",
+                "address": resto.address if resto else None,
+                "phone": resto.phone if resto else None,
+                "logo_url": resto.logo_url if resto else None,
+            } if resto else None,
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception(f"verify_receipt error for '{identifier}': {exc}")
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Chek topilmadi yoki haqiqiy emas",
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Chek ma'lumotlarini yuklashda ichki xatolik: {str(exc)}",
         )
-
-    # Restoran ma'lumotlari
-    resto_res = await db.execute(
-        select(Restaurant).where(Restaurant.id == order.restaurant_id)
-    )
-    resto = resto_res.scalar_one_or_none()
-
-    # Stol va xona ma'lumotlari
-    table_num = None
-    if order.table_id:
-        t_res = await db.execute(select(Table).where(Table.id == order.table_id))
-        t = t_res.scalar_one_or_none()
-        if t:
-            table_num = t.number
-
-    room_name = None
-    if order.room_id:
-        r_res = await db.execute(select(Room).where(Room.id == order.room_id))
-        r = r_res.scalar_one_or_none()
-        if r:
-            room_name = r.name
-
-    return {
-        "valid": True,
-        "id": str(order.id),
-        "order_number": order.order_number,
-        "created_at": order.created_at.isoformat() if order.created_at else None,
-        "paid_at": order.paid_at.isoformat() if order.paid_at else None,
-        "is_paid": order.is_paid,
-        "status": order.status.value if hasattr(order.status, "value") else str(order.status),
-        "service_type": order.service_type.value if hasattr(order.service_type, "value") else str(order.service_type),
-        "payment_method": order.payment_method.value if order.payment_method and hasattr(order.payment_method, "value") else (str(order.payment_method) if order.payment_method else "cash"),
-        "customer_name": order.customer_name or "Mijoz",
-        "table_number": table_num,
-        "room_name": room_name,
-        "note": order.note,
-        "items": order.items or [],
-        "total_amount": float(order.total_amount),
-        "discount_amount": float(order.discount_amount or 0),
-        "service_fee_amount": float(order.service_fee_amount or 0),
-        "service_fee_percent": float(order.service_fee_percent or 0),
-        "restaurant": {
-            "id": str(resto.id) if resto else None,
-            "name": resto.name if resto else "ZAAD Restoran",
-            "slug": resto.slug if resto else "resto",
-            "address": resto.address if resto else None,
-            "phone": resto.phone if resto else None,
-            "logo_url": resto.logo_url if resto else None,
-        } if resto else None,
-    }
 
