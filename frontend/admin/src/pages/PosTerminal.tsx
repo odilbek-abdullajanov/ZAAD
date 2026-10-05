@@ -12,7 +12,7 @@ import {
   Smartphone,
   CheckCircle2,
   Clock,
-  Sparkles,
+  ShoppingBag,
   Users,
   Grid3X3,
   ListOrdered,
@@ -59,7 +59,8 @@ export function PosTerminal() {
   const cashierName = me?.full_name || me?.username || 'Kassir'
 
   // View state
-  const [activeTab, setActiveTab] = useState<'tables' | 'quick' | 'history'>('tables')
+  const [activeTab, setActiveTab] = useState<'pos' | 'history'>('pos')
+  const [posSubView, setPosSubView] = useState<'floor' | 'menu'>('floor')
   const [selectedRoom, setSelectedRoom] = useState<string>('all')
   const [tableSearch, setTableSearch] = useState('')
   const [menuSearch, setMenuSearch] = useState('')
@@ -118,7 +119,8 @@ export function PosTerminal() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
         e.preventDefault()
-        setActiveTab('quick')
+        setActiveTab('pos')
+        setPosSubView('menu')
         setTimeout(() => searchInputRef.current?.focus(), 100)
       }
     }
@@ -313,6 +315,8 @@ export function PosTerminal() {
       name: `Stol #${table.number}${table.room_name ? ` (${table.room_name})` : ''}`,
       number: table.number,
     })
+    setActiveTab('pos')
+    setPosSubView('menu')
 
     if (table.active_order_id) {
       // Find full order details
@@ -350,7 +354,8 @@ export function PosTerminal() {
     setCartPlace({ type: 'quick', name: 'Tezkor Savdo (Olib ketish)' })
     setExistingOrderId(null)
     setCartItems({})
-    setActiveTab('quick')
+    setActiveTab('pos')
+    setPosSubView('menu')
   }
 
   // =========================================================================
@@ -681,30 +686,16 @@ export function PosTerminal() {
           <div className="flex items-center bg-stone-100 dark:bg-stone-900 p-1 rounded-2xl border border-stone-200/80 dark:border-stone-800">
             <button
               type="button"
-              onClick={() => setActiveTab('tables')}
+              onClick={() => setActiveTab('pos')}
               className={cn(
-                'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all',
-                activeTab === 'tables'
+                'flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all',
+                activeTab === 'pos'
                   ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm dark:bg-[#292524] dark:text-[#FFB7B2]'
                   : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524]'
               )}
             >
               <Grid3X3 className="w-3.5 h-3.5" />
-              <span>Stollar</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('quick')}
-              className={cn(
-                'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all',
-                activeTab === 'quick'
-                  ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm dark:bg-[#292524] dark:text-[#FFB7B2]'
-                  : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524]'
-              )}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Tezkor Savdo</span>
+              <span>Stollar va Tezkor Savdo</span>
             </button>
 
             <button
@@ -750,249 +741,329 @@ export function PosTerminal() {
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-3">
         {/* LEFT SECTION (TABLES / MENU / CHEKLAR) */}
         <div className="flex-1 flex flex-col min-w-0 bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 rounded-3xl p-3 sm:p-4 shadow-soft-md backdrop-blur-xl overflow-hidden">
-          {/* TAB 1: STOLLAR (FLOOR PLAN) */}
-          {activeTab === 'tables' && (
+          {/* TAB 1 & 2 UNIFIED: STOLLAR VA TEZKOR SAVDO */}
+          {activeTab === 'pos' && (
             <div className="flex flex-col h-full space-y-3 overflow-hidden">
-              {/* Rooms & Search Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedRoom('all')}
-                    className={cn(
-                      'px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0',
-                      selectedRoom === 'all'
-                        ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm dark:bg-[#292524] dark:text-[#FFB7B2]'
-                        : 'bg-stone-100 dark:bg-stone-800 text-[#78716C] dark:text-[#A8A29E]'
-                    )}
-                  >
-                    Barcha Zallar
-                  </button>
-                  {rooms.map((r) => (
-                    <button
-                      key={r.id}
-                      type="button"
-                      onClick={() => setSelectedRoom(r.id)}
-                      className={cn(
-                        'px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0',
-                        selectedRoom === r.id
-                          ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm dark:bg-[#292524] dark:text-[#FFB7B2]'
-                          : 'bg-stone-100 dark:bg-stone-800 text-[#78716C] dark:text-[#A8A29E]'
-                      )}
-                    >
-                      {r.name}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="relative w-44 sm:w-56 shrink-0">
-                  <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-stone-400" />
-                  <Input
-                    placeholder="Stol qidirish..."
-                    value={tableSearch}
-                    onChange={(e) => setTableSearch(e.target.value)}
-                    className="h-8 pl-8 text-xs rounded-xl bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800"
-                  />
-                </div>
-              </div>
-
-              {/* Table Grid */}
-              <div className="flex-1 overflow-y-auto pr-1">
-                {filteredTables.length === 0 ? (
-                  <div className="h-full flex flex-col items-center justify-center text-stone-400 py-12">
-                    <AlertCircle className="w-10 h-10 mb-2 opacity-30 text-[#FFB7B2]" />
-                    <p className="text-sm font-bold">Stollar topilmadi</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
-                    {filteredTables.map((t) => {
-                      const isOccupied = t.status === 'occupied' || Boolean(t.active_order_id)
-                      const isSelected = cartPlace?.type === 'table' && cartPlace.id === t.table_id
-
-                      return (
-                        <div
-                          key={t.table_id}
-                          onClick={() => selectPostTable(t)}
-                          className={cn(
-                            'p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[110px] relative overflow-hidden',
-                            isSelected
-                              ? 'ring-2 ring-[#FF857F] bg-[#FFE4E1]/30 dark:bg-stone-800'
-                              : isOccupied
-                              ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40 hover:shadow-soft-md'
-                              : 'bg-emerald-50/50 dark:bg-emerald-950/15 border-emerald-200 dark:border-emerald-800/40 hover:shadow-soft-md'
-                          )}
-                        >
-                          <div className="flex items-start justify-between">
-                            <div>
-                              <div className="text-lg font-black text-[#292524] dark:text-[#FDFCF8] flex items-center gap-1">
-                                <span>#{t.number}</span>
-                                <span className="text-[10px] font-normal text-stone-500">
-                                  ({t.capacity} kishi)
-                                </span>
-                              </div>
-                              {t.room_name && (
-                                <div className="text-[10px] text-stone-500 font-medium truncate max-w-[100px]">
-                                  {t.room_name}
-                                </div>
-                              )}
-                            </div>
-
-                            <span
-                              className={cn(
-                                'text-[9px] uppercase font-extrabold px-2 py-0.5 rounded-full',
-                                isOccupied
-                                  ? 'bg-rose-500 text-white'
-                                  : 'bg-emerald-500 text-white'
-                              )}
-                            >
-                              {isOccupied ? 'Band' : "Bo'sh"}
-                            </span>
-                          </div>
-
-                          {/* Table Order Summary */}
-                          {t.active_order_id ? (
-                            <div className="mt-2 pt-2 border-t border-rose-200/80 dark:border-rose-900/40">
-                              <div className="flex justify-between items-baseline">
-                                <span className="text-[10px] text-stone-500 font-semibold">
-                                  {t.active_order_items_count} taom
-                                </span>
-                                <span className="text-xs font-black text-rose-700 dark:text-rose-400 font-mono">
-                                  {formatMoney(t.active_order_total)} so'm
-                                </span>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="mt-2 text-[10px] text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
-                              <Plus className="w-3 h-3" /> Buyurtma ochish
-                            </div>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: TEZKOR SAVDO / MENYU (QUICK POS) */}
-          {activeTab === 'quick' && (
-            <div className="flex flex-col h-full space-y-3 overflow-hidden">
-              {/* Search & Categories Bar */}
-              <div className="space-y-2 shrink-0">
-                <div className="flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <Search className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
-                    <Input
-                      ref={searchInputRef}
-                      placeholder="Taom nomi yoki narxi bo'yicha qidirish (Tugma: /)..."
-                      value={menuSearch}
-                      onChange={(e) => setMenuSearch(e.target.value)}
-                      className="h-9 pl-9 text-xs rounded-xl bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800"
-                    />
-                    {menuSearch && (
+              {posSubView === 'floor' ? (
+                /* FLOOR VIEW (STOLLAR SXEMASI) */
+                <div className="flex flex-col h-full space-y-3 overflow-hidden">
+                  {/* Rooms & Search Toolbar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
                       <button
                         type="button"
-                        onClick={() => setMenuSearch('')}
-                        className="absolute right-3 top-2.5 text-stone-400 hover:text-stone-600"
+                        onClick={() => setSelectedRoom('all')}
+                        className={cn(
+                          'px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0',
+                          selectedRoom === 'all'
+                            ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm dark:bg-[#292524] dark:text-[#FFB7B2]'
+                            : 'bg-stone-100 dark:bg-stone-800 text-[#78716C] dark:text-[#A8A29E]'
+                        )}
                       >
-                        <X className="w-4 h-4" />
+                        Barcha Zallar
                       </button>
-                    )}
-                  </div>
-
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-9 rounded-xl text-xs font-bold"
-                    onClick={selectQuickTakeaway}
-                  >
-                    Olib ketish rejimiga o'tish 🛍️
-                  </Button>
-                </div>
-
-                {/* Categories */}
-                <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCategory('all')}
-                    className={cn(
-                      'px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0',
-                      selectedCategory === 'all'
-                        ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm dark:bg-[#292524] dark:text-[#FFB7B2]'
-                        : 'bg-stone-100 dark:bg-stone-800 text-[#78716C] dark:text-[#A8A29E]'
-                    )}
-                  >
-                    Barcha Taomlar ({menuItems.length})
-                  </button>
-                  {menuCategories.map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setSelectedCategory(c.id)}
-                      className={cn(
-                        'px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0',
-                        selectedCategory === c.id
-                          ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm dark:bg-[#292524] dark:text-[#FFB7B2]'
-                          : 'bg-stone-100 dark:bg-stone-800 text-[#78716C] dark:text-[#A8A29E]'
-                      )}
-                    >
-                      {c.name_uz}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Menu Grid */}
-              <div className="flex-1 overflow-y-auto pr-1">
-                {filteredMenuItems.length === 0 ? (
-                  <div className="h-full flex flex-col items-center justify-center text-stone-400 py-12">
-                    <ChefHat className="w-12 h-12 mb-2 opacity-30 text-[#FFB7B2]" />
-                    <p className="text-sm font-bold">Taomlar topilmadi</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5">
-                    {filteredMenuItems.map((it) => {
-                      const countInCart = cartItems[it.id]?.qty || 0
-                      return (
-                        <div
-                          key={it.id}
-                          onClick={() => addToCart(it.id)}
+                      {rooms.map((r) => (
+                        <button
+                          key={r.id}
+                          type="button"
+                          onClick={() => setSelectedRoom(r.id)}
                           className={cn(
-                            'p-2.5 rounded-2xl border transition-all duration-150 cursor-pointer flex flex-col justify-between min-h-[110px] relative overflow-hidden bg-white dark:bg-[#292524] hover:shadow-soft-md active:scale-95 border-stone-200/90 dark:border-stone-800'
+                            'px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0',
+                            selectedRoom === r.id
+                              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm dark:bg-[#292524] dark:text-[#FFB7B2]'
+                              : 'bg-stone-100 dark:bg-stone-800 text-[#78716C] dark:text-[#A8A29E]'
                           )}
                         >
-                          {countInCart > 0 && (
-                            <span className="absolute top-2 right-2 bg-[#FF857F] text-white text-[11px] font-black w-6 h-6 rounded-full flex items-center justify-center shadow-soft">
-                              {countInCart}
-                            </span>
-                          )}
+                          {r.name}
+                        </button>
+                      ))}
+                    </div>
 
+                    <div className="flex items-center gap-2 shrink-0">
+                      <div className="relative w-40 sm:w-48">
+                        <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-stone-400" />
+                        <Input
+                          placeholder="Stol qidirish..."
+                          value={tableSearch}
+                          onChange={(e) => setTableSearch(e.target.value)}
+                          className="h-8 pl-8 text-xs rounded-xl bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800"
+                        />
+                      </div>
+
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 rounded-xl text-xs font-bold gap-1.5 bg-[#292524] text-white hover:bg-[#3d3835] dark:bg-[#FFB7B2] dark:text-[#292524]"
+                        onClick={() => setPosSubView('menu')}
+                      >
+                        <ChefHat className="w-3.5 h-3.5" />
+                        <span>Menyu (Taomlar)</span>
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Table Grid with Tezkor Savdo as Card 0 */}
+                  <div className="flex-1 overflow-y-auto pr-1">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+                      {/* CARD 0: TEZKOR SAVDO (OLIB KETISH) */}
+                      <div
+                        onClick={selectQuickTakeaway}
+                        className={cn(
+                          'p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[110px] relative overflow-hidden',
+                          cartPlace?.type === 'quick'
+                            ? 'ring-2 ring-[#FF857F] bg-[#FFE4E1]/40 dark:bg-stone-800'
+                            : 'bg-amber-50/60 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/40 hover:shadow-soft-md'
+                        )}
+                      >
+                        <div className="flex items-start justify-between">
                           <div>
-                            <div className="font-bold text-xs text-[#292524] dark:text-[#FDFCF8] line-clamp-2 pr-6">
-                              {it.name_uz}
+                            <div className="text-base font-black text-[#292524] dark:text-[#FDFCF8] flex items-center gap-1.5">
+                              <ShoppingBag className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                              <span>Tezkor Savdo</span>
                             </div>
-                            {it.prep_minutes && (
-                              <div className="text-[10px] text-amber-600 font-medium flex items-center gap-1 mt-0.5">
-                                <Clock className="w-3 h-3" /> {it.prep_minutes} daq
+                            <div className="text-[10px] text-stone-500 font-medium">
+                              Olib ketish (Takeaway)
+                            </div>
+                          </div>
+                          <span className="text-[9px] uppercase font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-white">
+                            Tezkor
+                          </span>
+                        </div>
+                        <div className="mt-2 text-[10px] text-amber-700 dark:text-amber-400 font-bold flex items-center gap-1">
+                          <Plus className="w-3 h-3" /> Yangi savdo ochish
+                        </div>
+                      </div>
+
+                      {/* TABLES CARDS */}
+                      {filteredTables.map((t) => {
+                        const isOccupied = t.status === 'occupied' || Boolean(t.active_order_id)
+                        const isSelected = cartPlace?.type === 'table' && cartPlace.id === t.table_id
+
+                        return (
+                          <div
+                            key={t.table_id}
+                            onClick={() => selectPostTable(t)}
+                            className={cn(
+                              'p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[110px] relative overflow-hidden',
+                              isSelected
+                                ? 'ring-2 ring-[#FF857F] bg-[#FFE4E1]/30 dark:bg-stone-800'
+                                : isOccupied
+                                ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40 hover:shadow-soft-md'
+                                : 'bg-emerald-50/50 dark:bg-emerald-950/15 border-emerald-200 dark:border-emerald-800/40 hover:shadow-soft-md'
+                            )}
+                          >
+                            <div className="flex items-start justify-between">
+                              <div>
+                                <div className="text-lg font-black text-[#292524] dark:text-[#FDFCF8] flex items-center gap-1">
+                                  <span>#{t.number}</span>
+                                  <span className="text-[10px] font-normal text-stone-500">
+                                    ({t.capacity} kishi)
+                                  </span>
+                                </div>
+                                {t.room_name && (
+                                  <div className="text-[10px] text-stone-500 font-medium truncate max-w-[100px]">
+                                    {t.room_name}
+                                  </div>
+                                )}
+                              </div>
+
+                              <span
+                                className={cn(
+                                  'text-[9px] uppercase font-extrabold px-2 py-0.5 rounded-full',
+                                  isOccupied
+                                    ? 'bg-rose-500 text-white'
+                                    : 'bg-emerald-500 text-white'
+                                )}
+                              >
+                                {isOccupied ? 'Band' : "Bo'sh"}
+                              </span>
+                            </div>
+
+                            {/* Table Order Summary */}
+                            {t.active_order_id ? (
+                              <div className="mt-2 pt-2 border-t border-rose-200/80 dark:border-rose-900/40">
+                                <div className="flex justify-between items-baseline">
+                                  <span className="text-[10px] text-stone-500 font-semibold">
+                                    {t.active_order_items_count} taom
+                                  </span>
+                                  <span className="text-xs font-black text-rose-700 dark:text-rose-400 font-mono">
+                                    {formatMoney(t.active_order_total)} so'm
+                                  </span>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="mt-2 text-[10px] text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
+                                <Plus className="w-3 h-3" /> Buyurtma ochish
                               </div>
                             )}
                           </div>
-
-                          <div className="mt-2 pt-1 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between">
-                            <span className="text-xs font-black text-[#292524] dark:text-[#FFB7B2] font-mono">
-                              {formatMoney(it.price)} so'm
-                            </span>
-                            <span className="w-6 h-6 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 flex items-center justify-center text-xs font-bold">
-                              +
-                            </span>
-                          </div>
-                        </div>
-                      )
-                    })}
+                        )
+                      })}
+                    </div>
                   </div>
-                )}
-              </div>
+                </div>
+              ) : (
+                /* MENU VIEW (TAOMLAR VA JOY TANLOVI) */
+                <div className="flex flex-col h-full space-y-3 overflow-hidden">
+                  {/* Top Place Selector (Tezkor Savdo + Stollar) */}
+                  <div className="flex items-center justify-between gap-2 p-1.5 bg-stone-100/80 dark:bg-stone-900/80 rounded-2xl border border-stone-200/80 dark:border-stone-800 shrink-0">
+                    <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
+                      <button
+                        type="button"
+                        onClick={selectQuickTakeaway}
+                        className={cn(
+                          'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0',
+                          cartPlace?.type === 'quick'
+                            ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] shadow-soft-sm'
+                            : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200/70 border border-stone-200 dark:border-stone-700'
+                        )}
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5" />
+                        <span>Tezkor Savdo</span>
+                      </button>
+
+                      {filteredTables.map((t) => {
+                        const isOccupied = t.status === 'occupied' || Boolean(t.active_order_id)
+                        const isSelected = cartPlace?.type === 'table' && cartPlace.id === t.table_id
+                        return (
+                          <button
+                            key={t.table_id}
+                            type="button"
+                            onClick={() => selectPostTable(t)}
+                            className={cn(
+                              'flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0',
+                              isSelected
+                                ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] shadow-soft-sm'
+                                : isOccupied
+                                ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200'
+                                : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200/70 border border-stone-200 dark:border-stone-700'
+                            )}
+                          >
+                            <span>#{t.number}</span>
+                            <span className={cn('w-1.5 h-1.5 rounded-full', isOccupied ? 'bg-rose-500' : 'bg-emerald-500')} />
+                          </button>
+                        )
+                      })}
+                    </div>
+
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8 rounded-xl text-xs font-bold shrink-0 gap-1"
+                      onClick={() => setPosSubView('floor')}
+                      title="Barcha stollar sxemasini ko'rish"
+                    >
+                      <Grid3X3 className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Barcha Stollar</span>
+                    </Button>
+                  </div>
+
+                  {/* Search & Categories Bar */}
+                  <div className="space-y-2 shrink-0">
+                    <div className="relative flex-1">
+                      <Search className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
+                      <Input
+                        ref={searchInputRef}
+                        placeholder="Taom nomi yoki narxi bo'yicha qidirish (Tugma: /)..."
+                        value={menuSearch}
+                        onChange={(e) => setMenuSearch(e.target.value)}
+                        className="h-9 pl-9 text-xs rounded-xl bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800"
+                      />
+                      {menuSearch && (
+                        <button
+                          type="button"
+                          onClick={() => setMenuSearch('')}
+                          className="absolute right-3 top-2.5 text-stone-400 hover:text-stone-600"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Categories */}
+                    <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCategory('all')}
+                        className={cn(
+                          'px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0',
+                          selectedCategory === 'all'
+                            ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm dark:bg-[#292524] dark:text-[#FFB7B2]'
+                            : 'bg-stone-100 dark:bg-stone-800 text-[#78716C] dark:text-[#A8A29E]'
+                        )}
+                      >
+                        Barcha Taomlar ({menuItems.length})
+                      </button>
+                      {menuCategories.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => setSelectedCategory(c.id)}
+                          className={cn(
+                            'px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0',
+                            selectedCategory === c.id
+                              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm dark:bg-[#292524] dark:text-[#FFB7B2]'
+                              : 'bg-stone-100 dark:bg-stone-800 text-[#78716C] dark:text-[#A8A29E]'
+                          )}
+                        >
+                          {c.name_uz}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Menu Grid */}
+                  <div className="flex-1 overflow-y-auto pr-1">
+                    {filteredMenuItems.length === 0 ? (
+                      <div className="h-full flex flex-col items-center justify-center text-stone-400 py-12">
+                        <ChefHat className="w-12 h-12 mb-2 opacity-30 text-[#FFB7B2]" />
+                        <p className="text-sm font-bold">Taomlar topilmadi</p>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5">
+                        {filteredMenuItems.map((it) => {
+                          const countInCart = cartItems[it.id]?.qty || 0
+                          return (
+                            <div
+                              key={it.id}
+                              onClick={() => addToCart(it.id)}
+                              className={cn(
+                                'p-2.5 rounded-2xl border transition-all duration-150 cursor-pointer flex flex-col justify-between min-h-[110px] relative overflow-hidden bg-white dark:bg-[#292524] hover:shadow-soft-md active:scale-95 border-stone-200/90 dark:border-stone-800'
+                              )}
+                            >
+                              {countInCart > 0 && (
+                                <span className="absolute top-2 right-2 bg-[#FF857F] text-white text-[11px] font-black w-6 h-6 rounded-full flex items-center justify-center shadow-soft">
+                                  {countInCart}
+                                </span>
+                              )}
+
+                              <div>
+                                <div className="font-bold text-xs text-[#292524] dark:text-[#FDFCF8] line-clamp-2 pr-6">
+                                  {it.name_uz}
+                                </div>
+                                {it.prep_minutes && (
+                                  <div className="text-[10px] text-amber-600 font-medium flex items-center gap-1 mt-0.5">
+                                    <Clock className="w-3 h-3" /> {it.prep_minutes} daq
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className="mt-2 pt-1 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between">
+                                <span className="text-xs font-black text-[#292524] dark:text-[#FFB7B2] font-mono">
+                                  {formatMoney(it.price)} so'm
+                                </span>
+                                <span className="w-6 h-6 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 flex items-center justify-center text-xs font-bold">
+                                  +
+                                </span>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
