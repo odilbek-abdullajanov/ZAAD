@@ -443,9 +443,20 @@ export function SettingsPage() {
                       <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.address')}</Label>
                       <Input value={r.address || ''} onChange={(e) => setR({ ...r, address: e.target.value })} className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
                     </div>
-                    <div className="space-y-1.5 sm:col-span-2">
-                      <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('settings.logo_url')}</Label>
-                      <Input value={r.logo_url || ''} onChange={(e) => setR({ ...r, logo_url: e.target.value })} placeholder="https://..." className="rounded-2xl border-stone-200 dark:border-stone-800 focus:border-[#FFB7B2]" />
+                    <div className="space-y-2 sm:col-span-2">
+                      <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                        Restoran logotipi
+                      </Label>
+                      <div className="w-36">
+                        <ImageUpload
+                          value={r.logo_url || null}
+                          onChange={(url) => setR({ ...r, logo_url: url || null })}
+                          aspect="square"
+                        />
+                      </div>
+                      <p className="text-[11px] text-stone-500">
+                        Kvadrat formatdagi logotip (PNG, JPG, WebP) yuklang. Ushbu logotip cheklarda, mijoz menyusida va kassa oynasida ko'rinadi.
+                      </p>
                     </div>
                   </div>
 

@@ -43,7 +43,7 @@ export function ImageUpload({ value, onChange, label, aspect = 'video' }: Props)
     <div className="space-y-2">
       {label && <p className="text-sm font-medium">{label}</p>}
       <div
-        className={`${aspectClass} relative w-full rounded-lg border-2 border-dashed border-gray-200 overflow-hidden bg-gray-50`}
+        className={`${aspectClass} relative w-full rounded-2xl border-2 border-dashed border-stone-200 dark:border-stone-800 overflow-hidden bg-stone-50 dark:bg-stone-900`}
       >
         {value ? (
           <>
@@ -51,9 +51,10 @@ export function ImageUpload({ value, onChange, label, aspect = 'video' }: Props)
             <button
               type="button"
               onClick={() => onChange(null)}
-              className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 shadow flex items-center justify-center hover:bg-red-50"
+              className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 dark:bg-stone-800/90 shadow flex items-center justify-center hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 transition"
+              title="O'chirish"
             >
-              <X className="w-4 h-4 text-red-600" />
+              <X className="w-4 h-4" />
             </button>
           </>
         ) : (
@@ -61,18 +62,18 @@ export function ImageUpload({ value, onChange, label, aspect = 'video' }: Props)
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={uploading}
-            className="w-full h-full flex flex-col items-center justify-center gap-2 text-gray-500 hover:bg-gray-100 transition"
+            className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800/50 transition p-3"
           >
             {uploading ? (
               <>
-                <Loader2 className="w-8 h-8 animate-spin" />
-                <span className="text-sm">Yuklanmoqda...</span>
+                <Loader2 className="w-6 h-6 animate-spin text-stone-400" />
+                <span className="text-xs font-semibold">Yuklanmoqda...</span>
               </>
             ) : (
               <>
-                <Upload className="w-8 h-8" />
-                <span className="text-sm">Rasm tanlang</span>
-                <span className="text-xs text-gray-400">JPG, PNG, WebP (5 MB)</span>
+                <Upload className="w-6 h-6 text-stone-400" />
+                <span className="text-xs font-bold text-stone-700 dark:text-stone-200">Rasm tanlang</span>
+                <span className="text-[10px] text-stone-400">JPG, PNG, WebP</span>
               </>
             )}
           </button>
@@ -94,10 +95,11 @@ export function ImageUpload({ value, onChange, label, aspect = 'video' }: Props)
           type="button"
           variant="outline"
           size="sm"
+          className="rounded-xl border-stone-200 dark:border-stone-800 text-xs font-semibold"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
         >
-          <Upload className="w-3 h-3 mr-1" />
+          <Upload className="w-3 h-3 mr-1.5" />
           Boshqa rasm
         </Button>
       )}
