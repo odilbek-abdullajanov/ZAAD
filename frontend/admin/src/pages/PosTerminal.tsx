@@ -60,7 +60,7 @@ export function PosTerminal() {
 
   // View state
   const [activeTab, setActiveTab] = useState<'pos' | 'history'>('pos')
-  const [posSubView, setPosSubView] = useState<'floor' | 'menu'>('floor')
+  const [posMode, setPosMode] = useState<'quick' | 'tables'>('quick')
   const [selectedRoom, setSelectedRoom] = useState<string>('all')
   const [tableSearch, setTableSearch] = useState('')
   const [menuSearch, setMenuSearch] = useState('')
@@ -120,7 +120,7 @@ export function PosTerminal() {
       if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
         e.preventDefault()
         setActiveTab('pos')
-        setPosSubView('menu')
+        setPosMode('quick')
         setTimeout(() => searchInputRef.current?.focus(), 100)
       }
     }
@@ -315,8 +315,7 @@ export function PosTerminal() {
       name: `Stol #${table.number}${table.room_name ? ` (${table.room_name})` : ''}`,
       number: table.number,
     })
-    setActiveTab('pos')
-    setPosSubView('menu')
+    setPosMode('quick')
 
     if (table.active_order_id) {
       // Find full order details
@@ -345,17 +344,18 @@ export function PosTerminal() {
 
     // Empty table
     setExistingOrderId(null)
-    setCartItems({})
-    setDiscountAmount(0)
+    showToast(`Stol #${table.number} tanlandi`)
   }
 
   // Switch to Quick Takeaway
   const selectQuickTakeaway = () => {
     setCartPlace({ type: 'quick', name: 'Tezkor Savdo (Olib ketish)' })
-    setExistingOrderId(null)
-    setCartItems({})
-    setActiveTab('pos')
-    setPosSubView('menu')
+    if (existingOrderId) {
+      setExistingOrderId(null)
+      setCartItems({})
+      setDiscountAmount(0)
+    }
+    setPosMode('quick')
   }
 
   // =========================================================================
@@ -694,8 +694,8 @@ export function PosTerminal() {
                   : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524]'
               )}
             >
-              <Grid3X3 className="w-3.5 h-3.5" />
-              <span>Stollar va Tezkor Savdo</span>
+              <Store className="w-3.5 h-3.5" />
+              <span>Kassa</span>
             </button>
 
             <button
@@ -741,13 +741,59 @@ export function PosTerminal() {
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-3">
         {/* LEFT SECTION (TABLES / MENU / CHEKLAR) */}
         <div className="flex-1 flex flex-col min-w-0 bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 rounded-3xl p-3 sm:p-4 shadow-soft-md backdrop-blur-xl overflow-hidden">
-          {/* TAB 1 & 2 UNIFIED: STOLLAR VA TEZKOR SAVDO */}
+          {/* TAB 1: KASSA (TEZKOR SAVDO & STOLLAR MENYU BILAN) */}
           {activeTab === 'pos' && (
             <div className="flex flex-col h-full space-y-3 overflow-hidden">
-              {posSubView === 'floor' ? (
-                /* FLOOR VIEW (STOLLAR SXEMASI) */
+              {/* Tepada sodda va tushunarli tanlash paneli */}
+              <div className="flex items-center justify-between gap-3 p-1.5 bg-stone-100 dark:bg-stone-900 rounded-2xl border border-stone-200/80 dark:border-stone-800 shrink-0">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={selectQuickTakeaway}
+                    className={cn(
+                      'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all',
+                      cartPlace?.type === 'quick' && posMode === 'quick'
+                        ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] shadow-sm'
+                        : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200/60 border border-stone-200 dark:border-stone-700'
+                    )}
+                  >
+                    <ShoppingBag className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <span>Tezkor Savdo (Olib ketish)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPosMode('tables')}
+                    className={cn(
+                      'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all',
+                      posMode === 'tables' || cartPlace?.type === 'table'
+                        ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] shadow-sm'
+                        : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200/60 border border-stone-200 dark:border-stone-700'
+                    )}
+                  >
+                    <Grid3X3 className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                    <span>
+                      {posMode === 'tables'
+                        ? "Stollar ro'yxati"
+                        : cartPlace?.type === 'table'
+                        ? `Tanlangan: Stol #${cartPlace.number}`
+                        : 'Stol tanlash'}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="hidden sm:flex items-center gap-1.5 text-xs text-stone-500 pr-2">
+                  <span>Hozirgi joy:</span>
+                  <span className="font-bold text-stone-800 dark:text-stone-200">
+                    {cartPlace?.name || 'Tezkor Savdo'}
+                  </span>
+                </div>
+              </div>
+
+              {/* ASOSIY QISM: STOLLAR RO'YXATI YOKI TAOMLAR MENYUSI */}
+              {posMode === 'tables' ? (
+                /* STOLLAR RO'YXATI */
                 <div className="flex flex-col h-full space-y-3 overflow-hidden">
-                  {/* Rooms & Search Toolbar */}
                   <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
                     <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
                       <button
@@ -793,172 +839,93 @@ export function PosTerminal() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="h-8 rounded-xl text-xs font-bold gap-1.5 bg-[#292524] text-white hover:bg-[#3d3835] dark:bg-[#FFB7B2] dark:text-[#292524]"
-                        onClick={() => setPosSubView('menu')}
+                        className="h-8 rounded-xl text-xs font-bold gap-1.5"
+                        onClick={() => setPosMode('quick')}
                       >
                         <ChefHat className="w-3.5 h-3.5" />
-                        <span>Menyu (Taomlar)</span>
+                        <span>Menyuga qaytish</span>
                       </Button>
                     </div>
                   </div>
 
-                  {/* Table Grid with Tezkor Savdo as Card 0 */}
                   <div className="flex-1 overflow-y-auto pr-1">
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
-                      {/* CARD 0: TEZKOR SAVDO (OLIB KETISH) */}
-                      <div
-                        onClick={selectQuickTakeaway}
-                        className={cn(
-                          'p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[110px] relative overflow-hidden',
-                          cartPlace?.type === 'quick'
-                            ? 'ring-2 ring-[#FF857F] bg-[#FFE4E1]/40 dark:bg-stone-800'
-                            : 'bg-amber-50/60 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/40 hover:shadow-soft-md'
-                        )}
-                      >
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <div className="text-base font-black text-[#292524] dark:text-[#FDFCF8] flex items-center gap-1.5">
-                              <ShoppingBag className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                              <span>Tezkor Savdo</span>
-                            </div>
-                            <div className="text-[10px] text-stone-500 font-medium">
-                              Olib ketish (Takeaway)
-                            </div>
-                          </div>
-                          <span className="text-[9px] uppercase font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-white">
-                            Tezkor
-                          </span>
-                        </div>
-                        <div className="mt-2 text-[10px] text-amber-700 dark:text-amber-400 font-bold flex items-center gap-1">
-                          <Plus className="w-3 h-3" /> Yangi savdo ochish
-                        </div>
+                    {filteredTables.length === 0 ? (
+                      <div className="h-full flex flex-col items-center justify-center text-stone-400 py-12">
+                        <AlertCircle className="w-10 h-10 mb-2 opacity-30 text-[#FFB7B2]" />
+                        <p className="text-sm font-bold">Stollar topilmadi</p>
                       </div>
+                    ) : (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+                        {filteredTables.map((t) => {
+                          const isOccupied = t.status === 'occupied' || Boolean(t.active_order_id)
+                          const isSelected = cartPlace?.type === 'table' && cartPlace.id === t.table_id
 
-                      {/* TABLES CARDS */}
-                      {filteredTables.map((t) => {
-                        const isOccupied = t.status === 'occupied' || Boolean(t.active_order_id)
-                        const isSelected = cartPlace?.type === 'table' && cartPlace.id === t.table_id
-
-                        return (
-                          <div
-                            key={t.table_id}
-                            onClick={() => selectPostTable(t)}
-                            className={cn(
-                              'p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[110px] relative overflow-hidden',
-                              isSelected
-                                ? 'ring-2 ring-[#FF857F] bg-[#FFE4E1]/30 dark:bg-stone-800'
-                                : isOccupied
-                                ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40 hover:shadow-soft-md'
-                                : 'bg-emerald-50/50 dark:bg-emerald-950/15 border-emerald-200 dark:border-emerald-800/40 hover:shadow-soft-md'
-                            )}
-                          >
-                            <div className="flex items-start justify-between">
-                              <div>
-                                <div className="text-lg font-black text-[#292524] dark:text-[#FDFCF8] flex items-center gap-1">
-                                  <span>#{t.number}</span>
-                                  <span className="text-[10px] font-normal text-stone-500">
-                                    ({t.capacity} kishi)
-                                  </span>
-                                </div>
-                                {t.room_name && (
-                                  <div className="text-[10px] text-stone-500 font-medium truncate max-w-[100px]">
-                                    {t.room_name}
+                          return (
+                            <div
+                              key={t.table_id}
+                              onClick={() => selectPostTable(t)}
+                              className={cn(
+                                'p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[110px] relative overflow-hidden',
+                                isSelected
+                                  ? 'ring-2 ring-[#FF857F] bg-[#FFE4E1]/30 dark:bg-stone-800'
+                                  : isOccupied
+                                  ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40 hover:shadow-soft-md'
+                                  : 'bg-emerald-50/50 dark:bg-emerald-950/15 border-emerald-200 dark:border-emerald-800/40 hover:shadow-soft-md'
+                              )}
+                            >
+                              <div className="flex items-start justify-between">
+                                <div>
+                                  <div className="text-lg font-black text-[#292524] dark:text-[#FDFCF8] flex items-center gap-1">
+                                    <span>#{t.number}</span>
+                                    <span className="text-[10px] font-normal text-stone-500">
+                                      ({t.capacity} kishi)
+                                    </span>
                                   </div>
-                                )}
-                              </div>
-
-                              <span
-                                className={cn(
-                                  'text-[9px] uppercase font-extrabold px-2 py-0.5 rounded-full',
-                                  isOccupied
-                                    ? 'bg-rose-500 text-white'
-                                    : 'bg-emerald-500 text-white'
-                                )}
-                              >
-                                {isOccupied ? 'Band' : "Bo'sh"}
-                              </span>
-                            </div>
-
-                            {/* Table Order Summary */}
-                            {t.active_order_id ? (
-                              <div className="mt-2 pt-2 border-t border-rose-200/80 dark:border-rose-900/40">
-                                <div className="flex justify-between items-baseline">
-                                  <span className="text-[10px] text-stone-500 font-semibold">
-                                    {t.active_order_items_count} taom
-                                  </span>
-                                  <span className="text-xs font-black text-rose-700 dark:text-rose-400 font-mono">
-                                    {formatMoney(t.active_order_total)} so'm
-                                  </span>
+                                  {t.room_name && (
+                                    <div className="text-[10px] text-stone-500 font-medium truncate max-w-[100px]">
+                                      {t.room_name}
+                                    </div>
+                                  )}
                                 </div>
+
+                                <span
+                                  className={cn(
+                                    'text-[9px] uppercase font-extrabold px-2 py-0.5 rounded-full',
+                                    isOccupied
+                                      ? 'bg-rose-500 text-white'
+                                      : 'bg-emerald-500 text-white'
+                                  )}
+                                >
+                                  {isOccupied ? 'Band' : "Bo'sh"}
+                                </span>
                               </div>
-                            ) : (
-                              <div className="mt-2 text-[10px] text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
-                                <Plus className="w-3 h-3" /> Buyurtma ochish
-                              </div>
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
+
+                              {t.active_order_id ? (
+                                <div className="mt-2 pt-2 border-t border-rose-200/80 dark:border-rose-900/40">
+                                  <div className="flex justify-between items-baseline">
+                                    <span className="text-[10px] text-stone-500 font-semibold">
+                                      {t.active_order_items_count} taom
+                                    </span>
+                                    <span className="text-xs font-black text-rose-700 dark:text-rose-400 font-mono">
+                                      {formatMoney(t.active_order_total)} so'm
+                                    </span>
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="mt-2 text-[10px] text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
+                                  <Plus className="w-3 h-3" /> Tanlash va buyurtma
+                                </div>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : (
-                /* MENU VIEW (TAOMLAR VA JOY TANLOVI) */
+                /* ASOSIY TAOMLAR MENYUSI */
                 <div className="flex flex-col h-full space-y-3 overflow-hidden">
-                  {/* Top Place Selector (Tezkor Savdo + Stollar) */}
-                  <div className="flex items-center justify-between gap-2 p-1.5 bg-stone-100/80 dark:bg-stone-900/80 rounded-2xl border border-stone-200/80 dark:border-stone-800 shrink-0">
-                    <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
-                      <button
-                        type="button"
-                        onClick={selectQuickTakeaway}
-                        className={cn(
-                          'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0',
-                          cartPlace?.type === 'quick'
-                            ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] shadow-soft-sm'
-                            : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200/70 border border-stone-200 dark:border-stone-700'
-                        )}
-                      >
-                        <ShoppingBag className="w-3.5 h-3.5" />
-                        <span>Tezkor Savdo</span>
-                      </button>
-
-                      {filteredTables.map((t) => {
-                        const isOccupied = t.status === 'occupied' || Boolean(t.active_order_id)
-                        const isSelected = cartPlace?.type === 'table' && cartPlace.id === t.table_id
-                        return (
-                          <button
-                            key={t.table_id}
-                            type="button"
-                            onClick={() => selectPostTable(t)}
-                            className={cn(
-                              'flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0',
-                              isSelected
-                                ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] shadow-soft-sm'
-                                : isOccupied
-                                ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200'
-                                : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200/70 border border-stone-200 dark:border-stone-700'
-                            )}
-                          >
-                            <span>#{t.number}</span>
-                            <span className={cn('w-1.5 h-1.5 rounded-full', isOccupied ? 'bg-rose-500' : 'bg-emerald-500')} />
-                          </button>
-                        )
-                      })}
-                    </div>
-
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 rounded-xl text-xs font-bold shrink-0 gap-1"
-                      onClick={() => setPosSubView('floor')}
-                      title="Barcha stollar sxemasini ko'rish"
-                    >
-                      <Grid3X3 className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Barcha Stollar</span>
-                    </Button>
-                  </div>
-
-                  {/* Search & Categories Bar */}
                   <div className="space-y-2 shrink-0">
                     <div className="relative flex-1">
                       <Search className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
@@ -980,7 +947,6 @@ export function PosTerminal() {
                       )}
                     </div>
 
-                    {/* Categories */}
                     <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
                       <button
                         type="button"
@@ -1012,7 +978,6 @@ export function PosTerminal() {
                     </div>
                   </div>
 
-                  {/* Menu Grid */}
                   <div className="flex-1 overflow-y-auto pr-1">
                     {filteredMenuItems.length === 0 ? (
                       <div className="h-full flex flex-col items-center justify-center text-stone-400 py-12">
