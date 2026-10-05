@@ -16,7 +16,7 @@ interface PosReceiptProps {
   shift?: CashierShift | null
   restaurant?: Restaurant | null
   cashierName?: string
-  printerWidth?: number // 80 or 58
+  printerWidth?: number | string // 80, 58, or 'a4'
   cashReceived?: number
   changeReturned?: number
 }
@@ -34,10 +34,18 @@ export function PosReceiptModal({
   changeReturned,
 }: PosReceiptProps) {
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('')
-  const [selectedWidth, setSelectedWidth] = useState<number>(printerWidth)
+  const [selectedWidth, setSelectedWidth] = useState<'80' | '58' | 'a4'>(
+    printerWidth === 58 || printerWidth === '58' ? '58' : printerWidth === 'a4' ? 'a4' : '80'
+  )
 
   useEffect(() => {
-    setSelectedWidth(printerWidth)
+    if (printerWidth === 58 || printerWidth === '58') {
+      setSelectedWidth('58')
+    } else if (printerWidth === 'a4' || printerWidth === 'A4') {
+      setSelectedWidth('a4')
+    } else {
+      setSelectedWidth('80')
+    }
   }, [printerWidth])
 
   useEffect(() => {
@@ -49,161 +57,233 @@ export function PosReceiptModal({
     }
   }, [open, type, order, restaurant])
 
-
-
-
   const handlePrint = () => {
     const receiptEl = document.getElementById('printable-receipt')
     if (!receiptEl) return
 
-    const widthMm = selectedWidth === 58 ? 58 : 80
     const docTitle = order ? `Chek #${order.order_number}` : 'Chek'
+    const isA4 = selectedWidth === 'a4'
+    const is58 = selectedWidth === '58'
 
-    // Clone the receipt content and compute styles inline
-    const clonedReceipt = receiptEl.cloneNode(true) as HTMLElement
+    const pageSize = isA4 ? 'A4 portrait' : is58 ? '58mm auto' : '80mm auto'
+    const pageMargin = isA4 ? '10mm' : '0mm'
+    const containerWidth = isA4 ? '100%' : is58 ? '56mm' : '76mm'
+    const containerMaxWidth = isA4 ? '180mm' : is58 ? '56mm' : '76mm'
+    const bodyPadding = isA4 ? '0mm' : is58 ? '2mm 1mm 4mm 1mm' : '3mm 2mm 5mm 2mm'
+    const baseFontSize = isA4 ? '13px' : is58 ? '10.5px' : '11.5px'
 
-    // Recursively inline all computed styles onto every element
-    const inlineStyles = (source: Element, target: HTMLElement) => {
-      const computed = window.getComputedStyle(source)
-      // Key properties to inline for print fidelity
-      const props = [
-        'display', 'position', 'width', 'max-width', 'min-width',
-        'height', 'max-height', 'margin', 'padding',
-        'font-family', 'font-size', 'font-weight', 'font-style',
-        'line-height', 'letter-spacing', 'text-align', 'text-decoration',
-        'text-transform', 'white-space', 'word-break', 'overflow',
-        'color', 'background-color', 'background',
-        'border', 'border-top', 'border-bottom', 'border-left', 'border-right',
-        'border-style', 'border-width', 'border-color', 'border-radius',
-        'flex', 'flex-direction', 'flex-wrap', 'flex-grow', 'flex-shrink', 'flex-basis',
-        'justify-content', 'align-items', 'gap',
-        'box-sizing', 'vertical-align',
-      ]
-      props.forEach(p => {
-        const val = computed.getPropertyValue(p)
-        if (val) {
-          target.style.setProperty(p, val)
-        }
-      })
-      // Force light-mode overrides: no dark backgrounds
-      const bg = computed.getPropertyValue('background-color')
-      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
-        // Keep explicitly set backgrounds (like .bg-black for headers)
-        target.style.setProperty('background-color', bg)
-      } else {
-        target.style.setProperty('background-color', 'transparent')
-      }
-      // Force text color to black unless it's inside a .bg-black
-      const bgColor = target.style.backgroundColor
-      const isDarkBg = bgColor === 'rgb(0, 0, 0)' || bgColor === '#000000' || bgColor === 'black'
-      if (!isDarkBg) {
-        const textColor = computed.getPropertyValue('color')
-        // If text is light-ish (for dark mode), force to black
-        const rgb = textColor.match(/\d+/g)
-        if (rgb && rgb.length >= 3) {
-          const r = parseInt(rgb[0]), g = parseInt(rgb[1]), b = parseInt(rgb[2])
-          const luminance = (0.299 * r + 0.587 * g + 0.114 * b)
-          if (luminance > 160) {
-            target.style.setProperty('color', '#000000')
-          }
-        }
-      }
-
-      // Recurse into children
-      const sourceChildren = source.children
-      const targetChildren = target.children
-      for (let i = 0; i < sourceChildren.length; i++) {
-        if (targetChildren[i]) {
-          inlineStyles(sourceChildren[i], targetChildren[i] as HTMLElement)
-        }
-      }
+    // Remove any previous print frame
+    const oldFrame = document.getElementById('zaad-pos-print-frame')
+    if (oldFrame) {
+      oldFrame.remove()
     }
 
-    inlineStyles(receiptEl, clonedReceipt)
+    const iframe = document.createElement('iframe')
+    iframe.id = 'zaad-pos-print-frame'
+    iframe.setAttribute(
+      'style',
+      'position:fixed;right:100%;bottom:100%;width:0;height:0;border:0;opacity:0;pointer-events:none;'
+    )
+    document.body.appendChild(iframe)
 
-    // Force the root receipt container styles
-    clonedReceipt.style.setProperty('background-color', '#ffffff')
-    clonedReceipt.style.setProperty('color', '#000000')
-    clonedReceipt.style.setProperty('width', '100%')
-    clonedReceipt.style.setProperty('max-width', `${widthMm}mm`)
-    clonedReceipt.style.setProperty('padding', '3mm 2mm 6mm 2mm')
-    clonedReceipt.style.setProperty('margin', '0 auto')
-    clonedReceipt.style.setProperty('font-family', "'Courier New', Courier, monospace")
-    clonedReceipt.style.setProperty('box-sizing', 'border-box')
-    clonedReceipt.removeAttribute('id')
-    clonedReceipt.removeAttribute('class')
+    const doc = iframe.contentWindow?.document
+    if (!doc) return
 
-    // Build a standalone HTML document
     const printHTML = `<!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <title>${docTitle}</title>
   <style>
     @page {
-      margin: 0;
-      size: ${widthMm}mm auto;
+      size: ${pageSize};
+      margin: ${pageMargin};
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: ${widthMm}mm;
+    * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      background: #ffffff !important;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #ffffff !important;
       color: #000000 !important;
       color-scheme: light !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
+    body {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: ${baseFontSize};
+      line-height: 1.35;
+      font-weight: 600;
+      color: #000000;
+      background-color: #ffffff;
+      padding: ${bodyPadding};
+      -webkit-font-smoothing: antialiased;
+    }
+    .receipt-print-wrapper {
+      width: ${containerWidth};
+      max-width: ${containerMaxWidth};
+      margin: 0 auto;
+      background: #ffffff;
+      color: #000000;
+    }
+
+    /* Flexbox */
+    .flex { display: flex !important; }
+    .justify-between { justify-content: space-between !important; }
+    .justify-center { justify-content: center !important; }
+    .items-center { align-items: center !important; }
+    .items-baseline { align-items: baseline !important; }
+    .flex-1 { flex: 1 1 0% !important; }
+
+    /* Typography & Text */
+    .text-center { text-align: center !important; }
+    .text-right { text-align: right !important; }
+    .text-left { text-align: left !important; }
+    .uppercase { text-transform: uppercase !important; }
+    .italic { font-style: italic !important; }
+    .font-bold { font-weight: 700 !important; }
+    .font-black { font-weight: 900 !important; }
+    .font-semibold { font-weight: 600 !important; }
+    .tracking-wider { letter-spacing: 0.05em !important; }
+
+    /* Font sizes */
+    .text-\\[9px\\] { font-size: 9px !important; }
+    .text-\\[10px\\] { font-size: 10px !important; }
+    .text-\\[11px\\] { font-size: 11px !important; }
+    .text-xs { font-size: 11px !important; }
+    .text-sm { font-size: 13px !important; }
+    .text-base { font-size: 14px !important; }
+    .text-xl { font-size: 16px !important; }
+    .text-2xl { font-size: 19px !important; }
+
+    /* Colors */
+    .text-black { color: #000000 !important; }
+    .text-white { color: #ffffff !important; }
+    .text-gray-500 { color: #6b7280 !important; }
+    .text-gray-600 { color: #4b5563 !important; }
+    .text-gray-700 { color: #374151 !important; }
+    .text-gray-800 { color: #1f2937 !important; }
+    .text-red-600 { color: #dc2626 !important; }
+    .text-green-600 { color: #16a34a !important; }
+
+    /* Badges & Highlights */
+    .bg-black {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .bg-black * {
+      color: #ffffff !important;
+    }
+    .bg-gray-50 {
+      background-color: #f9fafb !important;
+    }
+    .rounded { border-radius: 4px !important; }
+
+    /* Spacing */
+    .space-y-0\\.5 > * + * { margin-top: 2px !important; }
+    .space-y-1 > * + * { margin-top: 4px !important; }
+    .space-y-2 > * + * { margin-top: 7px !important; }
+    .space-y-3 > * + * { margin-top: 11px !important; }
+    .space-y-4 > * + * { margin-top: 15px !important; }
+
+    .p-1 { padding: 4px !important; }
+    .p-1\\.5 { padding: 6px !important; }
+    .p-2 { padding: 8px !important; }
+    .p-4 { padding: 12px !important; }
+    .py-0\\.5 { padding-top: 2px !important; padding-bottom: 2px !important; }
+    .py-1 { padding-top: 4px !important; padding-bottom: 4px !important; }
+    .pb-1 { padding-bottom: 4px !important; }
+    .pb-1\\.5 { padding-bottom: 6px !important; }
+    .pb-2 { padding-bottom: 8px !important; }
+    .pb-3 { padding-bottom: 12px !important; }
+    .pt-1 { padding-top: 4px !important; }
+    .pt-1\\.5 { padding-top: 6px !important; }
+    .pt-2 { padding-top: 8px !important; }
+    .pt-6 { padding-top: 22px !important; }
+
+    .mb-1 { margin-bottom: 4px !important; }
+    .mt-1 { margin-top: 4px !important; }
+    .mt-4 { margin-top: 16px !important; }
+    .my-1 { margin-top: 4px !important; margin-bottom: 4px !important; }
+    .my-2 { margin-top: 8px !important; margin-bottom: 8px !important; }
+    .pr-1 { padding-right: 4px !important; }
+    .pr-2 { padding-right: 8px !important; }
+
+    /* Widths */
+    .w-10 { width: 36px !important; text-align: center !important; }
+    .w-16 { width: 62px !important; text-align: right !important; }
+    .w-20 { width: 75px !important; }
+    .h-20 { height: 75px !important; }
+    .w-full { width: 100% !important; }
+    .truncate { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+
+    /* Borders */
+    .border { border: 1px solid #000000 !important; }
+    .border-dashed { border-style: dashed !important; }
+    .border-b { border-bottom: 1px dashed #000000 !important; }
+    .border-t { border-top: 1px dashed #000000 !important; }
+    .border-b-2 { border-bottom: 2px solid #000000 !important; }
+    .border-t-2 { border-top: 2px solid #000000 !important; }
+    .border-black { border-color: #000000 !important; }
+    .border-gray-400 { border-color: #9ca3af !important; }
+
+    /* Images */
     img {
-      max-width: 100%;
-      height: auto;
-      display: block;
+      display: block !important;
+      margin: 0 auto !important;
+      max-width: 100% !important;
+      height: auto !important;
     }
   </style>
 </head>
-<body>${clonedReceipt.outerHTML}</body>
+<body>
+  <div class="receipt-print-wrapper">
+    ${receiptEl.innerHTML}
+  </div>
+</body>
 </html>`
 
-    // Open a new window, write content, print it
-    const printWin = window.open('', '_blank', `width=${widthMm * 3},height=800`)
-    if (!printWin) {
-      // Fallback: if popup blocked, try iframe approach
-      const iframe = document.createElement('iframe')
-      iframe.id = 'pos-print-iframe'
-      iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:0;height:0;border:none;'
-      document.body.appendChild(iframe)
-      const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document
-      if (iframeDoc) {
-        iframeDoc.open()
-        iframeDoc.write(printHTML)
-        iframeDoc.close()
-        setTimeout(() => {
-          iframe.contentWindow?.print()
-          setTimeout(() => iframe.remove(), 2000)
-        }, 300)
+    doc.open()
+    doc.write(printHTML)
+    doc.close()
+
+    const triggerPrint = () => {
+      try {
+        if (iframe.contentWindow) {
+          iframe.contentWindow.focus()
+          iframe.contentWindow.print()
+        }
+      } catch (err) {
+        console.error('Print iframe error:', err)
+        window.print()
       }
-      return
     }
 
-    printWin.document.open()
-    printWin.document.write(printHTML)
-    printWin.document.close()
-
-    // Wait for images/content to load, then print
-    printWin.onload = () => {
-      setTimeout(() => {
-        printWin.print()
-        setTimeout(() => printWin.close(), 1000)
-      }, 200)
-    }
-    // Fallback if onload doesn't fire
-    setTimeout(() => {
-      if (!printWin.closed) {
-        printWin.print()
-        setTimeout(() => printWin.close(), 1000)
+    const imgs = Array.from(doc.images)
+    if (imgs.length === 0 || imgs.every(img => img.complete)) {
+      setTimeout(triggerPrint, 100)
+    } else {
+      let pending = imgs.length
+      const onDone = () => {
+        pending--
+        if (pending <= 0) setTimeout(triggerPrint, 100)
       }
-    }, 1500)
+      imgs.forEach(img => {
+        if (img.complete) {
+          pending--
+        } else {
+          img.onload = onDone
+          img.onerror = onDone
+        }
+      })
+      setTimeout(triggerPrint, 600)
+    }
   }
 
   if (!open) return null
@@ -230,7 +310,12 @@ export function PosReceiptModal({
     other: 'Boshqa / Aralash',
   }
 
-  const receiptWidthClass = selectedWidth === 58 ? 'max-w-[280px]' : 'max-w-[340px]'
+  const receiptWidthClass =
+    selectedWidth === '58'
+      ? 'max-w-[280px]'
+      : selectedWidth === 'a4'
+      ? 'max-w-[480px]'
+      : 'max-w-[340px]'
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -251,9 +336,9 @@ export function PosReceiptModal({
           <div className="flex items-center gap-1.5 mr-6">
             <button
               type="button"
-              onClick={() => setSelectedWidth(80)}
+              onClick={() => setSelectedWidth('80')}
               className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-all ${
-                selectedWidth === 80
+                selectedWidth === '80'
                   ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524]'
                   : 'bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
               }`}
@@ -262,17 +347,36 @@ export function PosReceiptModal({
             </button>
             <button
               type="button"
-              onClick={() => setSelectedWidth(58)}
+              onClick={() => setSelectedWidth('58')}
               className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-all ${
-                selectedWidth === 58
+                selectedWidth === '58'
                   ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524]'
                   : 'bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
               }`}
             >
               58mm
             </button>
+            <button
+              type="button"
+              onClick={() => setSelectedWidth('a4')}
+              className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-all ${
+                selectedWidth === 'a4'
+                  ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524]'
+                  : 'bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
+              }`}
+            >
+              A4
+            </button>
           </div>
         </DialogHeader>
+
+        <div className="text-[11px] text-stone-500 dark:text-stone-400 bg-stone-100 dark:bg-stone-800/60 rounded-lg px-2.5 py-1.5 mt-2 flex items-center justify-between">
+          <span>
+            {selectedWidth === 'a4'
+              ? "📄 A4 formati: Oddiy printer yoki PDF sifatida to'liq varaqda saqlash uchun."
+              : `🖨️ ${selectedWidth}mm: Kassa termoprinteri (chek apparati lentasi) uchun.`}
+          </span>
+        </div>
 
         {/* =========================================================
             ACTUAL RECEIPT CONTAINER (Printed via @media print)

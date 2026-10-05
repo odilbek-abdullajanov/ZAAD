@@ -173,11 +173,10 @@
     color: #000000 !important;
   }
 
-  /* 1. Hide the entire React tree and all Radix portals/dialogs */
+  /* 1. Hide the entire React tree and all Radix portals/dialogs during direct print */
   #root,
   [data-radix-portal],
-  div[role="dialog"],
-  iframe {
+  div[role="dialog"] {
     display: none !important;
   }
 
