@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
-import { Printer, X, Check, FileText, Download } from 'lucide-react'
+import { Printer, X, Check, FileText, Download, Info } from 'lucide-react'
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 import { Button } from '@/components/ui/button'
@@ -452,13 +452,13 @@ export function PosReceiptModal({
           </div>
         </DialogHeader>
 
-        <div className="text-[11px] text-stone-600 dark:text-stone-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl p-2.5 mt-2 flex items-start gap-2">
-          <span className="text-base leading-none">💡</span>
+        <div className="text-[11px] text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 mt-2 flex items-start gap-2">
+          <Info className="w-4 h-4 text-stone-500 shrink-0 mt-0.5" />
           <div className="flex-1 space-y-1">
             <div className="font-semibold text-stone-800 dark:text-stone-200">
               {selectedWidth === 'a4'
-                ? "📄 A4 formati: Oddiy printer yoki kompyuterda PDF saqlash uchun to'liq varaq o'lchami."
-                : `🖨️ ${selectedWidth}mm: Kassa termoprinteri (chek apparati lentasi) uchun mo'ljallangan.`}
+                ? "A4 formati: Oddiy printer yoki kompyuterda PDF saqlash uchun to'liq varaq o'lchami."
+                : `${selectedWidth}mm: Kassa termoprinteri (chek apparati lentasi) uchun mo'ljallangan.`}
             </div>
             <div className="text-[10px] text-stone-500 dark:text-stone-400 leading-normal">
               {selectedWidth === 'a4'
@@ -515,7 +515,7 @@ export function PosReceiptModal({
                       </div>
                       {it.note && (
                         <div className="text-[11px] font-bold text-red-600 italic">
-                          ⚠️ Izoh: {it.note}
+                          Izoh: {it.note}
                         </div>
                       )}
                     </div>

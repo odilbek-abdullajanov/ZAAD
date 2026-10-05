@@ -405,7 +405,7 @@ export function PosTerminal() {
       qc.invalidateQueries({ queryKey: ['pos-orders'] })
       qc.invalidateQueries({ queryKey: ['tables'] })
       qc.invalidateQueries({ queryKey: ['orders'] })
-      showToast(`🍳 Buyurtma #${data.order_number} oshxonaga yuborildi!`)
+      showToast(`Buyurtma #${data.order_number} oshxonaga yuborildi!`)
 
       if (autoPrintKitchenReceipt) {
         setReceiptOrder(data)
@@ -477,7 +477,7 @@ export function PosTerminal() {
       qc.invalidateQueries({ queryKey: ['tables'] })
       qc.invalidateQueries({ queryKey: ['orders'] })
       setPayModalOpen(false)
-      showToast(`✅ To'lov muvaffaqiyatli qabul qilindi! Buyurtma #${paidOrder.order_number}`)
+      showToast(`To'lov muvaffaqiyatli qabul qilindi! Buyurtma #${paidOrder.order_number}`)
 
       // Trigger thermal receipt
       if (autoPrintCustomerReceipt) {
@@ -518,7 +518,7 @@ export function PosTerminal() {
       setOpenShiftModal(false)
       setOpeningCashInput('0')
       setShiftNoteInput('')
-      showToast(`🟢 Yangi smena ochildi! Kassir: ${shift.cashier_name}`)
+      showToast(`Yangi smena ochildi! Kassir: ${shift.cashier_name}`)
     },
     onError: (err: any) => {
       showToast(err?.response?.data?.detail || err.message, 'error')
@@ -541,7 +541,7 @@ export function PosTerminal() {
       setCloseShiftModal(false)
       setClosingCashActualInput('')
       setShiftNoteInput('')
-      showToast(`🏁 Smena muvaffaqiyatli yopildi! Z-Hisobot tayyorlandi.`)
+      showToast(`Smena muvaffaqiyatli yopildi! Z-Hisobot tayyorlandi.`)
 
       // Open Z-Report Receipt
       setReceiptShift(closedShift)
@@ -631,7 +631,8 @@ export function PosTerminal() {
               <h1 className="text-lg font-black tracking-tight text-[#292524] dark:text-[#FDFCF8]">
                 KASSA TERMINALI
               </h1>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/40">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200/80 dark:border-stone-700">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Jonli POS
               </span>
             </div>
@@ -646,34 +647,34 @@ export function PosTerminal() {
         {/* Shift Badge & Actions */}
         <div className="flex items-center gap-2 flex-wrap">
           {currentShift ? (
-            <div className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 px-3 py-1.5 rounded-2xl">
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+            <div className="flex items-center gap-2 bg-stone-100 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 px-3 py-1.5 rounded-2xl">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
               <div className="text-xs">
-                <span className="text-emerald-800 dark:text-emerald-300 font-bold mr-1">
+                <span className="text-stone-700 dark:text-stone-200 font-bold mr-1.5">
                   Smena ochiq
                 </span>
-                <span className="text-emerald-900 dark:text-emerald-200 font-mono font-black">
+                <span className="text-stone-500 dark:text-stone-400 font-mono">
                   {formatMoney(currentShift.current_cash_in_drawer)} so'm
                 </span>
               </div>
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-7 px-2 text-xs font-bold text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950/40 rounded-xl"
+                className="h-7 px-2 text-xs font-semibold text-stone-500 hover:text-rose-600 hover:bg-stone-200/50 dark:hover:bg-stone-800 rounded-xl"
                 onClick={() => setCloseShiftModal(true)}
               >
-                Z-Hisobot (Yopish)
+                Z-Hisobot
               </Button>
             </div>
           ) : (
-            <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 px-3 py-1.5 rounded-2xl">
-              <Lock className="w-4 h-4 text-amber-600" />
-              <span className="text-xs font-bold text-amber-800 dark:text-amber-300">
-                Smena ochilmagan
+            <div className="flex items-center gap-2.5 bg-stone-100 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 px-3 py-1.5 rounded-2xl">
+              <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+              <span className="text-xs font-medium text-stone-600 dark:text-stone-400">
+                Smena yopiq
               </span>
               <Button
                 size="sm"
-                className="h-7 px-3 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-xl shadow-soft"
+                className="h-7 px-3 text-xs font-bold bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] rounded-xl shadow-none"
                 onClick={() => setOpenShiftModal(true)}
               >
                 <Unlock className="w-3.5 h-3.5 mr-1" />
@@ -702,7 +703,7 @@ export function PosTerminal() {
               type="button"
               onClick={() => setActiveTab('history')}
               className={cn(
-                'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all',
+                'flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all',
                 activeTab === 'history'
                   ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm dark:bg-[#292524] dark:text-[#FFB7B2]'
                   : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524]'
@@ -757,7 +758,7 @@ export function PosTerminal() {
                         : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200/60 border border-stone-200 dark:border-stone-700'
                     )}
                   >
-                    <ShoppingBag className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <ShoppingBag className="w-4 h-4" />
                     <span>Tezkor Savdo (Olib ketish)</span>
                   </button>
 
@@ -771,7 +772,7 @@ export function PosTerminal() {
                         : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200/60 border border-stone-200 dark:border-stone-700'
                     )}
                   >
-                    <Grid3X3 className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                    <Grid3X3 className="w-4 h-4" />
                     <span>
                       {posMode === 'tables'
                         ? "Stollar ro'yxati"
@@ -997,7 +998,7 @@ export function PosTerminal() {
                               )}
                             >
                               {countInCart > 0 && (
-                                <span className="absolute top-2 right-2 bg-[#FF857F] text-white text-[11px] font-black w-6 h-6 rounded-full flex items-center justify-center shadow-soft">
+                                <span className="absolute top-2 right-2 bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] text-[11px] font-black w-6 h-6 rounded-full flex items-center justify-center shadow-sm">
                                   {countInCart}
                                 </span>
                               )}
@@ -1007,8 +1008,8 @@ export function PosTerminal() {
                                   {it.name_uz}
                                 </div>
                                 {it.prep_minutes && (
-                                  <div className="text-[10px] text-amber-600 font-medium flex items-center gap-1 mt-0.5">
-                                    <Clock className="w-3 h-3" /> {it.prep_minutes} daq
+                                  <div className="text-[10px] text-stone-400 dark:text-stone-500 font-medium flex items-center gap-1 mt-0.5">
+                                    <Clock className="w-3 h-3 text-stone-400" /> {it.prep_minutes} daq
                                   </div>
                                 )}
                               </div>
@@ -1094,7 +1095,7 @@ export function PosTerminal() {
                         }}
                       >
                         <Printer className="w-3.5 h-3.5" />
-                        <span>Chek 🖨️</span>
+                        <span>Chek</span>
                       </Button>
                     </div>
                   </div>
@@ -1175,7 +1176,7 @@ export function PosTerminal() {
                         }
                         className="text-[10px] text-stone-500 hover:text-stone-800 dark:hover:text-stone-300 italic truncate max-w-[120px]"
                       >
-                        {data.note ? `💬 ${data.note}` : '+ Izoh yozish'}
+                        {data.note ? data.note : '+ Izoh yozish'}
                       </button>
 
                       {/* Stepper */}
@@ -1270,23 +1271,23 @@ export function PosTerminal() {
               <Button
                 type="button"
                 variant="outline"
-                className="h-10 rounded-2xl text-xs font-bold border-stone-200 dark:border-stone-800 gap-1.5"
+                className="h-10 rounded-2xl text-xs font-bold border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-900 gap-1.5"
                 onClick={handlePrintPrecheck}
                 disabled={totalItemCount === 0}
               >
-                <Printer className="w-3.5 h-3.5" />
-                <span>Pre-Chek 🖨️</span>
+                <Printer className="w-4 h-4 text-stone-500" />
+                <span>Pre-Chek</span>
               </Button>
 
               <Button
                 type="button"
                 variant="outline"
-                className="h-10 rounded-2xl text-xs font-bold border-stone-200 dark:border-stone-800 gap-1.5 text-amber-700 dark:text-amber-300"
+                className="h-10 rounded-2xl text-xs font-bold border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-900 gap-1.5"
                 onClick={() => sendToKitchenMutation.mutate()}
                 disabled={totalItemCount === 0 || sendToKitchenMutation.isPending}
               >
-                <ChefHat className="w-3.5 h-3.5" />
-                <span>Oshxonaga 🍳</span>
+                <ChefHat className="w-4 h-4 text-stone-500" />
+                <span>Oshxonaga</span>
               </Button>
             </div>
 
@@ -1410,7 +1411,7 @@ export function PosTerminal() {
                   onChange={(e) => setAutoPrintCustomerReceipt(e.target.checked)}
                   className="rounded text-[#FF857F] w-4 h-4"
                 />
-                <span>Mijoz chekini chiqarish 🖨️</span>
+                <span>Mijoz chekini chiqarish</span>
               </label>
 
               <label className="flex items-center gap-2 cursor-pointer">
@@ -1420,7 +1421,7 @@ export function PosTerminal() {
                   onChange={(e) => setAutoPrintKitchenReceipt(e.target.checked)}
                   className="rounded text-[#FF857F] w-4 h-4"
                 />
-                <span>Oshxona chekini chiqarish 🍳</span>
+                <span>Oshxona chekini chiqarish</span>
               </label>
             </div>
           </div>
@@ -1505,7 +1506,7 @@ export function PosTerminal() {
               disabled={openShiftMutation.isPending}
               onClick={() => openShiftMutation.mutate()}
             >
-              Smenani Boshlash 🚀
+              Smenani Boshlash
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1591,7 +1592,7 @@ export function PosTerminal() {
               disabled={closeShiftMutation.isPending || !closingCashActualInput}
               onClick={() => closeShiftMutation.mutate()}
             >
-              Smenani Yopish & Z-Report Chiqarish 🏁
+              Smenani Yopish & Z-Report Chiqarish
             </Button>
           </DialogFooter>
         </DialogContent>

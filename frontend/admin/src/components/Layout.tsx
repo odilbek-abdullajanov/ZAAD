@@ -112,16 +112,16 @@ export function Layout() {
         ]
       : me?.role === 'cashier'
       ? [
-          { to: '/pos', label: 'Kassa (POS) ⚡', icon: Store },
+          { to: '/pos', label: 'Kassa (POS)', icon: Store },
           { to: '/orders', label: t('nav.orders'), icon: ListOrdered },
           { to: '/reservations', label: t('nav.reservations'), icon: CalendarClock },
         ]
       : [
           { to: '/', label: t('nav.dashboard'), icon: LayoutDashboard },
           { to: '/orders', label: t('nav.orders'), icon: ListOrdered },
-          ...(showPos ? [{ to: '/pos', label: 'Kassa (POS) ⚡', icon: Store }] : []),
+          ...(showPos ? [{ to: '/pos', label: 'Kassa (POS)', icon: Store }] : []),
           ...(showKds ? [{ to: '/kitchen', label: t('nav.kitchen', { defaultValue: 'Oshxona (KDS)' }), icon: ChefHat }] : []),
-          ...(showWaiter ? [{ to: '/waiter', label: 'Ofitsiant Terminali 📱', icon: Smartphone }] : []),
+          ...(showWaiter ? [{ to: '/waiter', label: 'Ofitsiant Terminali', icon: Smartphone }] : []),
           { to: '/menu', label: t('nav.menu'), icon: BookOpen },
           { to: '/inventory', label: t('nav.inventory', { defaultValue: 'Omborxona (Sklad)' }), icon: Boxes },
           { to: '/tables', label: t('nav.tables_and_rooms', { defaultValue: 'Stollar va Xonalar' }), icon: Grid3X3 },
