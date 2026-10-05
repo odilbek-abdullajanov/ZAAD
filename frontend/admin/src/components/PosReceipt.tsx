@@ -52,7 +52,8 @@ export function PosReceiptModal({
 
   useEffect(() => {
     if (open && (type === 'customer' || type === 'precheck') && order) {
-      const qrData = `ZAAD_RECEIPT:#${order.order_number}_SUM:${order.total_amount}_RESTO:${restaurant?.name || 'ZAAD'}`
+      const verifyId = order.id || order.order_number
+      const qrData = `https://zaad.uz/check/${verifyId}`
       QRCode.toDataURL(qrData, { width: 120, margin: 1 })
         .then(setQrCodeUrl)
         .catch(() => setQrCodeUrl(''))
@@ -690,15 +691,21 @@ export function PosReceiptModal({
                 {/* QR Code and Footer */}
                 <div className="text-center pt-2 border-t border-dashed border-black space-y-1">
                   {qrCodeUrl && (
-                    <div className="flex justify-center my-1">
+                    <div className="flex flex-col items-center justify-center my-1">
                       <img
                         src={qrCodeUrl}
                         alt="QR Check"
                         className="w-20 h-20"
                       />
+                      <div className="text-[9px] font-bold text-gray-800 tracking-tight mt-0.5">
+                        zaad.uz/check/{order.order_number}
+                      </div>
+                      <div className="text-[8px] text-gray-500">
+                        Chek haqiqiyligini tekshirish uchun skaner qiling
+                      </div>
                     </div>
                   )}
-                  <div className="text-[10px] font-bold">
+                  <div className="text-[10px] font-bold pt-1">
                     Xaridingiz uchun rahmat!
                   </div>
                   <div className="text-[9px] text-gray-600">

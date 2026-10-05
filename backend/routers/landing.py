@@ -20,6 +20,7 @@ from shared.config import settings
 from shared.enums import AdminRole, BotCommand, Language, RestaurantStatus
 from sqlalchemy.exc import IntegrityError
 from shared.models import AdminUser, Lead, Restaurant, Room, Table
+from shared.models.order import Order
 from shared.models.lead import LeadSource
 from shared.schemas.lead import LeadCreate, LeadOut, RestaurantPublicCardOut
 from shared.schemas.platform import (
@@ -411,3 +412,91 @@ async def get_landing_content(
             LandingTariff(**x) for x in tariffs if x.get("is_active", True)
         ],
     )
+
+
+@router.get("/receipt/{identifier}")
+async def verify_receipt(
+    identifier: str,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Chek haqiqiyligini tekshirish (QR-kod orqali olingan ID yoki chek raqami).
+    Ochiq (public) API - mijozlar kamerada QR kodni skaner qilganda ishlaydi.
+    """
+    order = None
+
+    # 1. UUID orqali qidirish
+    try:
+        order_uuid = UUID(identifier.strip())
+        res = await db.execute(select(Order).where(Order.id == order_uuid))
+        order = res.scalar_one_or_none()
+    except (ValueError, TypeError):
+        pass
+
+    # 2. Agar UUID bo'lmasa, raqam bo'yicha qidirish (#8 yoki 8)
+    clean_id = identifier.strip().lstrip("#")
+    if not order and clean_id.isdigit():
+        num = int(clean_id)
+        res = await db.execute(
+            select(Order)
+            .where(Order.order_number == num)
+            .order_by(Order.created_at.desc())
+        )
+        order = res.scalars().first()
+
+    if not order:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Chek topilmadi yoki haqiqiy emas",
+        )
+
+    # Restoran ma'lumotlari
+    resto_res = await db.execute(
+        select(Restaurant).where(Restaurant.id == order.restaurant_id)
+    )
+    resto = resto_res.scalar_one_or_none()
+
+    # Stol va xona ma'lumotlari
+    table_num = None
+    if order.table_id:
+        t_res = await db.execute(select(Table).where(Table.id == order.table_id))
+        t = t_res.scalar_one_or_none()
+        if t:
+            table_num = t.number
+
+    room_name = None
+    if order.room_id:
+        r_res = await db.execute(select(Room).where(Room.id == order.room_id))
+        r = r_res.scalar_one_or_none()
+        if r:
+            room_name = r.name
+
+    return {
+        "valid": True,
+        "id": str(order.id),
+        "order_number": order.order_number,
+        "created_at": order.created_at.isoformat() if order.created_at else None,
+        "paid_at": order.paid_at.isoformat() if order.paid_at else None,
+        "is_paid": order.is_paid,
+        "status": order.status.value if hasattr(order.status, "value") else str(order.status),
+        "service_type": order.service_type.value if hasattr(order.service_type, "value") else str(order.service_type),
+        "payment_method": order.payment_method.value if order.payment_method and hasattr(order.payment_method, "value") else (str(order.payment_method) if order.payment_method else "cash"),
+        "customer_name": order.customer_name or "Mijoz",
+        "table_number": table_num,
+        "room_name": room_name,
+        "note": order.note,
+        "items": order.items or [],
+        "total_amount": float(order.total_amount),
+        "discount_amount": float(order.discount_amount or 0),
+        "service_fee_amount": float(order.service_fee_amount or 0),
+        "service_fee_percent": float(order.service_fee_percent or 0),
+        "restaurant": {
+            "id": str(resto.id) if resto else None,
+            "name": resto.name if resto else "ZAAD Restoran",
+            "slug": resto.slug if resto else "resto",
+            "address": resto.address if resto else None,
+            "phone": resto.phone if resto else None,
+            "logo_url": resto.logo_url if resto else None,
+        } if resto else None,
+    }
+

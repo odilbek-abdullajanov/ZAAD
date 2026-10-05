@@ -89,3 +89,45 @@ export async function fetchLandingContent(): Promise<LandingContent> {
   const { data } = await api.get<LandingContent>('/landing/content')
   return data
 }
+
+export interface ReceiptItem {
+  name_uz: string
+  qty: number
+  price: number
+  total?: number
+  note?: string
+}
+
+export interface VerifiedReceipt {
+  valid: boolean
+  id: string
+  order_number: number
+  created_at: string
+  paid_at?: string | null
+  is_paid: boolean
+  status: string
+  service_type: string
+  payment_method: string
+  customer_name?: string | null
+  table_number?: number | null
+  room_name?: string | null
+  note?: string | null
+  items: ReceiptItem[]
+  total_amount: number
+  discount_amount: number
+  service_fee_amount: number
+  service_fee_percent: number
+  restaurant?: {
+    id: string
+    name: string
+    slug: string
+    address?: string | null
+    phone?: string | null
+    logo_url?: string | null
+  } | null
+}
+
+export async function verifyReceipt(identifier: string): Promise<VerifiedReceipt> {
+  const { data } = await api.get<VerifiedReceipt>(`/landing/receipt/${encodeURIComponent(identifier)}`)
+  return data
+}
