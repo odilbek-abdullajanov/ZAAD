@@ -65,12 +65,12 @@ export function PosReceiptModal({
     const isA4 = selectedWidth === 'a4'
     const is58 = selectedWidth === '58'
 
-    const pageSize = isA4 ? 'A4 portrait' : is58 ? '58mm auto' : '80mm auto'
-    const pageMargin = isA4 ? '10mm' : '0mm'
-    const containerWidth = isA4 ? '100%' : is58 ? '56mm' : '76mm'
-    const containerMaxWidth = isA4 ? '180mm' : is58 ? '56mm' : '76mm'
+    const pageSize = isA4 ? 'A4 portrait' : 'auto'
+    const pageMargin = isA4 ? '12mm 15mm' : '0mm'
+    const containerWidth = isA4 ? '100%' : is58 ? '56mm' : '78mm'
+    const containerMaxWidth = isA4 ? '100%' : is58 ? '56mm' : '78mm'
     const bodyPadding = isA4 ? '0mm' : is58 ? '2mm 1mm 4mm 1mm' : '3mm 2mm 5mm 2mm'
-    const baseFontSize = isA4 ? '13px' : is58 ? '10.5px' : '11.5px'
+    const baseFontSize = isA4 ? '15px' : is58 ? '11px' : '12.5px'
 
     // Remove any previous print frame
     const oldFrame = document.getElementById('zaad-pos-print-frame')
@@ -116,8 +116,8 @@ export function PosReceiptModal({
     body {
       font-family: 'Courier New', Courier, monospace;
       font-size: ${baseFontSize};
-      line-height: 1.35;
-      font-weight: 600;
+      line-height: 1.4;
+      font-weight: 700;
       color: #000000;
       background-color: #ffffff;
       padding: ${bodyPadding};
@@ -150,23 +150,46 @@ export function PosReceiptModal({
     .font-semibold { font-weight: 600 !important; }
     .tracking-wider { letter-spacing: 0.05em !important; }
 
-    /* Font sizes */
-    .text-\\[9px\\] { font-size: 9px !important; }
-    .text-\\[10px\\] { font-size: 10px !important; }
-    .text-\\[11px\\] { font-size: 11px !important; }
-    .text-xs { font-size: 11px !important; }
-    .text-sm { font-size: 13px !important; }
-    .text-base { font-size: 14px !important; }
-    .text-xl { font-size: 16px !important; }
-    .text-2xl { font-size: 19px !important; }
+    /* Font sizes & Column Widths calibrated for A4 vs Thermal */
+    ${
+      isA4
+        ? `
+      .text-\\[9px\\] { font-size: 13px !important; }
+      .text-\\[10px\\] { font-size: 14px !important; }
+      .text-\\[11px\\] { font-size: 15px !important; }
+      .text-xs { font-size: 14.5px !important; }
+      .text-sm { font-size: 16px !important; }
+      .text-base { font-size: 18px !important; }
+      .text-xl { font-size: 22px !important; }
+      .text-2xl { font-size: 26px !important; }
+      .w-10 { width: 75px !important; text-align: center !important; }
+      .w-16 { width: 135px !important; text-align: right !important; }
+      .w-20 { width: 120px !important; }
+      .h-20 { height: 120px !important; }
+    `
+        : `
+      .text-\\[9px\\] { font-size: 10px !important; }
+      .text-\\[10px\\] { font-size: 11px !important; }
+      .text-\\[11px\\] { font-size: 12px !important; }
+      .text-xs { font-size: 11.5px !important; }
+      .text-sm { font-size: 13.5px !important; }
+      .text-base { font-size: 15px !important; }
+      .text-xl { font-size: 17px !important; }
+      .text-2xl { font-size: 20px !important; }
+      .w-10 { width: 36px !important; text-align: center !important; }
+      .w-16 { width: 62px !important; text-align: right !important; }
+      .w-20 { width: 75px !important; }
+      .h-20 { height: 75px !important; }
+    `
+    }
 
     /* Colors */
     .text-black { color: #000000 !important; }
     .text-white { color: #ffffff !important; }
-    .text-gray-500 { color: #6b7280 !important; }
-    .text-gray-600 { color: #4b5563 !important; }
-    .text-gray-700 { color: #374151 !important; }
-    .text-gray-800 { color: #1f2937 !important; }
+    .text-gray-500 { color: #4b5563 !important; }
+    .text-gray-600 { color: #374151 !important; }
+    .text-gray-700 { color: #1f2937 !important; }
+    .text-gray-800 { color: #111827 !important; }
     .text-red-600 { color: #dc2626 !important; }
     .text-green-600 { color: #16a34a !important; }
 
@@ -186,11 +209,11 @@ export function PosReceiptModal({
     .rounded { border-radius: 4px !important; }
 
     /* Spacing */
-    .space-y-0\\.5 > * + * { margin-top: 2px !important; }
-    .space-y-1 > * + * { margin-top: 4px !important; }
-    .space-y-2 > * + * { margin-top: 7px !important; }
-    .space-y-3 > * + * { margin-top: 11px !important; }
-    .space-y-4 > * + * { margin-top: 15px !important; }
+    .space-y-0\\.5 > * + * { margin-top: 3px !important; }
+    .space-y-1 > * + * { margin-top: ${isA4 ? '6px' : '4px'} !important; }
+    .space-y-2 > * + * { margin-top: ${isA4 ? '12px' : '8px'} !important; }
+    .space-y-3 > * + * { margin-top: ${isA4 ? '16px' : '11px'} !important; }
+    .space-y-4 > * + * { margin-top: ${isA4 ? '22px' : '15px'} !important; }
 
     .p-1 { padding: 4px !important; }
     .p-1\\.5 { padding: 6px !important; }
@@ -214,22 +237,35 @@ export function PosReceiptModal({
     .my-2 { margin-top: 8px !important; margin-bottom: 8px !important; }
     .pr-1 { padding-right: 4px !important; }
     .pr-2 { padding-right: 8px !important; }
-
-    /* Widths */
-    .w-10 { width: 36px !important; text-align: center !important; }
-    .w-16 { width: 62px !important; text-align: right !important; }
-    .w-20 { width: 75px !important; }
-    .h-20 { height: 75px !important; }
     .w-full { width: 100% !important; }
     .truncate { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
 
-    /* Borders */
+    /* Single-line dividers (no side boxes) */
     .border { border: 1px solid #000000 !important; }
-    .border-dashed { border-style: dashed !important; }
-    .border-b { border-bottom: 1px dashed #000000 !important; }
-    .border-t { border-top: 1px dashed #000000 !important; }
-    .border-b-2 { border-bottom: 2px solid #000000 !important; }
-    .border-t-2 { border-top: 2px solid #000000 !important; }
+    .border-b {
+      border-bottom: 1px dashed #000000 !important;
+      border-top: none !important;
+      border-left: none !important;
+      border-right: none !important;
+    }
+    .border-t {
+      border-top: 1px dashed #000000 !important;
+      border-bottom: none !important;
+      border-left: none !important;
+      border-right: none !important;
+    }
+    .border-b-2 {
+      border-bottom: 2px solid #000000 !important;
+      border-top: none !important;
+      border-left: none !important;
+      border-right: none !important;
+    }
+    .border-t-2 {
+      border-top: 2px solid #000000 !important;
+      border-bottom: none !important;
+      border-left: none !important;
+      border-right: none !important;
+    }
     .border-black { border-color: #000000 !important; }
     .border-gray-400 { border-color: #9ca3af !important; }
 
@@ -314,12 +350,14 @@ export function PosReceiptModal({
     selectedWidth === '58'
       ? 'max-w-[280px]'
       : selectedWidth === 'a4'
-      ? 'max-w-[480px]'
+      ? 'max-w-[520px] text-sm'
       : 'max-w-[340px]'
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto font-outfit p-4 sm:p-6 bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800">
+      <DialogContent className={`max-h-[90vh] overflow-y-auto font-outfit p-4 sm:p-6 bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800 transition-all ${
+        selectedWidth === 'a4' ? 'sm:max-w-xl' : 'sm:max-w-md'
+      }`}>
         <DialogHeader className="flex flex-row items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800">
           <div className="flex items-center gap-2">
             <FileText className="w-5 h-5 text-stone-600 dark:text-stone-300" />
@@ -370,12 +408,20 @@ export function PosReceiptModal({
           </div>
         </DialogHeader>
 
-        <div className="text-[11px] text-stone-500 dark:text-stone-400 bg-stone-100 dark:bg-stone-800/60 rounded-lg px-2.5 py-1.5 mt-2 flex items-center justify-between">
-          <span>
-            {selectedWidth === 'a4'
-              ? "📄 A4 formati: Oddiy printer yoki PDF sifatida to'liq varaqda saqlash uchun."
-              : `🖨️ ${selectedWidth}mm: Kassa termoprinteri (chek apparati lentasi) uchun.`}
-          </span>
+        <div className="text-[11px] text-stone-600 dark:text-stone-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl p-2.5 mt-2 flex items-start gap-2">
+          <span className="text-base leading-none">💡</span>
+          <div className="flex-1 space-y-1">
+            <div className="font-semibold text-stone-800 dark:text-stone-200">
+              {selectedWidth === 'a4'
+                ? "📄 A4 formati: Oddiy printer yoki kompyuterda PDF saqlash uchun to'liq varaq o'lchami."
+                : `🖨️ ${selectedWidth}mm: Kassa termoprinteri (chek apparati lentasi) uchun mo'ljallangan.`}
+            </div>
+            <div className="text-[10px] text-stone-500 dark:text-stone-400 leading-normal">
+              {selectedWidth === 'a4'
+                ? "Brauzerda 'Scale: Default (100%)' holatida ham butun A4/Legal varaqqa to'liq moslashadi."
+                : "Haqiqiy chek apparatida (80mm lenta) 'Scale: Default (100%)' da qog'ozni to'liq egallaydi. Agar kompyuterda yoki PDF qilib chiqarmoqchi bo'lsangiz, tepadan 'A4' tugmasini tanlang."}
+            </div>
+          </div>
         </div>
 
         {/* =========================================================
