@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import QRCode from 'qrcode'
 import { Printer, X, Check, FileText, Download, Info } from 'lucide-react'
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { type Order, type Restaurant, type CashierShift } from '@/lib/api'
+import { api, type Order, type Restaurant, type CashierShift } from '@/lib/api'
 import { formatMoney, formatDateTime } from '@/lib/utils'
 
 export type ReceiptType = 'customer' | 'precheck' | 'kitchen' | 'shift_z'
@@ -29,12 +30,20 @@ export function PosReceiptModal({
   type,
   order,
   shift,
-  restaurant,
+  restaurant: propRestaurant,
   cashierName = 'Kassir',
   printerWidth = 80,
   cashReceived,
   changeReturned,
 }: PosReceiptProps) {
+  const { data: fetchedRestaurant } = useQuery<Restaurant>({
+    queryKey: ['admin-restaurant'],
+    queryFn: async () => (await api.get<Restaurant>('/admin/restaurant')).data,
+    enabled: open && !propRestaurant,
+    staleTime: 60000,
+  })
+
+  const restaurant = propRestaurant || fetchedRestaurant
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('')
   const [selectedWidth, setSelectedWidth] = useState<'80' | '58' | 'a4'>(
     printerWidth === 58 || printerWidth === '58' ? '58' : printerWidth === 'a4' ? 'a4' : '80'
@@ -137,6 +146,7 @@ export function PosReceiptModal({
 <html lang="uz">
 <head>
   <meta charset="utf-8">
+  <base href="${window.location.origin}">
   <title>${docTitle}</title>
   <style>
     @page {
@@ -313,13 +323,28 @@ export function PosReceiptModal({
     .border-black { border-color: #000000 !important; }
     .border-gray-400 { border-color: #9ca3af !important; }
 
-    /* Images */
+    /* Images & Logo */
     img {
       display: block !important;
       margin: 0 auto !important;
       max-width: 100% !important;
       height: auto !important;
     }
+    .receipt-logo {
+      display: block !important;
+      margin: 0 auto 6px auto !important;
+      max-height: ${isA4 ? '70px' : '48px'} !important;
+      max-width: ${isA4 ? '200px' : '130px'} !important;
+      object-fit: contain !important;
+      filter: grayscale(100%) contrast(125%) !important;
+    }
+    .max-h-12 { max-height: ${isA4 ? '70px' : '48px'} !important; }
+    .max-h-10 { max-height: ${isA4 ? '60px' : '40px'} !important; }
+    .max-w-\\[130px\\] { max-width: ${isA4 ? '200px' : '130px'} !important; }
+    .max-w-\\[110px\\] { max-width: ${isA4 ? '180px' : '110px'} !important; }
+    .object-contain { object-fit: contain !important; }
+    .mx-auto { margin-left: auto !important; margin-right: auto !important; }
+    .mb-1\\.5 { margin-bottom: 6px !important; }
   </style>
 </head>
 <body>
@@ -346,23 +371,23 @@ export function PosReceiptModal({
     }
 
     const imgs = Array.from(doc.images)
-    if (imgs.length === 0 || imgs.every(img => img.complete)) {
-      setTimeout(triggerPrint, 100)
+    if (imgs.length === 0 || imgs.every(img => img.complete && img.naturalWidth > 0)) {
+      setTimeout(triggerPrint, 150)
     } else {
       let pending = imgs.length
       const onDone = () => {
         pending--
-        if (pending <= 0) setTimeout(triggerPrint, 100)
+        if (pending <= 0) setTimeout(triggerPrint, 150)
       }
       imgs.forEach(img => {
-        if (img.complete) {
+        if (img.complete && img.naturalWidth > 0) {
           pending--
         } else {
           img.onload = onDone
           img.onerror = onDone
         }
       })
-      setTimeout(triggerPrint, 600)
+      setTimeout(triggerPrint, 800)
     }
   }
 
@@ -540,11 +565,14 @@ export function PosReceiptModal({
                 {/* Header */}
                 <div className="text-center space-y-0.5 border-b border-dashed border-black pb-2">
                   {restaurant?.logo_url && (
-                    <img
-                      src={restaurant.logo_url}
-                      alt="Logo"
-                      className="h-10 w-10 mx-auto object-cover rounded-full mb-1"
-                    />
+                    <div className="flex justify-center mb-1.5">
+                      <img
+                        src={restaurant.logo_url}
+                        alt={restaurant.name || 'Logo'}
+                        className="receipt-logo max-h-12 max-w-[130px] object-contain mx-auto"
+                        crossOrigin="anonymous"
+                      />
+                    </div>
                   )}
                   <div className="text-base font-black tracking-wider uppercase">
                     {restaurant?.name || 'ZAAD RESTORAN'}
@@ -719,6 +747,16 @@ export function PosReceiptModal({
             {type === 'shift_z' && shift && (
               <div className="space-y-2 text-black">
                 <div className="text-center border-b-2 border-black pb-2 space-y-0.5">
+                  {restaurant?.logo_url && (
+                    <div className="flex justify-center mb-1.5">
+                      <img
+                        src={restaurant.logo_url}
+                        alt={restaurant.name || 'Logo'}
+                        className="receipt-logo max-h-10 max-w-[110px] object-contain mx-auto"
+                        crossOrigin="anonymous"
+                      />
+                    </div>
+                  )}
                   <div className="text-base font-black uppercase">
                     {restaurant?.name || 'ZAAD RESTORAN'}
                   </div>
