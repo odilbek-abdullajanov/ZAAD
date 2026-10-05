@@ -22,7 +22,7 @@ from backend.deps import (
 from backend.services.bot_control import publish_user_notification
 from backend.services.upload_service import delete_image, save_image
 from shared.services.loyalty_service import award_for_order
-from shared.services.notification_service import publish_ws_event
+from shared.services.notification_service import create_notification, publish_ws_event
 from shared.services.reservation_service import (
     ReservationError,
     approve_reservation,
@@ -32,6 +32,7 @@ from shared.services.reservation_service import (
 )
 from shared.enums import (
     AdminRole,
+    NotificationType,
     OrderStatus,
     ReservationStatus,
     RestaurantStatus,
@@ -342,13 +343,58 @@ async def update_order(
         elif new_status == OrderStatus.COMPLETED and order.completed_at is None:
             order.completed_at = now
             if order.table_id is not None:
-                table = await db.scalar(select(Table).where(Table.id == order.table_id))
-                if table is not None and table.status == TableStatus.OCCUPIED:
-                    table.status = TableStatus.AVAILABLE
+                other_active = await db.scalar(
+                    select(func.count(Order.id)).where(
+                        Order.table_id == order.table_id,
+                        Order.id != order.id,
+                        Order.status.in_([OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.COOKING, OrderStatus.READY]),
+                    )
+                )
+                if not other_active:
+                    table = await db.scalar(select(Table).where(Table.id == order.table_id))
+                    if table is not None and table.status == TableStatus.OCCUPIED:
+                        table.status = TableStatus.DIRTY
+                        place_label = f"#{table.number}"
+                        await create_notification(
+                            db,
+                            restaurant_id=resto.id,
+                            type_=NotificationType.CALL_WAITER,
+                            title=f"🧹 {place_label}-stoldagi mijoz ketdi. Stolni tozalashingiz mumkin!",
+                            body=f"{place_label}-stol yakunlandi. Iltimos, yangi mehmonlar uchun stolni tozalab tayyorlang.",
+                            related_table_id=table.id,
+                            waiter_id=table.waiter_id,
+                        )
+                        await publish_ws_event(
+                            restaurant_id=resto.id,
+                            event_type="table_status_changed",
+                            payload={"table_id": str(table.id), "status": TableStatus.DIRTY.value},
+                        )
             if order.room_id is not None:
-                room = await db.scalar(select(Room).where(Room.id == order.room_id))
-                if room is not None and room.status == TableStatus.OCCUPIED:
-                    room.status = TableStatus.AVAILABLE
+                other_active_room = await db.scalar(
+                    select(func.count(Order.id)).where(
+                        Order.room_id == order.room_id,
+                        Order.id != order.id,
+                        Order.status.in_([OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.COOKING, OrderStatus.READY]),
+                    )
+                )
+                if not other_active_room:
+                    room = await db.scalar(select(Room).where(Room.id == order.room_id))
+                    if room is not None and room.status == TableStatus.OCCUPIED:
+                        room.status = TableStatus.DIRTY
+                        place_label = room.name
+                        await create_notification(
+                            db,
+                            restaurant_id=resto.id,
+                            type_=NotificationType.CALL_WAITER,
+                            title=f"🧹 {place_label} dagi mijoz ketdi. Xonani tozalashingiz mumkin!",
+                            body=f"{place_label} yakunlandi. Iltimos, yangi mehmonlar uchun tozalab tayyorlang.",
+                            waiter_id=room.waiter_id,
+                        )
+                        await publish_ws_event(
+                            restaurant_id=resto.id,
+                            event_type="room_status_changed",
+                            payload={"room_id": str(room.id), "status": TableStatus.DIRTY.value},
+                        )
             try:
                 async with db.begin_nested():
                     await award_for_order(db, order)
@@ -818,6 +864,11 @@ async def update_table(
         await db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, "Stol raqami band")
     await db.refresh(table)
+    await publish_ws_event(
+        restaurant_id=restaurant_id,
+        event_type="table_status_changed",
+        payload={"table_id": str(table.id), "status": table.status.value},
+    )
     return table
 
 

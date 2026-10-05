@@ -17,6 +17,7 @@ import {
   notifyOrderReady,
   setPrevStatus,
 } from '../lib/notifications'
+import { clearCartStorage } from '../lib/cart'
 import type { OrderStatus } from '../lib/types'
 
 type MsgKey = keyof typeof MESSAGES
@@ -100,11 +101,13 @@ export default function OrderStatusPage() {
       setPrevStatus(orderId, order.status)
       // Buyurtma yakunlangan/bekor — tracking tozalaymiz
       if (order.status === 'completed' || order.status === 'cancelled') {
+        if (order.table_id) clearCartStorage(rid, order.table_id)
+        if (order.room_id) clearCartStorage(rid, order.room_id)
         // 1 daqiqa keyin tozalaymiz, agar reyting qoldirsa kerak bo'lmasin
         setTimeout(() => clearPrevStatus(orderId), 60000)
       }
     }
-  }, [order, orderId, t])
+  }, [order, orderId, rid, t])
 
   const queryClient = useQueryClient()
   const [bringRequested, setBringRequested] = useState(false)
@@ -156,10 +159,6 @@ export default function OrderStatusPage() {
     return base
   }, [theme, lang, t])
 
-  const goNewOrder = () => {
-    if (order?.table_id) navigate(`/r/${rid}/t/${order.table_id}`)
-    else if (order?.room_id) navigate(`/r/${rid}/room/${order.room_id}`)
-  }
 
   const statusLabel = useMemo(() => {
     if (!order) return ''
@@ -315,15 +314,33 @@ export default function OrderStatusPage() {
           />
         )}
 
-        {isFinal && (order.table_id || order.room_id) && (
-          <button
-            type="button"
-            onClick={goNewOrder}
-            className="w-full py-3.5 rounded-2xl font-bold text-sm shadow-md transition-all active:scale-98"
-            style={{ background: 'var(--brand-color, #0ea5e9)', color: 'var(--brand-contrast-text, #ffffff)' }}
-          >
-            {t('new_order')}
-          </button>
+        {isFinal && (
+          <div className="space-y-3 pt-1">
+            {order.status === 'completed' && (
+              <div
+                className="p-4 rounded-2xl text-center space-y-1 shadow-sm"
+                style={{ background: 'var(--surface-card, #ffffff)', border: '1px solid var(--border-color, #e5e7eb)' }}
+              >
+                <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  {t('order_finished_notice')}
+                </p>
+                {(order.table_id || order.room_id) && (
+                  <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    {t('scan_qr_again_notice')}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => navigate(`/r/${rid}`)}
+              className="w-full py-3.5 rounded-2xl font-bold text-sm shadow-md transition-all active:scale-98 flex items-center justify-center gap-2"
+              style={{ background: 'var(--brand-color, #0ea5e9)', color: 'var(--brand-contrast-text, #ffffff)' }}
+            >
+              {t('view_restaurant_menu')}
+            </button>
+          </div>
         )}
       </main>
 

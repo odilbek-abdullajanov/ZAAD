@@ -61,6 +61,18 @@ export const MESSAGES: Dict = {
   prep_estimated: { uz: 'Tayyorlash: ~{n} daq.', ru: 'Приготовление: ~{n} мин.' },
   back_to_menu: { uz: 'Menyuga qaytish', ru: 'Вернуться в меню' },
   new_order: { uz: 'Yangi buyurtma', ru: 'Новый заказ' },
+  order_finished_notice: {
+    uz: 'Tashrifingiz uchun rahmat! Buyurtmangiz to‘liq hisob-kitob qilingan.',
+    ru: 'Спасибо за визит! Ваш заказ полностью оплачен и закрыт.',
+  },
+  scan_qr_again_notice: {
+    uz: 'Stolga yangi buyurtma berish uchun restorandagi QR-kodni qayta skanerlang.',
+    ru: 'Для нового заказа за столом отсканируйте QR-код на столе повторно.',
+  },
+  view_restaurant_menu: {
+    uz: 'Restoran bosh sahifasi (Menyu)',
+    ru: 'Главная страница ресторана (Меню)',
+  },
 
   call_waiter: { uz: 'Ofitsiantni chaqirish', ru: 'Позвать официанта' },
   request_bill: { uz: 'Hisob so‘rash', ru: 'Запросить счёт' },

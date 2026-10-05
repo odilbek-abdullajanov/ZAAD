@@ -441,8 +441,18 @@ async def create_order(
     room: Room | None = None
     if body.table_id is not None:
         table = await _get_table(db, resto.id, body.table_id)
+        if table.status == TableStatus.DIRTY:
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                "Stol hozirda tozalanmoqda. Iltimos, ofitsiant stolni tayyorlagach buyurtma bering.",
+            )
     if body.room_id is not None:
         room = await _get_room(db, resto.id, body.room_id)
+        if room.status == TableStatus.DIRTY:
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                "Xona hozirda tozalanmoqda. Iltimos, ofitsiant xonani tayyorlagach buyurtma bering.",
+            )
 
     # Menyu itemlarni DB'dan olib narxni ishonchli aniqlaymiz (mijoz client side narx yubormaydi)
     item_ids = [it.menu_item_id for it in body.items]
@@ -680,10 +690,14 @@ async def call_waiter(
     waiter_id = None
     if body.table_id is not None:
         table = await _get_table(db, resto.id, body.table_id)
+        if table.status == TableStatus.DIRTY:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Stol hozirda tozalanmoqda.")
         place_label = f"#{table.number}"
         waiter_id = table.waiter_id
     elif body.room_id is not None:
         room = await _get_room(db, resto.id, body.room_id)
+        if room.status == TableStatus.DIRTY:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Xona hozirda tozalanmoqda.")
         place_label = room.name
         waiter_id = room.waiter_id
 
@@ -919,10 +933,14 @@ async def request_bill(
     waiter_id = None
     if body.table_id is not None:
         table = await _get_table(db, resto.id, body.table_id)
+        if table.status in (TableStatus.AVAILABLE, TableStatus.DIRTY):
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bu stolda to'lanmagan faol buyurtma mavjud emas.")
         place_label = f"#{table.number}"
         waiter_id = table.waiter_id
     elif body.room_id is not None:
         room = await _get_room(db, resto.id, body.room_id)
+        if room.status in (TableStatus.AVAILABLE, TableStatus.DIRTY):
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bu xonada to'lanmagan faol buyurtma mavjud emas.")
         place_label = room.name
         waiter_id = room.waiter_id
 

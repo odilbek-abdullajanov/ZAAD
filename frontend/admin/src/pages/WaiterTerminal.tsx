@@ -227,6 +227,38 @@ export function WaiterTerminal() {
     },
   })
 
+  // Table Clean Mutation
+  const markTableCleanMutation = useMutation({
+    mutationFn: async (tableId: string) => {
+      return (await api.patch(`/admin/tables/${tableId}`, { status: 'available' })).data
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['tables'] })
+      setToastMessage("✅ Stol tozalandi va qabulga tayyor!")
+      setTimeout(() => setToastMessage(null), 3000)
+    },
+    onError: (err: any) => {
+      setToastMessage(err?.response?.data?.detail || err.message || "Xatolik yuz berdi")
+      setTimeout(() => setToastMessage(null), 3500)
+    },
+  })
+
+  // Room Clean Mutation
+  const markRoomCleanMutation = useMutation({
+    mutationFn: async (roomId: string) => {
+      return (await api.patch(`/admin/rooms/${roomId}`, { status: 'available' })).data
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['rooms'] })
+      setToastMessage("✅ VIP xona tozalandi va qabulga tayyor!")
+      setTimeout(() => setToastMessage(null), 3000)
+    },
+    onError: (err: any) => {
+      setToastMessage(err?.response?.data?.detail || err.message || "Xatolik yuz berdi")
+      setTimeout(() => setToastMessage(null), 3500)
+    },
+  })
+
   const openOrderForPlace = (type: 'table' | 'room', id: string, name: string) => {
     setSelectedPlace({ type, id, name })
     setSelectedItems({})
@@ -455,6 +487,7 @@ export function WaiterTerminal() {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
               {tables.map((t) => {
+                const isDirty = t.status === 'dirty'
                 const isOccupied = t.status === 'occupied'
                 const isReserved = t.status === 'reserved'
 
@@ -472,6 +505,8 @@ export function WaiterTerminal() {
                       'p-4 rounded-[1.75rem] border transition-all flex flex-col justify-between space-y-3 shadow-soft-sm hover:shadow-soft-md relative',
                       tableCall
                         ? 'bg-rose-50 border-rose-400 dark:bg-rose-950/40 dark:border-rose-600 ring-2 ring-rose-400 animate-pulse'
+                        : isDirty
+                        ? 'bg-amber-50/70 border-amber-300 dark:bg-amber-950/25 dark:border-amber-800 ring-1 ring-amber-400/40'
                         : isOccupied
                         ? 'bg-rose-50/50 border-rose-200 dark:bg-rose-950/20 dark:border-rose-900/40'
                         : isReserved
@@ -494,14 +529,16 @@ export function WaiterTerminal() {
                       <span
                         className={cn(
                           'px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border',
-                          isOccupied
+                          isDirty
+                            ? 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/40 dark:text-amber-300'
+                            : isOccupied
                             ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/40 dark:text-rose-300'
                             : isReserved
                             ? 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/40 dark:text-amber-300'
                             : 'bg-[#E8EFE8] text-[#292524] border-stone-200 dark:bg-stone-800 dark:text-[#FDFCF8]'
                         )}
                       >
-                        {isOccupied ? 'Band' : isReserved ? 'Bron' : 'Bo\'sh'}
+                        {isDirty ? 'Tozalanmoqda' : isOccupied ? 'Band' : isReserved ? 'Bron' : 'Bo\'sh'}
                       </span>
                     </div>
 
@@ -530,34 +567,46 @@ export function WaiterTerminal() {
                         </Button>
                       )}
 
-                      <div className="flex items-center gap-1.5">
+                      {isDirty ? (
                         <Button
                           size="sm"
-                          onClick={() => openOrderForPlace('table', t.id, `Stol #${t.number}`)}
-                          className={cn(
-                            'flex-1 text-xs font-bold rounded-2xl shadow-soft transition-all',
-                            isOccupied
-                              ? 'bg-rose-600 hover:bg-rose-700 text-white'
-                              : 'bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524]'
-                          )}
+                          onClick={() => markTableCleanMutation.mutate(t.id)}
+                          disabled={markTableCleanMutation.isPending}
+                          className="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold rounded-2xl shadow-soft"
                         >
-                          <Plus className="w-3.5 h-3.5 mr-1" />
-                          {isOccupied ? "Qo'shish" : 'Buyurtma'}
+                          <Check className="w-3.5 h-3.5 mr-1" />
+                          Tozalandi (Tayyor)
                         </Button>
-
-                        {/* Print Receipt button if table has order */}
-                        {tableOrder && (
+                      ) : (
+                        <div className="flex items-center gap-1.5">
                           <Button
                             size="sm"
-                            variant="outline"
-                            onClick={() => handlePrintOrder(tableOrder, 'precheck')}
-                            className="px-2.5 rounded-2xl border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:bg-stone-100"
-                            title="Pre-chek / Hisob chekini chop etish"
+                            onClick={() => openOrderForPlace('table', t.id, `Stol #${t.number}`)}
+                            className={cn(
+                              'flex-1 text-xs font-bold rounded-2xl shadow-soft transition-all',
+                              isOccupied
+                                ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                                : 'bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524]'
+                            )}
                           >
-                            <Printer className="w-3.5 h-3.5" />
+                            <Plus className="w-3.5 h-3.5 mr-1" />
+                            {isOccupied ? "Qo'shish" : 'Buyurtma'}
                           </Button>
-                        )}
-                      </div>
+
+                          {/* Print Receipt button if table has order */}
+                          {tableOrder && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handlePrintOrder(tableOrder, 'precheck')}
+                              className="px-2.5 rounded-2xl border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:bg-stone-100"
+                              title="Pre-chek / Hisob chekini chop etish"
+                            >
+                              <Printer className="w-3.5 h-3.5" />
+                            </Button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 )
@@ -582,6 +631,7 @@ export function WaiterTerminal() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 {rooms.map((r) => {
+                  const isDirty = r.status === 'dirty'
                   const roomCall = activeCalls.find((c) => c.title?.includes(r.name))
                   const roomOrder = orders.find(
                     (o) => o.room_id === r.id && o.status !== 'completed' && o.status !== 'cancelled'
@@ -594,6 +644,8 @@ export function WaiterTerminal() {
                         'p-4 rounded-[1.75rem] border flex items-center justify-between shadow-soft-sm transition-all',
                         roomCall
                           ? 'bg-rose-50 border-rose-400 dark:bg-rose-950/40 dark:border-rose-600 ring-2 ring-rose-400'
+                          : isDirty
+                          ? 'bg-amber-50/70 border-amber-300 dark:bg-amber-950/25 dark:border-amber-800 ring-1 ring-amber-400/40'
                           : 'bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800'
                       )}
                     >
@@ -605,9 +657,14 @@ export function WaiterTerminal() {
                               Chaqiruv!
                             </span>
                           )}
+                          {isDirty && (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">
+                              Tozalanmoqda
+                            </span>
+                          )}
                         </div>
                         <div className="text-xs text-[#78716C] dark:text-[#A8A29E] font-medium mt-0.5">
-                          {r.capacity} kishilik • {r.status === 'available' ? 'Bo\'sh' : 'Band'}
+                          {r.capacity} kishilik • {isDirty ? 'Tozalanmoqda' : r.status === 'available' ? 'Bo\'sh' : 'Band'}
                         </div>
                       </div>
 
@@ -621,13 +678,24 @@ export function WaiterTerminal() {
                             Bordim
                           </Button>
                         )}
-                        <Button
-                          size="sm"
-                          onClick={() => openOrderForPlace('room', r.id, `VIP Xona: ${r.name}`)}
-                          className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-2xl shadow-soft"
-                        >
-                          <Plus className="w-3.5 h-3.5 mr-1" /> Buyurtma
-                        </Button>
+                        {isDirty ? (
+                          <Button
+                            size="sm"
+                            onClick={() => markRoomCleanMutation.mutate(r.id)}
+                            disabled={markRoomCleanMutation.isPending}
+                            className="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-2xl shadow-soft"
+                          >
+                            <Check className="w-3.5 h-3.5 mr-1" /> Tozalandi
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            onClick={() => openOrderForPlace('room', r.id, `VIP Xona: ${r.name}`)}
+                            className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold text-xs rounded-2xl shadow-soft"
+                          >
+                            <Plus className="w-3.5 h-3.5 mr-1" /> Buyurtma
+                          </Button>
+                        )}
                         {roomOrder && (
                           <Button
                             size="sm"

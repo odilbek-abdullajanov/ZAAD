@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Bell, CheckCircle2, ChevronDown, X } from 'lucide-react'
+import { Bell, CheckCircle2, ChevronDown, RefreshCw, X } from 'lucide-react'
 
 import Header from '../components/Header'
 import MenuItemCard from '../components/MenuItemCard'
@@ -72,6 +72,7 @@ export default function MenuPage({ placeType }: Props) {
             reserved_customer_phone: null,
           }),
     enabled: !!rid && (placeType === 'general' ? !!infoQuery.data : !!placeId),
+    refetchInterval: (q) => (q.state.data?.status === 'dirty' ? 3000 : false),
   })
 
   const cart = useCart(rid, placeId)
@@ -134,6 +135,39 @@ export default function MenuPage({ placeType }: Props) {
   const ctx = contextQuery.data
   const menu = menuQuery.data
   const cartLabel = cart.count > 0 ? t('cart_title') : ''
+
+  // Stol tozalanmoqda holati — mehmon stol tayyor bo'lishini kutadi
+  if ((placeType === 'table' || placeType === 'room') && ctx.status === 'dirty') {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-stone-50 dark:bg-stone-950 font-outfit">
+        <div className="max-w-sm w-full bg-white dark:bg-stone-900 border border-amber-200 dark:border-amber-900/50 rounded-3xl p-6 shadow-xl space-y-4 animate-in fade-in zoom-in-95">
+          <div className="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center mx-auto text-amber-600 text-3xl shadow-sm">
+            🧹
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-xl font-bold text-stone-900 dark:text-stone-100">
+              {ctx.place_label} {lang === 'uz' ? 'tozalanmoqda' : 'убирается'}
+            </h2>
+            <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
+              {lang === 'uz'
+                ? "Hurmatli mehmon, ushbu stol hozirda tozalanish va tayyorlanish jarayonida. Ofitsiantimiz tez orada stolni siz uchun shay qiladi!"
+                : 'Уважаемый гость, этот стол сейчас убирается и подготавливается. Официант скоро подготовит его для вас!'}
+            </p>
+          </div>
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={() => contextQuery.refetch()}
+              className="w-full py-3 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-98 text-white font-bold text-xs transition shadow-md flex items-center justify-center gap-2"
+            >
+              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              <span>{lang === 'uz' ? 'Holatni tekshirish' : 'Проверить статус'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   const searchParams = new URLSearchParams(window.location.search)
   const isTelegram =

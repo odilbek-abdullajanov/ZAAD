@@ -3,14 +3,14 @@ from uuid import UUID
 
 from aiogram import F, Router
 from aiogram.filters import Command, CommandStart
-from aiogram.types import Message, KeyboardButton, ReplyKeyboardMarkup, ReplyKeyboardRemove
+from aiogram.types import CallbackQuery, Message, KeyboardButton, ReplyKeyboardMarkup, ReplyKeyboardRemove
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.fsm.context import FSMContext
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from shared.enums import Language
-from shared.models import Restaurant, Waiter
+from shared.enums import Language, TableStatus
+from shared.models import Restaurant, Table, Waiter
 
 logger = logging.getLogger("bot_runner.waiter")
 
@@ -236,5 +236,42 @@ def build_router() -> Router:
 
         await db.commit()
         await message.answer("Siz barcha restoranlardan muvaffaqiyatli uzildingiz.")
+
+    @router.callback_query(F.data.startswith("clean_table:"))
+    async def cb_clean_table(callback: CallbackQuery, db: AsyncSession) -> None:
+        table_id_str = callback.data.split(":", 1)[1]
+        try:
+            table_id = UUID(table_id_str)
+        except (ValueError, TypeError):
+            await callback.answer("Noto'g'ri stol ID", show_alert=True)
+            return
+
+        table = await db.scalar(select(Table).where(Table.id == table_id))
+        if not table:
+            await callback.answer("Stol topilmadi", show_alert=True)
+            return
+
+        table.status = TableStatus.AVAILABLE
+        await db.commit()
+        await db.refresh(table)
+
+        from shared.services.notification_service import publish_ws_event
+        await publish_ws_event(
+            restaurant_id=table.restaurant_id,
+            event_type="table_status_changed",
+            payload={"table_id": str(table.id), "status": TableStatus.AVAILABLE.value},
+        )
+
+        user_name = callback.from_user.full_name or "Ofitsiant"
+        await callback.answer(f"#{table.number}-stol tozalandi va bo'shatildi!", show_alert=False)
+        try:
+            if callback.message:
+                await callback.message.edit_text(
+                    f"{callback.message.html_text}\n\n✅ <b>#{table.number}-stol tozalandi va qabulga tayyor!</b>\n<i>(Tozaladi: {user_name})</i>",
+                    parse_mode="HTML",
+                    reply_markup=None,
+                )
+        except Exception as e:
+            logger.warning("Callback message edit xato: %s", e)
 
     return router

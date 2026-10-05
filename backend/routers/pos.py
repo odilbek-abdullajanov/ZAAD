@@ -17,6 +17,7 @@ from backend.deps import (
 )
 from shared.enums import (
     AdminRole,
+    NotificationType,
     OrderStatus,
     PaymentMethod,
     ServiceType,
@@ -30,6 +31,7 @@ from shared.models import (
     Restaurant,
     Room,
     Table,
+    TableSession,
 )
 from shared.schemas.admin import OrderOut
 from shared.schemas.pos import (
@@ -43,7 +45,7 @@ from shared.schemas.pos import (
     POSTableInfo,
 )
 from shared.services.loyalty_service import award_for_order
-from shared.services.notification_service import publish_ws_event
+from shared.services.notification_service import create_notification, publish_ws_event
 
 logger = logging.getLogger("pos_router")
 
@@ -450,7 +452,7 @@ async def pay_order(
             else:
                 active_shift.total_other_sales = (active_shift.total_other_sales or Decimal("0")) + order.total_amount
 
-        # Stol yoki xonani bo'shatish (agar boshqa to'lanmagan buyurtmalar bo'lmasa)
+        # Stol yoki xonani tozalash holatiga o'tkazish (mijoz ketdi, ofitsiant tozalashi kerak)
         if order.table_id:
             other_active = await db.scalar(
                 select(func.count(Order.id)).where(
@@ -462,7 +464,34 @@ async def pay_order(
             if not other_active:
                 table = await db.scalar(select(Table).where(Table.id == order.table_id))
                 if table and table.status == TableStatus.OCCUPIED:
-                    table.status = TableStatus.AVAILABLE
+                    table.status = TableStatus.DIRTY
+
+                    # Faol sessiyani yakunlaymiz
+                    active_sess = await db.scalar(
+                        select(TableSession).where(
+                            TableSession.table_id == table.id,
+                            TableSession.is_active.is_(True),
+                        )
+                    )
+                    if active_sess:
+                        active_sess.is_active = False
+                        active_sess.ended_at = datetime.now(timezone.utc)
+
+                    place_label = f"#{table.number}"
+                    await create_notification(
+                        db,
+                        restaurant_id=restaurant_id,
+                        type_=NotificationType.CALL_WAITER,
+                        title=f"🧹 {place_label}-stoldagi mijoz ketdi. Stolni tozalashingiz mumkin!",
+                        body=f"{place_label}-stol to'landi va bo'shadi. Iltimos, yangi mehmonlar uchun stolni tozalab tayyorlang.",
+                        related_table_id=table.id,
+                        waiter_id=table.waiter_id,
+                    )
+                    await publish_ws_event(
+                        restaurant_id=restaurant_id,
+                        event_type="table_status_changed",
+                        payload={"table_id": str(table.id), "status": TableStatus.DIRTY.value},
+                    )
 
         if order.room_id:
             other_active_room = await db.scalar(
@@ -475,7 +504,32 @@ async def pay_order(
             if not other_active_room:
                 room = await db.scalar(select(Room).where(Room.id == order.room_id))
                 if room and room.status == TableStatus.OCCUPIED:
-                    room.status = TableStatus.AVAILABLE
+                    room.status = TableStatus.DIRTY
+
+                    active_sess = await db.scalar(
+                        select(TableSession).where(
+                            TableSession.room_id == room.id,
+                            TableSession.is_active.is_(True),
+                        )
+                    )
+                    if active_sess:
+                        active_sess.is_active = False
+                        active_sess.ended_at = datetime.now(timezone.utc)
+
+                    place_label = room.name
+                    await create_notification(
+                        db,
+                        restaurant_id=restaurant_id,
+                        type_=NotificationType.CALL_WAITER,
+                        title=f"🧹 {place_label} dagi mijoz ketdi. Xonani tozalashingiz mumkin!",
+                        body=f"{place_label} to'landi va bo'shadi. Iltimos, yangi mehmonlar uchun tozalab tayyorlang.",
+                        waiter_id=room.waiter_id,
+                    )
+                    await publish_ws_event(
+                        restaurant_id=restaurant_id,
+                        event_type="room_status_changed",
+                        payload={"room_id": str(room.id), "status": TableStatus.DIRTY.value},
+                    )
 
         # 1. Asosiy to'lov va stol holatini DB ga yozamiz
         await db.flush()

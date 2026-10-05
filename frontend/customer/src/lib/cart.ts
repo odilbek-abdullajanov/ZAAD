@@ -26,6 +26,14 @@ function saveCart(rid: string, placeId: string, items: CartLine[]): void {
   }
 }
 
+export function clearCartStorage(rid: string, placeId: string): void {
+  try {
+    localStorage.removeItem(storageKey(rid, placeId))
+  } catch {
+    /* ignore */
+  }
+}
+
 export function cartTotal(items: CartLine[]): number {
   return items.reduce((sum, it) => sum + Number(it.price) * it.qty, 0)
 }

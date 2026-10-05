@@ -6,6 +6,7 @@ from uuid import UUID
 import redis.asyncio as redis_lib
 from sqlalchemy import select
 
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from bot_runner.runner import MultiBotRunner
 from shared.config import settings
 from shared.db import SessionLocal
@@ -249,14 +250,26 @@ async def _dispatch_waiter_notification(runner: MultiBotRunner, payload: dict) -
         resto = await db.scalar(select(Restaurant).where(Restaurant.id == restaurant_id))
         resto_name = resto.name if resto else "Restoran"
 
-    text = f"🔔 <b>{title}</b>\n"
-    if body:
-        text += f"💬 Izoh: {body}\n"
-    text += f"📍 Restoran: {resto_name}"
+    reply_markup = None
+    table_id_str = payload.get("related_table_id")
+    if table_id_str and "tozalash" in title.lower():
+        reply_markup = InlineKeyboardMarkup(
+            inline_keyboard=[[
+                InlineKeyboardButton(
+                    text="✅ Stol tozalandi (Tayyor)",
+                    callback_data=f"clean_table:{table_id_str}",
+                )
+            ]]
+        )
 
     for waiter in waiters:
         try:
-            await bot.send_message(chat_id=waiter.telegram_id, text=text, parse_mode="HTML")
+            await bot.send_message(
+                chat_id=waiter.telegram_id,
+                text=text,
+                parse_mode="HTML",
+                reply_markup=reply_markup,
+            )
         except Exception as e:
             logger.warning("Ofitsiantga xabar yuborishda xato (tg=%s): %s", waiter.telegram_id, e)
 

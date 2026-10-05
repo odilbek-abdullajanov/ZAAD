@@ -565,6 +565,21 @@ export function PosTerminal() {
     },
   })
 
+  // 6. Quick Clean Table Mutation
+  const cleanTableMutation = useMutation({
+    mutationFn: async (tableId: string) => {
+      return (await api.patch(`/admin/tables/${tableId}`, { status: 'available' })).data
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['pos-tables'] })
+      qc.invalidateQueries({ queryKey: ['tables'] })
+      showToast("Stol tozalandi va bo'sh deb belgilandi!", 'success')
+    },
+    onError: (err: any) => {
+      showToast(err?.response?.data?.detail || err.message || "Xatolik yuz berdi", 'error')
+    },
+  })
+
   // Action: Print Pre-Cheque for Current Table
   const handlePrintPrecheck = () => {
     if (totalItemCount === 0) {
@@ -858,6 +873,7 @@ export function PosTerminal() {
                     ) : (
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
                         {filteredTables.map((t) => {
+                          const isDirty = t.status === 'dirty'
                           const isOccupied = t.status === 'occupied' || Boolean(t.active_order_id)
                           const isSelected = cartPlace?.type === 'table' && cartPlace.id === t.table_id
 
@@ -869,6 +885,8 @@ export function PosTerminal() {
                                 'p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[110px] relative overflow-hidden',
                                 isSelected
                                   ? 'ring-2 ring-[#FF857F] bg-[#FFE4E1]/30 dark:bg-stone-800'
+                                  : isDirty
+                                  ? 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-300 dark:border-amber-800/60 hover:shadow-soft-md'
                                   : isOccupied
                                   ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40 hover:shadow-soft-md'
                                   : 'bg-emerald-50/50 dark:bg-emerald-950/15 border-emerald-200 dark:border-emerald-800/40 hover:shadow-soft-md'
@@ -892,12 +910,14 @@ export function PosTerminal() {
                                 <span
                                   className={cn(
                                     'text-[9px] uppercase font-extrabold px-2 py-0.5 rounded-full',
-                                    isOccupied
+                                    isDirty
+                                      ? 'bg-amber-500 text-white'
+                                      : isOccupied
                                       ? 'bg-rose-500 text-white'
                                       : 'bg-emerald-500 text-white'
                                   )}
                                 >
-                                  {isOccupied ? 'Band' : "Bo'sh"}
+                                  {isDirty ? 'Tozalanmoqda' : isOccupied ? 'Band' : "Bo'sh"}
                                 </span>
                               </div>
 
@@ -912,6 +932,18 @@ export function PosTerminal() {
                                     </span>
                                   </div>
                                 </div>
+                              ) : isDirty ? (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    cleanTableMutation.mutate(t.table_id)
+                                  }}
+                                  disabled={cleanTableMutation.isPending}
+                                  className="mt-2 w-full py-1.5 px-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[10px] font-bold rounded-xl flex items-center justify-center gap-1 shadow-sm transition-all"
+                                >
+                                  <Check className="w-3 h-3" /> Tozalandi (Bo'shatish)
+                                </button>
                               ) : (
                                 <div className="mt-2 text-[10px] text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
                                   <Plus className="w-3 h-3" /> Tanlash va buyurtma
