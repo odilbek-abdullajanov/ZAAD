@@ -32,6 +32,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input'
 import { cn, formatDateTime, formatMoney } from '@/lib/utils'
 import { PosReceiptModal, type ReceiptType } from '@/components/PosReceipt'
+import {
+  useOfflineSync,
+  cacheMenuData,
+  getCachedMenuData,
+  cacheTablesData,
+  getCachedTablesData,
+} from '@/lib/offlineSync'
+import { OfflineStatusBadge, OfflineBanner } from '@/components/OfflineStatusBar'
 
 function playWaiterCallChime() {
   try {
@@ -88,36 +96,96 @@ export function WaiterTerminal() {
   const [receiptOrder, setReceiptOrder] = useState<Order | null>(null)
   const [receiptType, setReceiptType] = useState<ReceiptType>('customer')
 
+  // Offline Resilience & Auto-Sync
+  const {
+    isOnline,
+    queuedCount: offlineQueuedCount,
+    isSyncing: isOfflineSyncing,
+    syncNow: syncOfflineNow,
+    queueOrder: queueOfflineOrder,
+  } = useOfflineSync(api, (syncedCount) => {
+    setToastMessage(`🎉 ${syncedCount} ta offline buyurtma serverga muvaffaqiyatli uzatildi!`)
+    setTimeout(() => setToastMessage(null), 3500)
+    qc.invalidateQueries({ queryKey: ['orders-waiter'] })
+    qc.invalidateQueries({ queryKey: ['orders'] })
+    qc.invalidateQueries({ queryKey: ['tables'] })
+  })
+
   // 1. Fetch tables & rooms
   const { data: tables = [] } = useQuery<Table[]>({
     queryKey: ['tables'],
-    queryFn: async () => (await api.get<Table[]>('/admin/tables')).data,
-    refetchInterval: 4000,
+    queryFn: async () => {
+      try {
+        return (await api.get<Table[]>('/admin/tables')).data
+      } catch (err) {
+        const cached = await getCachedTablesData()
+        if (cached?.tables) return cached.tables as Table[]
+        throw err
+      }
+    },
+    refetchInterval: isOnline ? 4000 : false,
   })
 
   const { data: rooms = [] } = useQuery<Room[]>({
     queryKey: ['rooms'],
-    queryFn: async () => (await api.get<Room[]>('/admin/rooms')).data,
-    refetchInterval: 4000,
+    queryFn: async () => {
+      try {
+        return (await api.get<Room[]>('/admin/rooms')).data
+      } catch (err) {
+        const cached = await getCachedTablesData()
+        if (cached?.rooms) return cached.rooms
+        throw err
+      }
+    },
+    refetchInterval: isOnline ? 4000 : false,
   })
 
   // 2. Fetch active orders
   const { data: orders = [] } = useQuery<Order[]>({
     queryKey: ['orders-waiter'],
     queryFn: async () => (await api.get<Order[]>('/admin/orders')).data,
-    refetchInterval: 4000,
+    refetchInterval: isOnline ? 4000 : false,
   })
 
   // 3. Fetch menu items for ordering
   const { data: menuCategories = [] } = useQuery<MenuCategory[]>({
     queryKey: ['menu-categories'],
-    queryFn: async () => (await api.get<MenuCategory[]>('/admin/menu/categories')).data,
+    queryFn: async () => {
+      try {
+        return (await api.get<MenuCategory[]>('/admin/menu/categories')).data
+      } catch (err) {
+        const cached = await getCachedMenuData()
+        if (cached?.categories) return cached.categories
+        throw err
+      }
+    },
   })
 
   const { data: menuItems = [] } = useQuery<MenuItem[]>({
     queryKey: ['menu-items'],
-    queryFn: async () => (await api.get<MenuItem[]>('/admin/menu/items')).data,
+    queryFn: async () => {
+      try {
+        return (await api.get<MenuItem[]>('/admin/menu/items')).data
+      } catch (err) {
+        const cached = await getCachedMenuData()
+        if (cached?.items) return cached.items
+        throw err
+      }
+    },
   })
+
+  // Cache data to IndexedDB
+  useEffect(() => {
+    if (menuItems.length > 0 && menuCategories.length > 0) {
+      cacheMenuData(menuItems, menuCategories)
+    }
+  }, [menuItems, menuCategories])
+
+  useEffect(() => {
+    if (tables.length > 0) {
+      cacheTablesData(tables, rooms)
+    }
+  }, [tables, rooms])
 
   // 4. Fetch restaurant profile for receipt header
   const { data: restaurant } = useQuery<Restaurant>({
@@ -193,6 +261,13 @@ export function WaiterTerminal() {
   // Mutation to confirm pending order
   const confirmOrderMutation = useMutation({
     mutationFn: async (orderId: string) => {
+      if (!navigator.onLine) {
+        await queueOfflineOrder({
+          type: 'confirm_order',
+          payload: { orderId },
+        })
+        return { id: orderId, status: 'confirmed' } as any
+      }
       return (await api.patch(`/admin/orders/${orderId}`, { status: 'confirmed' })).data
     },
     onSuccess: (data: Order) => {
@@ -265,6 +340,29 @@ export function WaiterTerminal() {
         note: orderNote.trim() || undefined,
         ...(selectedPlace.type === 'table' ? { table_id: selectedPlace.id } : { room_id: selectedPlace.id }),
       }
+
+      if (!navigator.onLine) {
+        await queueOfflineOrder({
+          type: 'create_order',
+          payload: body,
+          table_label: selectedPlace.name || `Joy #${selectedPlace.id}`,
+          total_amount: totalOrderPrice,
+        })
+        setOrderModalOpen(false)
+        setSelectedItems({})
+        setCustomerName('')
+        setCustomerPhone('')
+        setOrderNote('')
+        setToastMessage("⚠️ Internet uzilgan! Buyurtma lokal xotiraga saqlandi va internet qaytganda oshxonaga yuboriladi.")
+        setTimeout(() => setToastMessage(null), 4000)
+        return {
+          id: 'offline_' + Date.now(),
+          order_number: 9900 + offlineQueuedCount + 1,
+          status: 'pending',
+          created_at: new Date().toISOString(),
+        } as any
+      }
+
       return (await api.post('/admin/orders', body)).data
     },
     onSuccess: () => {
@@ -354,6 +452,16 @@ export function WaiterTerminal() {
   return (
     <div className="space-y-6 w-full font-outfit pb-24">
 
+      {/* Offline Ribbon Banner */}
+      <div className="rounded-2xl overflow-hidden shadow-sm">
+        <OfflineBanner
+          isOnline={isOnline}
+          queuedCount={offlineQueuedCount}
+          isSyncing={isOfflineSyncing}
+          onSync={syncOfflineNow}
+        />
+      </div>
+
       {/* Top Header Card Banner */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-6 sm:p-8 rounded-[2rem] bg-white/90 dark:bg-[#24211E]/90 border border-stone-200/90 dark:border-stone-800 shadow-soft-md backdrop-blur-xl gap-4">
         <div className="space-y-1.5">
@@ -385,6 +493,14 @@ export function WaiterTerminal() {
             {isMuted ? <VolumeX className="w-4 h-4 text-stone-400" /> : <Volume2 className="w-4 h-4 text-emerald-600 animate-pulse" />}
             <span>{isMuted ? 'Ovozsiz' : 'Ovozli'}</span>
           </button>
+
+          {/* Offline / Online Status Badge */}
+          <OfflineStatusBadge
+            isOnline={isOnline}
+            queuedCount={offlineQueuedCount}
+            isSyncing={isOfflineSyncing}
+            onSync={syncOfflineNow}
+          />
 
           {/* Pending Orders Indicator */}
           {pendingOrders.length > 0 && (

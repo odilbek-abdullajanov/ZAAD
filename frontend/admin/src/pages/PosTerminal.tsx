@@ -52,6 +52,14 @@ import { Input } from '@/components/ui/input'
 import { cn, formatMoney, formatDateTime } from '@/lib/utils'
 import { PosReceiptModal, type ReceiptType } from '@/components/PosReceipt'
 import { useAuth } from '@/lib/auth'
+import {
+  useOfflineSync,
+  cacheMenuData,
+  getCachedMenuData,
+  cacheTablesData,
+  getCachedTablesData,
+} from '@/lib/offlineSync'
+import { OfflineStatusBadge, OfflineBanner } from '@/components/OfflineStatusBar'
 
 export function PosTerminal() {
   const qc = useQueryClient()
@@ -114,6 +122,21 @@ export function PosTerminal() {
     setTimeout(() => setToastMsg(null), 3500)
   }
 
+  // Offline Resilience & Auto-Sync Hook
+  const {
+    isOnline,
+    queuedCount: offlineQueuedCount,
+    isSyncing: isOfflineSyncing,
+    syncNow: syncOfflineNow,
+    queueOrder: queueOfflineOrder,
+  } = useOfflineSync(api, (syncedCount) => {
+    showToast(`🎉 ${syncedCount} ta offline buyurtma serverga muvaffaqiyatli uzatildi!`, 'success')
+    qc.invalidateQueries({ queryKey: ['pos-orders'] })
+    qc.invalidateQueries({ queryKey: ['pos-tables'] })
+    qc.invalidateQueries({ queryKey: ['tables'] })
+    qc.invalidateQueries({ queryKey: ['orders'] })
+  })
+
   // Keyboard shortcut listener ('/' to search menu, 'Escape' to close modals)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -131,26 +154,71 @@ export function PosTerminal() {
   // 1. Fetch POS Tables with active orders
   const { data: posTables = [], refetch: refetchTables } = useQuery<POSTableInfo[]>({
     queryKey: ['pos-tables'],
-    queryFn: async () => (await api.get<POSTableInfo[]>('/admin/pos/tables')).data,
-    refetchInterval: 4000,
+    queryFn: async () => {
+      try {
+        return (await api.get<POSTableInfo[]>('/admin/pos/tables')).data
+      } catch (err) {
+        const cached = await getCachedTablesData()
+        if (cached?.tables && cached.tables.length > 0) return cached.tables as POSTableInfo[]
+        throw err
+      }
+    },
+    refetchInterval: isOnline ? 4000 : false,
   })
 
   // 2. Fetch Rooms
   const { data: rooms = [] } = useQuery<Room[]>({
     queryKey: ['rooms'],
-    queryFn: async () => (await api.get<Room[]>('/admin/rooms')).data,
+    queryFn: async () => {
+      try {
+        return (await api.get<Room[]>('/admin/rooms')).data
+      } catch (err) {
+        const cached = await getCachedTablesData()
+        if (cached?.rooms) return cached.rooms
+        throw err
+      }
+    },
   })
 
   // 3. Fetch Menu items & categories
   const { data: menuCategories = [] } = useQuery<MenuCategory[]>({
     queryKey: ['menu-categories'],
-    queryFn: async () => (await api.get<MenuCategory[]>('/admin/menu/categories')).data,
+    queryFn: async () => {
+      try {
+        return (await api.get<MenuCategory[]>('/admin/menu/categories')).data
+      } catch (err) {
+        const cached = await getCachedMenuData()
+        if (cached?.categories) return cached.categories
+        throw err
+      }
+    },
   })
 
   const { data: menuItems = [] } = useQuery<MenuItem[]>({
     queryKey: ['menu-items'],
-    queryFn: async () => (await api.get<MenuItem[]>('/admin/menu/items')).data,
+    queryFn: async () => {
+      try {
+        return (await api.get<MenuItem[]>('/admin/menu/items')).data
+      } catch (err) {
+        const cached = await getCachedMenuData()
+        if (cached?.items && cached.items.length > 0) return cached.items
+        throw err
+      }
+    },
   })
+
+  // Cache updates to IndexedDB when data is loaded
+  useEffect(() => {
+    if (menuItems.length > 0 && menuCategories.length > 0) {
+      cacheMenuData(menuItems, menuCategories)
+    }
+  }, [menuItems, menuCategories])
+
+  useEffect(() => {
+    if (posTables.length > 0) {
+      cacheTablesData(posTables, rooms)
+    }
+  }, [posTables, rooms])
 
   // 4. Fetch Restaurant Info
   const { data: restaurant } = useQuery<Restaurant>({
@@ -384,6 +452,33 @@ export function PosTerminal() {
 
       if (existingOrderId) {
         // Append items to existing order
+        if (!navigator.onLine) {
+          await queueOfflineOrder({
+            type: 'create_order',
+            payload: {
+              items: itemsPayload,
+              table_id: cartPlace?.type === 'table' ? cartPlace.id : undefined,
+              service_type: cartPlace?.type === 'table' ? 'waiter' : 'self_pickup',
+              customer_name: customerName.trim() || undefined,
+              customer_phone: customerPhone.trim() || undefined,
+              note: orderNote.trim() || undefined,
+              discount_amount: discountAmount,
+              service_fee_percent: serviceFeePercent,
+              pay_now: false,
+            },
+            table_label: cartPlace?.name || (cartPlace?.number ? `Stol #${cartPlace.number}` : 'Tezkor Savdo'),
+            total_amount: grandTotal,
+          })
+          showToast("⚠️ Internet uzilgan! Qo'shimcha taomlar lokal xotiraga saqlandi.", 'success')
+          clearCart()
+          return {
+            id: 'offline_' + Date.now(),
+            order_number: 9900 + offlineQueuedCount + 1,
+            status: 'confirmed',
+            total_amount: String(grandTotal),
+            created_at: new Date().toISOString(),
+          } as any
+        }
         return (
           await api.post(`/admin/orders/${existingOrderId}/items`, {
             items: itemsPayload,
@@ -402,6 +497,25 @@ export function PosTerminal() {
           service_fee_percent: serviceFeePercent,
           pay_now: false,
         }
+
+        if (!navigator.onLine) {
+          await queueOfflineOrder({
+            type: 'create_order',
+            payload: body,
+            table_label: cartPlace?.name || (cartPlace?.number ? `Stol #${cartPlace.number}` : 'Tezkor Savdo'),
+            total_amount: grandTotal,
+          })
+          showToast("⚠️ Internet uzilgan! Buyurtma lokal xotiraga zaxiralandi.", 'success')
+          clearCart()
+          return {
+            id: 'offline_' + Date.now(),
+            order_number: 9900 + offlineQueuedCount + 1,
+            status: 'confirmed',
+            total_amount: String(grandTotal),
+            created_at: new Date().toISOString(),
+          } as any
+        }
+
         return (await api.post('/admin/orders', body)).data
       }
     },
@@ -460,6 +574,26 @@ export function PosTerminal() {
             change_returned: payMethod === 'cash' ? changeDue : undefined,
           },
         }
+
+        if (!navigator.onLine) {
+          await queueOfflineOrder({
+            type: 'create_order',
+            payload: body,
+            table_label: cartPlace?.name || (cartPlace?.number ? `Stol #${cartPlace.number}` : 'Tezkor Savdo'),
+            total_amount: grandTotal,
+          })
+          showToast("⚠️ Internet uzilgan! To'lov lokal xotiraga qabul qilindi.", 'success')
+          return {
+            id: 'offline_' + Date.now(),
+            order_number: 9900 + offlineQueuedCount + 1,
+            status: 'completed',
+            is_paid: true,
+            payment_method: payMethod,
+            total_amount: String(grandTotal),
+            created_at: new Date().toISOString(),
+          } as any
+        }
+
         const created = (await api.post('/admin/orders', body)).data
         return created
       } else {
@@ -472,6 +606,26 @@ export function PosTerminal() {
           change_returned: payMethod === 'cash' ? changeDue : undefined,
           note: orderNote.trim() || undefined,
         }
+
+        if (!navigator.onLine) {
+          await queueOfflineOrder({
+            type: 'pay_order',
+            payload: { orderId: orderToPayId, body: payBody },
+            table_label: cartPlace?.name || (cartPlace?.number ? `Stol #${cartPlace.number}` : 'Tezkor Savdo'),
+            total_amount: grandTotal,
+          })
+          showToast("⚠️ Internet uzilgan! To'lov lokal xotiraga qabul qilindi.", 'success')
+          return {
+            id: orderToPayId,
+            order_number: 9900 + offlineQueuedCount + 1,
+            status: 'completed',
+            is_paid: true,
+            payment_method: payMethod,
+            total_amount: String(grandTotal),
+            created_at: new Date().toISOString(),
+          } as any
+        }
+
         return (await api.post(`/admin/orders/${orderToPayId}/pay`, payBody)).data
       }
     },
@@ -672,6 +826,16 @@ export function PosTerminal() {
         </div>
       )}
 
+      {/* Offline Ribbon Banner */}
+      <div className="shrink-0 mb-2 rounded-2xl overflow-hidden">
+        <OfflineBanner
+          isOnline={isOnline}
+          queuedCount={offlineQueuedCount}
+          isSyncing={isOfflineSyncing}
+          onSync={syncOfflineNow}
+        />
+      </div>
+
       {/* =====================================================================
           1. TOP POS STATUS BAR
           ===================================================================== */}
@@ -767,6 +931,14 @@ export function PosTerminal() {
               <span>Cheklar tarixi</span>
             </button>
           </div>
+
+          {/* Real-time Offline / Online Status Badge */}
+          <OfflineStatusBadge
+            isOnline={isOnline}
+            queuedCount={offlineQueuedCount}
+            isSyncing={isOfflineSyncing}
+            onSync={syncOfflineNow}
+          />
 
           <Button
             size="icon"
