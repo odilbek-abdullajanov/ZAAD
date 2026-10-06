@@ -364,7 +364,7 @@ export const MESSAGES: Dict = {
     ru: 'Я Одилжон Абдуллажонов — мне 18 лет. С помощью современного искусственного интеллекта я создаю любые сложные бизнес-системы, SaaS-платформы и экосистемы с нуля. ZAAD создан для того, чтобы сделать ресторанный бизнес безупречным и спокойным.',
     en: 'I am Odiljon Abdullajonov — 18 years old. Leveraging cutting-edge AI and modern engineering, I build complex business architectures, SaaS platforms, and intelligent digital ecosystems from scratch. ZAAD was crafted to make restaurant management seamless and calm.',
   },
-  founder_cta: { uz: 'CEO haqida batafsil', ru: 'Подробнее о CEO', en: 'Explore CEO Profile' },
+  founder_cta: { uz: 'ZAAD haqida batafsil', ru: 'Подробнее о ZAAD', en: 'About ZAAD' },
   founder_role: { uz: 'Asoschi & CEO', ru: 'Основатель и CEO', en: 'Founder & CEO' },
   founder_age_badge: { uz: '18 yoshli AI Builder', ru: '18-летний AI Builder', en: '18 y/o AI Builder' },
 
