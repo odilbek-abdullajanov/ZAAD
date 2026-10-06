@@ -16,10 +16,11 @@ import {
 import { Link } from 'react-router-dom'
 import { api, type DashboardStats } from '@/lib/api'
 import { formatMoney } from '@/lib/utils'
+import { OnboardingWizard } from '@/components/OnboardingWizard'
 
 export function DashboardPage() {
   const { t } = useTranslation()
-  const { data: stats } = useQuery({
+  const { data: stats, refetch: refetchStats } = useQuery({
     queryKey: ['dashboard'],
     queryFn: async () => (await api.get<DashboardStats>('/admin/dashboard')).data,
     refetchInterval: 10000,
@@ -138,6 +139,9 @@ export function DashboardPage() {
         {/* Ambient background soft blur */}
         <div className="absolute top-0 right-0 w-72 h-72 bg-[#FFE4E1]/40 dark:bg-[#FFB7B2]/5 rounded-full blur-3xl pointer-events-none" />
       </div>
+
+      {/* 1-Hour Quick Setup & Onboarding Wizard */}
+      <OnboardingWizard onSuccessRefresh={() => refetchStats()} />
 
       {/* Telegram Bot Reminder Banner (Shows when bot_token is not yet configured) */}
       {restaurant && !restaurant.bot_token && (

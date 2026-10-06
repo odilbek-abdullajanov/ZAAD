@@ -562,4 +562,45 @@ export const inventoryApi = {
     api.delete(`/admin/inventory/suppliers/${id}`).then((r) => r.data),
 }
 
+// ===== Onboarding & White-Glove Setup =====
+
+export interface OnboardingStatus {
+  has_menu: boolean
+  menu_items_count: number
+  categories_count: number
+  has_tables: boolean
+  tables_count: number
+  rooms_count: number
+  has_bot: boolean
+  bot_username?: string | null
+  has_fiscal: boolean
+  fiscal_tin?: string | null
+  percent_complete: number
+  ready_to_launch: boolean
+}
+
+export interface SeedTemplateRequest {
+  template_type: string
+  seed_tables?: boolean
+  seed_rooms?: boolean
+  override_existing?: boolean
+}
+
+export interface QRSheetItem {
+  type: 'table' | 'room'
+  id: string
+  label: string
+  sub_label: string
+  qr_url: string
+  capacity: number
+}
+
+export const onboardingApi = {
+  getStatus: () => api.get<OnboardingStatus>('/admin/onboarding/status').then((r) => r.data),
+  seedTemplate: (data: SeedTemplateRequest) =>
+    api.post<{ status: string; message: string }>('/admin/onboarding/seed-template', data).then((r) => r.data),
+  getQRSheets: () => api.get<QRSheetItem[]>('/admin/onboarding/qr-sheets').then((r) => r.data),
+}
+
+
 

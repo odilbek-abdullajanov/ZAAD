@@ -20,6 +20,7 @@ from backend.routers import (
     customer,
     inventory,
     landing,
+    onboarding,
     payments,
     pos,
     restaurant_admin,
@@ -127,6 +128,7 @@ async def add_security_headers(request: Request, call_next):
 app.include_router(auth.router)
 app.include_router(super_admin.router)
 app.include_router(restaurant_admin.router)
+app.include_router(onboarding.router)
 app.include_router(inventory.router)
 app.include_router(pos.router)
 app.include_router(customer.router)

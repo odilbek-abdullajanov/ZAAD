@@ -61,15 +61,25 @@ graph TD
 
 ---
 
-### 3-BOSQICH: Narxlar, "White-Glove" Onboarding va Birinchi 5 ta Pilot
+### 3-BOSQICH: Narxlar, "White-Glove" Onboarding va Birinchi 5 ta Pilot (TUGALLANDI ✓)
 **Muammo:** Ishonch kamligi, real keyslarning yo'qligi va restoran egalarining texnik bo'lmaganligi.
-* **Amaliy yechim:**
-  1. **"Birinchi 5 ta Pilot" dasturi:** 3-5 ta restoran/choyxonaga 30 kun mutlaqo bepul to'liq ekotizim o'rnatib berish, evaziga haqiqiy videolavha, foto va o'lchangan metrikalarni ("Ofitsiant tezligi +45%, xatolar 0%") olish.
-  2. **1 soatda o'rnatish kafolati:** Restoranga borib, stollarga QR stikerlarni yopishtirish, ofitsiantlar telefoniga Telegram botni 15 daqiqada ulab o'rgatish.
-  3. Shaffof narxlar:
-     - **START (Kichik kafelar):** 199 000 so'm / oy
-     - **BUSINESS (To'liq KDS + Telegram Bot):** 399 000 so'm / oy
-     - **PREMIUM (VIP xonalar + Ombor + Analitika):** 699 000 so'm / oy
+* **Amalga oshirilgan texnik va amaliy yechim:**
+  1. **Raqobatbardosh va shaffof narxlar modeli joriy qilindi:**
+     - **START (Kichik kafelar & Fast-food):** 199 000 so'm / oy (14 kun bepul sinov, cheksiz stollar, POS kassa, DSQ soliq cheki).
+     - **BUSINESS (Restoran & Choyxona ⭐):** 399 000 so'm / oy (Oshpaz KDS ekrani, Ofitsiant Telegram bot 2.0, Offline zaxira, moliyaviy hisobotlar).
+     - **PREMIUM (VIP Kabinetlar, Ombor & Tarmoqlar 👑):** 699 000 so'm / oy (VIP xonalar va depozit boshqaruvi, bron kalendari, ombor va tex-kartalar, shaxsiy menejer va joyida bepul o'rnatish).
+  2. **Landing sahifada "Toshkentdagi Ilk 5 ta Pilot Restoran" maxsus dasturi:**
+     - 30 kun mutlaqo bepul to'liq ekotizim + mutaxassisimiz 1 soatda borib o'rnatib berish kafolati (`Pricing.tsx`).
+  3. **Backend Onboarding moduli (`backend/routers/onboarding.py`):**
+     - `POST /api/admin/onboarding/seed-template` — 1 bosishda restoranga 14 ta haqiqiy milliy taom (Toshkent to'y oshi, Qozon kabob, G'ijduvon shashlik, Manti, Lag'mon va h.k.), rasmiy DSQ MXIK kodlari, 10 ta stol va 3 ta VIP xonani yuklash.
+     - `GET /api/admin/onboarding/qr-sheets` — barcha stollar va xonalar uchun chop etishga tayyor QR-kartochkalar ma'lumotlari.
+  4. **Admin "1 Soatda Restoranni Ishga Tushirish" Ustasi (`OnboardingWizard.tsx`):**
+     - Boshqaruv panelida 4 qadamli progress indikatori, 1-bosishda shablon yuklash va A4/termal formatda barcha QR stikerlarni chop etish oynasi (`window.print()`).
+  5. **Savdo va O'rnatish Qo'llanmasi (`PILOT_ONBOARDING_GUIDE.md`):**
+     - 1-soatlik joyiga borib o'rnatish protokoli (0–60 daqiqa).
+     - Restoran egasi bilan muzokara va e'tirozlarga javoblar (Pitch & Objection Handling).
+     - Ofitsiant, kassir va oshpaz uchun 10 daqiqalik tezkor eslatma.
+     - 30 kunlik rasmiy pilot memorandumi shabloni.
 
 ---
 

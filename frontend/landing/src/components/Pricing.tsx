@@ -15,119 +15,131 @@ export default function Pricing({ onOpenRegister }: Props) {
   const plans = [
     {
       id: 'starter',
-      name: 'Starter',
+      name: 'START',
       subtitle:
         lang === 'ru'
-          ? 'Для небольших кофеен и стартовых заведений'
+          ? 'Для небольших кофеен, фаст-фуда и отдельных точек'
           : (lang === 'en'
-              ? 'For small cafes and starter dining spots'
-              : 'Kichik kafelar va yakka tartibdagi shohobchalar'),
-      price: '0',
+              ? 'For small cafes, fast food & starter spots'
+              : 'Kichik kafelar, fast-food va alohida maskanlar'),
+      price: '199,000',
       period: lang === 'ru' ? 'сум / мес' : (lang === 'en' ? 'UZS / mo' : 'so‘m / oy'),
-      badge: lang === 'ru' ? 'Бесплатный старт' : (lang === 'en' ? 'Free Start' : 'Bepul Boshlash'),
+      badge: lang === 'ru' ? '14 дней бесплатно' : (lang === 'en' ? '14 Days Free' : '14 kun bepul'),
       badgeColor: 'bg-stone-100 text-stone-700',
       isPopular: false,
       features:
         lang === 'ru'
           ? [
-              'QR-меню до 10 столиков',
-              'Мобильное веб-меню без приложений',
-              'Базовые отчёты о продажах',
-              'Стандартная техподдержка',
+              'Безлимитные столики и веб QR-меню',
+              'POS-касса и печать чеков',
+              'Фискальные чеки ГНК/ОФД (1% кешбэк)',
+              'Вызов официанта со стола',
+              'Ежедневные отчёты о продажах',
             ]
           : (lang === 'en'
               ? [
-                  'QR menu for up to 10 tables',
-                  'Interactive mobile web menu',
-                  'Basic sales reports',
-                  'Standard technical support',
+                  'Unlimited tables & web QR menu',
+                  'POS cashier & receipt printing',
+                  'Uzbekistan Soliq/OFD fiscal receipts (1% cashback)',
+                  'Call waiter button on table',
+                  'Daily sales & revenue reports',
                 ]
               : [
-                  '10 tagacha stol uchun QR menyu',
-                  'Mobil veb-menyu (ilova talab qilinmaydi)',
-                  'Kunlik sotuv hisobotlari',
-                  'Standart texnik qo‘llab-quvvatlash',
+                  'Cheksiz stollar va interaktiv QR menyu',
+                  'POS kassa va chek chiqarish',
+                  'O‘zbekiston DSQ/OFD fiskal chek (1% keshbek)',
+                  'Ofitsiantni stolga chaqirish',
+                  'Kunlik savdo hisobotlari',
                 ]),
-      btnText: lang === 'ru' ? 'Регистрация' : (lang === 'en' ? 'Register' : 'Ro‘yxatdan o‘tish'),
+      btnText: lang === 'ru' ? '14 дней бесплатно ⚡' : (lang === 'en' ? '14 Days Free ⚡' : '14 kun bepul boshlash ⚡'),
       btnStyle: 'bg-stone-100 hover:bg-stone-200 text-[#292524]',
     },
     {
       id: 'pro',
-      name: 'Pro Restoran',
+      name: 'BUSINESS',
       subtitle:
         lang === 'ru'
-          ? 'Для ресторанов и чайхан, стремящихся к полной автоматизации'
+          ? 'Для ресторанов и чайхан: KDS кухня и Telegram-бот официантов'
           : (lang === 'en'
-              ? 'For fast-growing restaurants and cafes seeking full automation'
-              : 'To‘liq avtomatlashtirishni xohlovchi restoran va choyxonalar'),
-      price: '290,000',
+              ? 'For restaurants & teahouses: Kitchen KDS & Waiter Bot'
+              : 'Restoran va choyxonalar: Oshpaz KDS va Ofitsiant boti'),
+      price: '399,000',
       period: lang === 'ru' ? 'сум / мес' : (lang === 'en' ? 'UZS / mo' : 'so‘m / oy'),
-      badge: lang === 'ru' ? 'Рекомендуется ⭐' : (lang === 'en' ? 'Recommended ⭐' : 'Tavsiya etiladi ⭐'),
+      badge: lang === 'ru' ? 'Хит продаж ⭐' : (lang === 'en' ? 'Most Popular ⭐' : 'Eng ommabop ⭐'),
       badgeColor: 'bg-[#FFB7B2] text-[#292524]',
       isPopular: true,
       features:
         lang === 'ru'
           ? [
-              'Безлимитные столы и VIP-залы',
-              'Бронирование через Telegram-бот',
-              'Экран кухни KDS и вызов официанта',
-              'Подробные графики и экспорт отчётов',
+              'Все возможности тарифа START',
+              'Экран кухни KDS (Kitchen Display System)',
+              'Telegram-бот 2.0 для официантов (пуш заказов)',
+              'Офлайн-режим (работа без интернета)',
+              'Роли персонала (кассир, официант, повар)',
               'Приоритетная поддержка 24/7',
             ]
           : (lang === 'en'
               ? [
-                  'Unlimited tables and VIP dining rooms',
-                  'Table bookings via Telegram Bot',
-                  'Kitchen KDS display & waiter call',
-                  'Financial dashboards & Excel exports',
+                  'Everything in START plan',
+                  'Kitchen touchscreen KDS display',
+                  'Waiter Telegram Bot 2.0 (instant alerts)',
+                  'Offline mode (works without internet)',
+                  'Staff roles (cashier, waiter, chef)',
                   '24/7 priority live assistance',
                 ]
               : [
-                  'Cheksiz stollar va VIP xonalar',
-                  'Telegram Bot 2.0 orqali bronlash',
-                  'Oshpaz KDS ekrani va ofitsiant chaqiruvi',
-                  'Batafsil moliyaviy grafiklar va eksport',
+                  'START tarifidagi barcha imkoniyatlar',
+                  'Oshpaz KDS ekrani (Kitchen Display System)',
+                  'Ofitsiant Telegram Bot 2.0 (yangi buyurtma push)',
+                  'Offline rejim (internetsiz ishlash & zaxira)',
+                  'Xodimlar rollari (kassa, ofitsiant, oshpaz)',
                   '24/7 ustuvor texnik ko‘mak',
                 ]),
-      btnText: lang === 'ru' ? 'Подключить Pro ⚡' : (lang === 'en' ? 'Get Pro ⚡' : 'Pro Ulanish ⚡'),
+      btnText: lang === 'ru' ? 'Подключить Business 🚀' : (lang === 'en' ? 'Get Business 🚀' : 'Business Ulanish 🚀'),
       btnStyle: 'bg-[#FFB7B2] hover:bg-[#ffa9a3] text-[#292524] shadow-soft',
     },
     {
       id: 'enterprise',
-      name: lang === 'ru' ? 'Сеть (Enterprise)' : (lang === 'en' ? 'Chain (Enterprise)' : 'Tarmoq (Enterprise)'),
+      name: 'PREMIUM',
       subtitle:
         lang === 'ru'
-          ? 'Для ресторанных сетей и крупных франшиз'
+          ? 'VIP-кабинеты, бронирование, склад и выездная настройка'
           : (lang === 'en'
-              ? 'For multi-branch restaurant networks & large franchises'
-              : 'Ko‘p filialli restoranlar va yirik umumiy ovqatlanish tarmoqlari'),
-      price: '890,000',
+              ? 'VIP dining rooms, table booking, inventory & white-glove setup'
+              : 'VIP kabinetlar, bron kalendari, ombor va joyida o‘rnatish'),
+      price: '699,000',
       period: lang === 'ru' ? 'сум / мес' : (lang === 'en' ? 'UZS / mo' : 'so‘m / oy'),
-      badge: lang === 'ru' ? 'Франшиза' : (lang === 'en' ? 'Franchise' : 'Franshiza'),
+      badge: lang === 'ru' ? 'VIP & Сети 👑' : (lang === 'en' ? 'VIP & Chains 👑' : 'VIP & Tarmoq 👑'),
       badgeColor: 'bg-stone-100 text-stone-700',
       isPopular: false,
       features:
         lang === 'ru'
           ? [
-              'Единый центр управления филиалами',
-              'Индивидуальный брендированный бот',
-              'Интеграция с 1С / iiko / R-Keeper',
-              'Персональный аккаунт-менеджер',
+              'Все возможности тарифа BUSINESS',
+              'Управление VIP-залами и депозитами',
+              'Календарь бронирования столов',
+              'Складской учёт и технологические карты',
+              'Единый центр филиалов и расширенная аналитика',
+              'Персональный менеджер и выездная настройка под ключ',
             ]
           : (lang === 'en'
               ? [
-                  'Multi-branch unified management console',
-                  'Custom white-label Telegram Bot',
-                  '1C / iiko / POS API integration',
-                  'Dedicated personal account manager',
+                  'Everything in BUSINESS plan',
+                  'VIP private rooms & deposit management',
+                  'Table booking calendar',
+                  'Inventory warehouse & cost recipe cards',
+                  'Unified multi-branch console & deep analytics',
+                  'Personal account manager & white-glove on-site setup',
                 ]
               : [
-                  'Barcha filiallar yagona markazdan',
-                  'Maxsus brend Telegram bot',
-                  'API va 1C / iiko integratsiya',
-                  'Shaxsiy hisob menejeri',
+                  'BUSINESS tarifidagi barcha imkoniyatlar',
+                  'VIP xonalar va depozit hisob-kitobi',
+                  'Bron qilish kalendari',
+                  'Ombor hisobi va texnologik xaritalar',
+                  'Filiallar yagona markazi va kengaytirilgan tahlil',
+                  'Shaxsiy menejer va restoranda 1 soatda o‘rnatib berish',
                 ]),
-      btnText: lang === 'ru' ? 'Связаться с нами' : (lang === 'en' ? 'Contact Sales' : 'Menejer bilan bog‘lanish'),
+      btnText: lang === 'ru' ? 'Подключить Premium 👑' : (lang === 'en' ? 'Get Premium 👑' : 'Premium Ulanish 👑'),
       btnStyle: 'bg-stone-100 hover:bg-stone-200 text-[#292524]',
     },
   ]
@@ -266,6 +278,51 @@ export default function Pricing({ onOpenRegister }: Props) {
             ))}
           </div>
         </div>
+
+        {/* White-Glove Onboarding: Pilot Restoranlar uchun Maxsus Banner */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mb-10 sm:mb-12 p-6 sm:p-8 rounded-[2rem] bg-gradient-to-r from-[#292524] via-[#3a3532] to-[#292524] text-white shadow-soft-xl relative overflow-hidden border border-stone-800"
+        >
+          {/* Subtle background glow */}
+          <div className="absolute top-0 right-0 w-80 h-80 bg-[#FFB7B2]/15 rounded-full blur-3xl pointer-events-none" />
+
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFB7B2]/20 border border-[#FFB7B2]/40 text-[#FFB7B2] text-xs font-bold tracking-wide">
+                <Sparkles className="w-3.5 h-3.5 text-[#FFB7B2]" />
+                <span>{lang === 'ru' ? 'Специальная пилотная программа' : (lang === 'en' ? 'Special Pilot Program' : 'Maxsus Pilot Dasturi')}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-ping" />
+              </div>
+              <h3 className="font-outfit text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white">
+                {lang === 'ru'
+                  ? 'Первые 5 пилотных ресторанов в Ташкенте: 30 дней бесплатно'
+                  : (lang === 'en'
+                      ? 'First 5 Pilot Restaurants in Tashkent: 30 Days Free'
+                      : 'Toshkentdagi Ilk 5 ta Pilot Restoran uchun: 30 Kun Mutlaqo Bepul!')}
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-300 font-normal leading-relaxed">
+                {lang === 'ru'
+                  ? 'Мы сами приедем в ваше заведение, установим QR-стикеры на все столы, обучим официантов и кассиров за 1 час. Никаких скрытых платежей, никакого дорогого оборудования.'
+                  : (lang === 'en'
+                      ? 'We will come to your venue, set up QR stickers on every table, and train your staff in 1 hour. No hidden fees, no expensive hardware required.'
+                      : 'Mutaxassisimiz restoraningizga borib stollarga QR stikerlarni o‘rnatadi, ofitsiant va kassirlarni 1 soatda to‘liq o‘rgatadi. Nolinchi xarajat, zamonaviy avtomatlashtirish!')}
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onOpenRegister?.('pro')}
+                className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-[#FFB7B2] hover:bg-[#ffa9a3] text-[#292524] font-outfit font-bold text-xs sm:text-sm shadow-soft transition-all active:scale-95 text-center flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>{lang === 'ru' ? 'Подать заявку на Пилот 🚀' : (lang === 'en' ? 'Apply for Pilot 🚀' : 'Pilot dasturiga a’zo bo‘lish 🚀')}</span>
+              </button>
+            </div>
+          </div>
+        </motion.div>
 
         {/* Pricing Cards Grid (Desktop: 3 cols, Mobile: Swipe carousel) */}
         <div
