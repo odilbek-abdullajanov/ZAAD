@@ -125,6 +125,9 @@ class MenuItemCreate(BaseModel):
     is_daily_special: bool = False
     sort_order: int = 0
     prep_minutes: int | None = Field(None, ge=1, le=240)
+    mxik_code: str | None = Field(None, max_length=30)
+    package_code: str | None = Field("796", max_length=30)
+    vat_percent: Decimal | None = Field(Decimal("0"), ge=0, le=100)
 
 
 class MenuItemUpdate(BaseModel):
@@ -139,6 +142,9 @@ class MenuItemUpdate(BaseModel):
     is_daily_special: bool | None = None
     sort_order: int | None = None
     prep_minutes: int | None = Field(None, ge=1, le=240)
+    mxik_code: str | None = Field(None, max_length=30)
+    package_code: str | None = Field(None, max_length=30)
+    vat_percent: Decimal | None = Field(None, ge=0, le=100)
 
 
 class MenuItemOut(BaseModel):
@@ -158,6 +164,9 @@ class MenuItemOut(BaseModel):
     prep_minutes: int | None
     rating_avg: Decimal
     rating_count: int
+    mxik_code: str | None = None
+    package_code: str | None = "796"
+    vat_percent: Decimal | None = Decimal("0")
 
 
 # ===== AI Menu Importer Schemas =====

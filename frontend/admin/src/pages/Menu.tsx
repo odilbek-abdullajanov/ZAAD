@@ -40,6 +40,9 @@ type ItemForm = {
   is_daily_special: boolean
   prep_minutes: string
   sort_order: number
+  mxik_code?: string
+  package_code?: string
+  vat_percent?: string
 }
 
 const emptyCategory: CategoryForm = { name_uz: '', name_ru: '', sort_order: 0, is_active: true }
@@ -55,6 +58,9 @@ const emptyItem: ItemForm = {
   is_daily_special: false,
   prep_minutes: '',
   sort_order: 0,
+  mxik_code: '',
+  package_code: '796',
+  vat_percent: '0',
 }
 
 const FOOD_DICTIONARY: Record<string, string> = {
@@ -265,6 +271,9 @@ export function MenuPage() {
       is_daily_special: itemForm.is_daily_special,
       prep_minutes: itemForm.prep_minutes ? parseInt(itemForm.prep_minutes, 10) : null,
       sort_order: itemForm.sort_order,
+      mxik_code: itemForm.mxik_code?.trim() || null,
+      package_code: itemForm.package_code?.trim() || '796',
+      vat_percent: itemForm.vat_percent !== undefined && itemForm.vat_percent !== '' ? parseFloat(itemForm.vat_percent) : 0,
     }
     if (itemForm.id) {
       await api.patch(`/admin/menu/items/${itemForm.id}`, body)
@@ -434,6 +443,9 @@ export function MenuPage() {
                           is_daily_special: it.is_daily_special,
                           prep_minutes: it.prep_minutes ? String(it.prep_minutes) : '',
                           sort_order: it.sort_order,
+                          mxik_code: it.mxik_code || '',
+                          package_code: it.package_code || '796',
+                          vat_percent: it.vat_percent !== undefined && it.vat_percent !== null ? String(it.vat_percent) : '0',
                         })
                       }
                     >
@@ -610,6 +622,31 @@ export function MenuPage() {
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">{t('menu.prep_minutes')}</Label>
                   <Input type="number" min="1" max="240" value={itemForm.prep_minutes} onChange={(e) => setItemForm({ ...itemForm, prep_minutes: e.target.value })} className="rounded-2xl border-stone-200 dark:border-stone-800" />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    MXIK (ИКПУ) Kodi <span className="text-[10px] text-stone-400">(DSQ)</span>
+                  </Label>
+                  <Input
+                    placeholder="Bo'sh qolsa: 10802001001000000"
+                    value={itemForm.mxik_code || ''}
+                    onChange={(e) => setItemForm({ ...itemForm, mxik_code: e.target.value })}
+                    className="rounded-2xl border-stone-200 dark:border-stone-800 font-mono text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    QQS stavkasi (%) <span className="text-[10px] text-stone-400">(0 yoki 12)</span>
+                  </Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="100"
+                    placeholder="0"
+                    value={itemForm.vat_percent || '0'}
+                    onChange={(e) => setItemForm({ ...itemForm, vat_percent: e.target.value })}
+                    className="rounded-2xl border-stone-200 dark:border-stone-800 font-mono text-xs"
+                  />
                 </div>
                 <ImageUpload
                   value={itemForm.image_url || null}

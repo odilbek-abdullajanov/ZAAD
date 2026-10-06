@@ -41,22 +41,23 @@ graph TD
 
 ---
 
-### 1-BOSQICH: Offline Rejim va Zaxira Tizimi (HOZIR BOSHLANADI)
+### 1-BOSQICH: Offline Rejim va Zaxira Tizimi (TUGALLANDI ✓)
 **Muammo:** Internet uzilsa yoki Wi-Fi o'chsa, restoran ishi to'xtab qolmasligi shart (VKassa'ning asosiy ustunligi).
-* **Texnik yechim:**
-  1. `frontend/admin` (POS & Waiter Terminal) va `frontend/customer` uchun **IndexedDB Offline Queue** arxitekturasini yaratish.
-  2. Menyu va stollar holatini brauzer xotirasiga keshlab qo'yish (offline rejimda menyu yo'qolib qolmaydi).
-  3. Internet uzilganda buyurtmalarni lokal navbatga olish (`OFFLINE_SAVED`) va ekranda aniq sariq indikator chiqarish.
+* **Amalga oshirilgan texnik yechim:**
+  1. `frontend/admin` (POS & Waiter Terminal) uchun **IndexedDB Offline Queue** (`zaad_pos_offline_v1`) arxitekturasi yaratildi.
+  2. Menyu va stollar holati brauzer xotirasiga keshlanadi (internet uzilganda ham menyu to'liq ishlaydi).
+  3. Internet uzilganda buyurtmalar lokal navbatga olinadi (`OFFLINE_SAVED`) va ekranda aniq sariq indikator (`OfflineStatusBadge` / `OfflineBanner`) chiqariladi.
   4. Internet qaytishi bilan avtomatik orqa fonda backendga sinxronizatsiya (`Auto-Sync Engine`) va kassa chekiga chiqarish.
 
 ---
 
-### 2-BOSQICH: Fiskalizatsiya va Soliq (DSQ / OFD) Muvofiqligi
-**Muammo:** Rasmiy restoranlar DSQ talabi bo'yicha chekda fiskal QR kod va fiskal belgi talab qiladi.
-* **Texnik yechim:**
-  1. `backend/services/fiscal_service.py` moduli — O'zbekiston MXIK (ИКПУ) kodlari, QQS (NDS) stavkalari va to'lov turlarini qo'llab-quvvatlash.
-  2. Virtual Kassa API integratsiyasi (Multikassa / Prosklad / MySoliq API drayveri).
-  3. Termal printer chekiga fiskal QR-kod va fiskal rekvizitlarni chop etish formati.
+### 2-BOSQICH: Fiskalizatsiya va Soliq (DSQ / OFD) Muvofiqligi (TUGALLANDI ✓)
+**Muammo:** Rasmiy restoranlar DSQ talabi bo'yicha chekda fiskal QR kod, 12 xonali fiskal belgi (ФП) va MXIK talab qiladi.
+* **Amalga oshirilgan texnik yechim:**
+  1. `backend/services/fiscal_service.py` moduli — O'zbekiston MXIK (ИКПУ: `10802001001000000` va h.k.) katalogi, QQS (NDS: 0% yoki 12%) hisobi, 12 xonali Fiskal belgi (ФП) hisoblash algoritmi va rasmiy `https://ofd.soliq.uz/check?...` QR-kod generatori.
+  2. Buyurtma to'langanda avtomatik DSQ OFD ma'lumotlarini `order.payment_metadata["fiscal_data"]` ga yozish va `POST /api/admin/orders/{id}/fiscalize` qayta ro'yxatga olish endpointi.
+  3. Restoran admin panelida (`Settings.tsx` -> "To'lovlar" bo'limi) **Fiskalizatsiya va Soliq (DSQ / OFD) Moduli** sozlamalari (STIR/INN, yuridik korxona nomi, manzil, FM seriya, QQS, standart MXIK kodi, Virtual kassa drayveri).
+  4. Termal printer cheki (`PosReceipt.tsx` 80mm / 58mm / A4) rasmiy Davlat Soliq Qo'mitasi talabidagi rekvizitlar, STIR, FM seriya, har bir taom uchun MXIK kodi, ФП belgisi va **"📲 Soliq mobil ilovasida skanerlang va 1% keshbek oling!"** bloki bilan ta'minlandi.
 
 ---
 

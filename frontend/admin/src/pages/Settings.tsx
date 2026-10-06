@@ -86,6 +86,16 @@ export function SettingsPage() {
     uzum: { is_active: false, is_test: true, terminal_id: '', api_key: '' },
     cash: { is_active: true },
     card_terminal: { is_active: true },
+    fiscal: {
+      enabled: true,
+      tin: '',
+      company_name: '',
+      company_address: '',
+      fiscal_serial: 'SAM10029384',
+      vat_percent: 0,
+      default_mxik: '10802001001000000',
+      provider: 'simulation',
+    },
   })
 
   // Geolocation & Security State
@@ -199,6 +209,16 @@ export function SettingsPage() {
         },
         card_terminal: {
           is_active: r.payment_settings.card_terminal?.is_active !== false,
+        },
+        fiscal: {
+          enabled: r.payment_settings.fiscal?.enabled !== false,
+          tin: r.payment_settings.fiscal?.tin || '',
+          company_name: r.payment_settings.fiscal?.company_name || r.name || '',
+          company_address: r.payment_settings.fiscal?.company_address || r.address || '',
+          fiscal_serial: r.payment_settings.fiscal?.fiscal_serial || 'SAM10029384',
+          vat_percent: Number(r.payment_settings.fiscal?.vat_percent ?? 0),
+          default_mxik: r.payment_settings.fiscal?.default_mxik || '10802001001000000',
+          provider: r.payment_settings.fiscal?.provider || 'simulation',
         },
       })
     }
@@ -1662,6 +1682,205 @@ export function SettingsPage() {
                   }
                   className="w-5 h-5 rounded-lg accent-[#FFB7B2] cursor-pointer"
                 />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Fiskalizatsiya va Soliq (DSQ / OFD) Integratsiyasi */}
+          <Card className="rounded-[2rem] border-stone-200/90 dark:border-stone-800 bg-white/95 dark:bg-[#24211E]/95 shadow-soft-sm overflow-hidden border-l-4 border-l-emerald-600">
+            <CardHeader className="bg-stone-50 dark:bg-stone-900/80 border-b border-stone-200/80 dark:border-stone-800">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-soft-sm">
+                    🏛️
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg flex items-center gap-2 text-[#292524] dark:text-[#FDFCF8] font-bold">
+                      Fiskalizatsiya va Soliq (DSQ / OFD) Moduli
+                      {payments.fiscal.enabled ? (
+                        <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-[10px] font-bold">
+                          FAOL ✓
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-[10px] text-stone-500">
+                          O'CHIRILGAN
+                        </Badge>
+                      )}
+                    </CardTitle>
+                    <p className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5 font-medium">
+                      O'zbekiston Davlat Soliq Qo'mitasi talablari bo'yicha onlayn fiskal cheklar, MXIK (ИКПУ) va 1% keshbek QR-kodi
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] cursor-pointer">
+                    {payments.fiscal.enabled ? 'Yoqilgan' : "O'chirilgan"}
+                  </label>
+                  <input
+                    type="checkbox"
+                    checked={payments.fiscal.enabled}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        fiscal: { ...prev.fiscal, enabled: e.target.checked },
+                      }))
+                    }
+                    className="w-5 h-5 rounded-lg accent-emerald-600 cursor-pointer"
+                  />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    STIR / INN (9 xonali soliq to'lovchi raqami)
+                  </Label>
+                  <Input
+                    type="text"
+                    maxLength={9}
+                    placeholder="Masalan: 308492019"
+                    value={payments.fiscal.tin}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        fiscal: { ...prev.fiscal, tin: e.target.value.replace(/\D/g, '') },
+                      }))
+                    }
+                    className="rounded-2xl border-stone-200 dark:border-stone-800 font-mono"
+                  />
+                  <p className="text-[10px] text-stone-500">
+                    Soliq ro'yxatidan o'tgan yuridik shaxs yoki YATT STIR raqami.
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    Korxona yuridik nomi (Chekda ko'rinadi)
+                  </Label>
+                  <Input
+                    type="text"
+                    placeholder="Masalan: OOO 'ZAAD MEHMONDO'STLIK'"
+                    value={payments.fiscal.company_name}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        fiscal: { ...prev.fiscal, company_name: e.target.value },
+                      }))
+                    }
+                    className="rounded-2xl border-stone-200 dark:border-stone-800"
+                  />
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    Yuridik korxona manzili
+                  </Label>
+                  <Input
+                    type="text"
+                    placeholder="Masalan: Toshkent sh., Chilonzor tumani, 9-mavze, 21-uy"
+                    value={payments.fiscal.company_address}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        fiscal: { ...prev.fiscal, company_address: e.target.value },
+                      }))
+                    }
+                    className="rounded-2xl border-stone-200 dark:border-stone-800"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    QQS stavkasi (Qo'shilgan qiymat solig'i)
+                  </Label>
+                  <select
+                    value={payments.fiscal.vat_percent}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        fiscal: { ...prev.fiscal, vat_percent: Number(e.target.value) },
+                      }))
+                    }
+                    className="flex h-11 w-full rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-4 py-2 text-xs focus:outline-none focus:border-[#FFB7B2]"
+                  >
+                    <option value={0}>0% — QQS to'lamaydi (Aylanmadan soliq to'lovchi / Standart)</option>
+                    <option value={12}>12% — QQS to'lovchisi (Qo'shilgan qiymat solig'i)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    Fiskal Modul (FM) / Virtual Kassa Seriya Raqami
+                  </Label>
+                  <Input
+                    type="text"
+                    placeholder="SAM10029384"
+                    value={payments.fiscal.fiscal_serial}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        fiscal: { ...prev.fiscal, fiscal_serial: e.target.value },
+                      }))
+                    }
+                    className="rounded-2xl border-stone-200 dark:border-stone-800 font-mono text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    Standart MXIK (ИКПУ) Kodi
+                  </Label>
+                  <select
+                    value={payments.fiscal.default_mxik}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        fiscal: { ...prev.fiscal, default_mxik: e.target.value },
+                      }))
+                    }
+                    className="flex h-11 w-full rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-4 py-2 text-xs focus:outline-none focus:border-[#FFB7B2]"
+                  >
+                    <option value="10802001001000000">10802001001000000 — Umumiy ovqatlanish xizmatlari (Standart)</option>
+                    <option value="10802001002000000">10802001002000000 — Issiq va milliy taomlar</option>
+                    <option value="10802001003000000">10802001003000000 — Salatlar va yaxna taomlar</option>
+                    <option value="10802002001000000">10802002001000000 — Alkogolsiz ichimliklar va sharbatlar</option>
+                    <option value="10802002002000000">10802002002000000 — Choy, qahva va issiq ichimliklar</option>
+                    <option value="10802001004000000">10802001004000000 — Non va qandolat mahsulotlari</option>
+                    <option value="10802003001000000">10802003001000000 — Taom yetkazib berish xizmati</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    Virtual Kassa / OFD Dasturiy Drayveri
+                  </Label>
+                  <select
+                    value={payments.fiscal.provider}
+                    onChange={(e) =>
+                      setPayments((prev) => ({
+                        ...prev,
+                        fiscal: { ...prev.fiscal, provider: e.target.value },
+                      }))
+                    }
+                    className="flex h-11 w-full rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-4 py-2 text-xs focus:outline-none focus:border-[#FFB7B2]"
+                  >
+                    <option value="simulation">Simulyatsiya & Sinov (Soliq OFD formati & QR tekshiruvi)</option>
+                    <option value="multikassa">MultiKassa.uz API integratori</option>
+                    <option value="prosklad">Prosklad / MySoliq drayveri</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-xs text-emerald-900 dark:text-emerald-200 space-y-1">
+                <p className="font-bold flex items-center gap-1.5">
+                  <span>🇺🇿 Davlat Soliq Qo'mitasi Kafolati:</span>
+                </p>
+                <p className="text-[11px] leading-relaxed">
+                  Har bir chop etiladigan kassa chekida 12 xonali unikal <b>Fiskal belgi (ФП)</b>,
+                  yuridik STIR, MXIK kodlari va rasmiy <b>ofd.soliq.uz</b> QR-kodi joylashtiriladi.
+                  Mijozlar Soliq mobil ilovasida chekni skanerlab <b>1% davlat keshbekini</b> olishlari mumkin.
+                </p>
               </div>
             </CardContent>
           </Card>

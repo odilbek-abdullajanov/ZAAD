@@ -101,6 +101,7 @@ export function PosTerminal() {
   const [cashTendered, setCashTendered] = useState<string>('')
   const [autoPrintCustomerReceipt, setAutoPrintCustomerReceipt] = useState(true)
   const [autoPrintKitchenReceipt, setAutoPrintKitchenReceipt] = useState(false)
+  const [fiscalReceiptEnabled, setFiscalReceiptEnabled] = useState(true)
 
   // Shift inputs
   const [openingCashInput, setOpeningCashInput] = useState<string>('0')
@@ -572,6 +573,7 @@ export function PosTerminal() {
           payment_metadata: {
             cash_received: payMethod === 'cash' ? cashNum : undefined,
             change_returned: payMethod === 'cash' ? changeDue : undefined,
+            fiscalize: fiscalReceiptEnabled,
           },
         }
 
@@ -605,6 +607,7 @@ export function PosTerminal() {
           cash_received: payMethod === 'cash' ? cashNum : undefined,
           change_returned: payMethod === 'cash' ? changeDue : undefined,
           note: orderNote.trim() || undefined,
+          fiscalize: fiscalReceiptEnabled,
         }
 
         if (!navigator.onLine) {
@@ -1750,6 +1753,16 @@ export function PosTerminal() {
                   className="rounded text-[#FF857F] w-4 h-4"
                 />
                 <span>Oshxona chekini chiqarish</span>
+              </label>
+
+              <label className="flex items-center gap-2 cursor-pointer text-emerald-800 dark:text-emerald-400 font-bold">
+                <input
+                  type="checkbox"
+                  checked={fiscalReceiptEnabled}
+                  onChange={(e) => setFiscalReceiptEnabled(e.target.checked)}
+                  className="rounded text-emerald-600 w-4 h-4"
+                />
+                <span>🧾 Soliq (DSQ / OFD) fiskal chek</span>
               </label>
             </div>
           </div>

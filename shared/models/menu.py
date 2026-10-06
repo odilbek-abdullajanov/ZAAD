@@ -60,6 +60,13 @@ class MenuItem(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     prep_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
+    # Fiskalizatsiya va Soliq (DSQ) ma'lumotlari
+    mxik_code: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    package_code: Mapped[str | None] = mapped_column(String(30), default="796", nullable=True)
+    vat_percent: Mapped[Decimal | None] = mapped_column(
+        Numeric(5, 2), default=Decimal("0.00"), nullable=True
+    )
+
     rating_avg: Mapped[Decimal] = mapped_column(
         Numeric(3, 2), default=Decimal("0.00"), nullable=False
     )

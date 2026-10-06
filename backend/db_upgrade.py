@@ -120,6 +120,11 @@ async def auto_upgrade_db_schema() -> None:
         "ALTER TABLE orders ADD COLUMN IF NOT EXISTS cashier_shift_id UUID;",
         "ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_metadata JSONB DEFAULT '{}'::jsonb;",
 
+        # 10a. Menu Items Fiskal & MXIK additions (DSQ / OFD)
+        "ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS mxik_code VARCHAR(30);",
+        "ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS package_code VARCHAR(30) DEFAULT '796';",
+        "ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS vat_percent NUMERIC(5, 2) DEFAULT 0;",
+
         # 10b. Enum values sync (safe against uppercase/lowercase discrepancies)
         "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'CASH';",
         "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'CARD';",

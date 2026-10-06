@@ -42,6 +42,7 @@ class POSOrderPayRequest(BaseModel):
     change_returned: Decimal | None = Field(None, ge=0)
     split_details: dict[str, Any] | None = None
     note: str | None = None
+    fiscalize: bool | None = True
 
 
 class POSShiftOpenRequest(BaseModel):

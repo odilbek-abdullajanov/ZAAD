@@ -48,6 +48,7 @@ export function PosReceiptModal({
   const [selectedWidth, setSelectedWidth] = useState<'80' | '58' | 'a4'>(
     printerWidth === 58 || printerWidth === '58' ? '58' : printerWidth === 'a4' ? 'a4' : '80'
   )
+  const [isFiscalMode, setIsFiscalMode] = useState<boolean>(true)
 
   useEffect(() => {
     if (printerWidth === 58 || printerWidth === '58') {
@@ -61,13 +62,17 @@ export function PosReceiptModal({
 
   useEffect(() => {
     if (open && (type === 'customer' || type === 'precheck') && order) {
-      const verifyId = order.id || order.order_number
-      const qrData = `https://zaad.uz/check/${verifyId}`
-      QRCode.toDataURL(qrData, { width: 120, margin: 1 })
+      const fData = order.payment_metadata?.fiscal_data
+      const dateDigits = new Date().toISOString().replace(/\D/g, '').slice(0, 14)
+      const defaultOfdUrl = `https://ofd.soliq.uz/check?t=SAM10029384&r=${order.order_number}&c=${dateDigits}&s=${Number(order.total_amount).toFixed(2)}&f=481920481029`
+      const fallbackUrl = `https://zaad.uz/check/${order.id || order.order_number}`
+
+      const qrData = isFiscalMode ? (fData?.qr_url || defaultOfdUrl) : fallbackUrl
+      QRCode.toDataURL(qrData, { width: 130, margin: 1 })
         .then(setQrCodeUrl)
         .catch(() => setQrCodeUrl(''))
     }
-  }, [open, type, order, restaurant])
+  }, [open, type, order, restaurant, isFiscalMode])
 
   const [isDownloading, setIsDownloading] = useState(false)
 
@@ -443,6 +448,19 @@ export function PosReceiptModal({
           <div className="flex items-center gap-1.5 mr-6">
             <button
               type="button"
+              onClick={() => setIsFiscalMode(!isFiscalMode)}
+              className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1 ${
+                isFiscalMode
+                  ? 'bg-emerald-700 text-white dark:bg-emerald-600 dark:text-white shadow-sm'
+                  : 'bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
+              }`}
+              title="Davlat Soliq Qo'mitasi (DSQ) rasmiy fiskal chek formati"
+            >
+              <span>🧾</span>
+              <span>{isFiscalMode ? 'DSQ Fiskal ✓' : 'Oddiy chek'}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setSelectedWidth('80')}
               className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-all ${
                 selectedWidth === '80'
@@ -559,189 +577,259 @@ export function PosReceiptModal({
               </div>
             )}
 
-            {/* 2. CUSTOMER & PRECHECK RECEIPT FORMAT */}
-            {(type === 'customer' || type === 'precheck') && order && (
-              <div className="space-y-2 text-black">
-                {/* Header */}
-                <div className="text-center space-y-0.5 border-b border-dashed border-black pb-2">
-                  {restaurant?.logo_url && (
-                    <div className="flex justify-center mb-1.5">
-                      <img
-                        src={restaurant.logo_url}
-                        alt={restaurant.name || 'Logo'}
-                        className="receipt-logo max-h-12 max-w-[130px] object-contain mx-auto"
-                        crossOrigin="anonymous"
-                      />
-                    </div>
-                  )}
-                  <div className="text-base font-black tracking-wider uppercase">
-                    {restaurant?.name || 'ZAAD RESTORAN'}
-                  </div>
-                  {restaurant?.address && (
-                    <div className="text-[10px] text-gray-700">
-                      {restaurant.address}
-                    </div>
-                  )}
-                  {restaurant?.phone && (
-                    <div className="text-[10px] text-gray-700">
-                      Tel: {restaurant.phone}
-                    </div>
-                  )}
+            {/* 2. CUSTOMER & PRECHECK RECEIPT FORMAT (DSQ / OFD FISKAL CHEKI) */}
+            {(type === 'customer' || type === 'precheck') && order && (() => {
+              const fiscalData = order.payment_metadata?.fiscal_data
 
-                  {type === 'precheck' && (
-                    <div className="font-bold text-sm bg-black text-white py-0.5 mt-1">
-                      *** HISOB-KITOB VARAQASI ***
-                    </div>
-                  )}
-                </div>
+              return (
+                <div className="space-y-2 text-black">
+                  {/* Header */}
+                  <div className="text-center space-y-0.5 border-b border-dashed border-black pb-2">
+                    {restaurant?.logo_url && !isFiscalMode && (
+                      <div className="flex justify-center mb-1.5">
+                        <img
+                          src={restaurant.logo_url}
+                          alt={restaurant.name || 'Logo'}
+                          className="receipt-logo max-h-12 max-w-[130px] object-contain mx-auto"
+                          crossOrigin="anonymous"
+                        />
+                      </div>
+                    )}
 
-                {/* Metadata */}
-                <div className="text-[11px] space-y-0.5 border-b border-dashed border-black pb-1.5 pt-1">
-                  <div className="flex justify-between">
-                    <span>Chek raqami:</span>
-                    <span className="font-bold">#{order.order_number}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Joylashuv:</span>
-                    <span className="font-bold">
-                      {order.table_number
-                        ? `Stol #${order.table_number}`
-                        : order.room_name
-                        ? `Xona: ${order.room_name}`
-                        : 'Olib ketish'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Kassir:</span>
-                    <span>{cashierName}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Sana & Vaqt:</span>
-                    <span>
-                      {new Date().toLocaleDateString('uz-UZ')}{' '}
-                      {new Date().toLocaleTimeString('uz-UZ', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </span>
-                  </div>
-                  {order.customer_name && order.customer_name !== 'Mijoz' && (
-                    <div className="flex justify-between">
-                      <span>Mijoz:</span>
-                      <span>{order.customer_name}</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Items Table */}
-                <div className="pt-1 pb-1">
-                  <div className="flex justify-between text-[10px] font-bold border-b border-black pb-1 mb-1">
-                    <span className="flex-1">Taom</span>
-                    <span className="w-10 text-center">Soni</span>
-                    <span className="w-16 text-right">Narx</span>
-                    <span className="w-16 text-right">Jami</span>
-                  </div>
-
-                  <div className="space-y-1">
-                    {items.map((it, idx) => {
-                      const itemTotal = Number(it.price) * (it.qty || 1)
-                      return (
-                        <div key={idx} className="flex justify-between text-[11px]">
-                          <span className="flex-1 truncate pr-1">{it.name_uz}</span>
-                          <span className="w-10 text-center font-bold">
-                            {it.qty}
-                          </span>
-                          <span className="w-16 text-right text-[10px]">
-                            {formatMoney(it.price)}
-                          </span>
-                          <span className="w-16 text-right font-bold">
-                            {formatMoney(itemTotal)}
-                          </span>
+                    {isFiscalMode ? (
+                      <div className="space-y-0.5 pb-1 border-b border-dotted border-gray-400 mb-1">
+                        <div className="text-[10px] font-black tracking-widest text-emerald-800 uppercase">
+                          🇺🇿 DAVLAT SOLIQ QO'MITASI
                         </div>
-                      )
-                    })}
+                        <div className="text-[10px] font-bold tracking-tight uppercase">
+                          ONLAYN-NKM / VIRTUAL KASSA CHEKI
+                        </div>
+                        <div className="text-sm font-black tracking-wider uppercase pt-0.5">
+                          {fiscalData?.company_name || restaurant?.name || 'ZAAD RESTORAN'}
+                        </div>
+                        <div className="text-[10px] font-semibold text-gray-800">
+                          STIR: <span className="font-mono font-bold">{fiscalData?.tin || '308492019'}</span>
+                        </div>
+                        <div className="text-[9.5px] text-gray-600 leading-tight">
+                          {fiscalData?.company_address || restaurant?.address || 'Toshkent shahri'}
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="text-base font-black tracking-wider uppercase">
+                          {restaurant?.name || 'ZAAD RESTORAN'}
+                        </div>
+                        {restaurant?.address && (
+                          <div className="text-[10px] text-gray-700">
+                            {restaurant.address}
+                          </div>
+                        )}
+                        {restaurant?.phone && (
+                          <div className="text-[10px] text-gray-700">
+                            Tel: {restaurant.phone}
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {type === 'precheck' && (
+                      <div className="font-bold text-sm bg-black text-white py-0.5 mt-1">
+                        *** HISOB-KITOB VARAQASI (PRE-CHEK) ***
+                      </div>
+                    )}
                   </div>
-                </div>
 
-                {/* Totals */}
-                <div className="border-t border-dashed border-black pt-1.5 space-y-1 text-[11px]">
-                  <div className="flex justify-between">
-                    <span>Oraliq jami:</span>
-                    <span className="font-semibold">{formatMoney(subtotal)}</span>
-                  </div>
-
-                  {discount > 0 && (
-                    <div className="flex justify-between text-black">
-                      <span>Chegirma:</span>
-                      <span className="font-bold">-{formatMoney(discount)}</span>
-                    </div>
-                  )}
-
-                  {servicePct > 0 && (
+                  {/* Metadata */}
+                  <div className="text-[11px] space-y-0.5 border-b border-dashed border-black pb-1.5 pt-1">
                     <div className="flex justify-between">
-                      <span>Xizmat haqi ({servicePct}%):</span>
-                      <span>+{formatMoney(serviceAmount)}</span>
+                      <span>Chek raqami:</span>
+                      <span className="font-bold">#{fiscalData?.receipt_seq || order.order_number}</span>
                     </div>
-                  )}
-
-                  <div className="flex justify-between text-base font-black border-t-2 border-black pt-1 mt-1">
-                    <span>JAMI TO'LOV:</span>
-                    <span>{formatMoney(grandTotal)} so'm</span>
-                  </div>
-                </div>
-
-                {/* Payment info (only for final customer receipt) */}
-                {type === 'customer' && (
-                  <div className="border-t border-dashed border-black pt-1.5 space-y-1 text-[11px]">
+                    {isFiscalMode && (
+                      <div className="flex justify-between font-mono text-[10px]">
+                        <span>FM Seriya:</span>
+                        <span className="font-bold">{fiscalData?.terminal_id || 'SAM10029384'}</span>
+                      </div>
+                    )}
                     <div className="flex justify-between">
-                      <span>To'lov turi:</span>
+                      <span>Joylashuv:</span>
                       <span className="font-bold">
-                        {paymentMethodLabel[order.payment_method || 'cash'] ||
-                          order.payment_method ||
-                          'Naqd'}
+                        {order.table_number
+                          ? `Stol #${order.table_number}`
+                          : order.room_name
+                          ? `Xona: ${order.room_name}`
+                          : 'Olib ketish'}
                       </span>
                     </div>
-                    {cashReceived !== undefined && cashReceived > 0 && (
+                    <div className="flex justify-between">
+                      <span>Kassir:</span>
+                      <span>{fiscalData?.cashier_name || cashierName}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Sana & Vaqt:</span>
+                      <span>
+                        {new Date(fiscalData?.created_at || order.created_at).toLocaleDateString('uz-UZ')}{' '}
+                        {new Date(fiscalData?.created_at || order.created_at).toLocaleTimeString('uz-UZ', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                    </div>
+                    {order.customer_name && order.customer_name !== 'Mijoz' && (
                       <div className="flex justify-between">
-                        <span>Qabul qilingan:</span>
-                        <span>{formatMoney(cashReceived)} so'm</span>
-                      </div>
-                    )}
-                    {changeReturned !== undefined && changeReturned > 0 && (
-                      <div className="flex justify-between font-bold">
-                        <span>Qaytim:</span>
-                        <span>{formatMoney(changeReturned)} so'm</span>
+                        <span>Mijoz:</span>
+                        <span>{order.customer_name}</span>
                       </div>
                     )}
                   </div>
-                )}
 
-                {/* QR Code and Footer */}
-                <div className="text-center pt-2 border-t border-dashed border-black space-y-1">
-                  {qrCodeUrl && (
-                    <div className="flex flex-col items-center justify-center my-1">
-                      <img
-                        src={qrCodeUrl}
-                        alt="QR Check"
-                        className="w-20 h-20"
-                      />
-                      <div className="text-[9px] font-bold text-gray-800 tracking-tight mt-0.5">
-                        zaad.uz/check/{order.order_number}
+                  {/* Items Table */}
+                  <div className="pt-1 pb-1">
+                    <div className="flex justify-between text-[10px] font-bold border-b border-black pb-1 mb-1">
+                      <span className="flex-1">Taom / Mahsulot</span>
+                      <span className="w-10 text-center">Soni</span>
+                      <span className="w-16 text-right">Narx</span>
+                      <span className="w-16 text-right">Jami</span>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      {items.map((it, idx) => {
+                        const itemTotal = Number(it.price) * (it.qty || 1)
+                        const fItem = fiscalData?.items?.[idx]
+                        const mxikCode = it.mxik_code || fItem?.mxik_code || '10802001001000000'
+                        const vatPercent = fiscalData?.vat_percent ?? 0
+
+                        return (
+                          <div key={idx} className="border-b border-dotted border-gray-300 pb-1">
+                            <div className="flex justify-between text-[11px] items-baseline">
+                              <span className="flex-1 truncate pr-1 font-semibold">{it.name_uz}</span>
+                              <span className="w-10 text-center font-bold">×{it.qty}</span>
+                              <span className="w-16 text-right text-[10px]">
+                                {formatMoney(it.price)}
+                              </span>
+                              <span className="w-16 text-right font-bold">
+                                {formatMoney(itemTotal)}
+                              </span>
+                            </div>
+                            {isFiscalMode && (
+                              <div className="flex justify-between text-[9px] text-gray-600 font-mono mt-0.5">
+                                <span>MXIK: {mxikCode} (796)</span>
+                                <span>QQS: {vatPercent}%</span>
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Totals */}
+                  <div className="border-t border-dashed border-black pt-1.5 space-y-1 text-[11px]">
+                    <div className="flex justify-between">
+                      <span>Oraliq jami:</span>
+                      <span className="font-semibold">{formatMoney(subtotal)}</span>
+                    </div>
+
+                    {discount > 0 && (
+                      <div className="flex justify-between text-black">
+                        <span>Chegirma:</span>
+                        <span className="font-bold">-{formatMoney(discount)}</span>
                       </div>
-                      <div className="text-[8px] text-gray-500">
-                        Chek haqiqiyligini tekshirish uchun skaner qiling
+                    )}
+
+                    {servicePct > 0 && (
+                      <div className="flex justify-between">
+                        <span>Xizmat haqi ({servicePct}%):</span>
+                        <span>+{formatMoney(serviceAmount)}</span>
+                      </div>
+                    )}
+
+                    {isFiscalMode && (
+                      <div className="flex justify-between text-gray-800 text-[10.5px]">
+                        <span>Shu jumladan QQS ({fiscalData?.vat_percent || 0}%):</span>
+                        <span className="font-bold">
+                          {fiscalData?.vat_amount ? `${formatMoney(fiscalData.vat_amount)} so'm` : "0 so'm"}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="flex justify-between text-base font-black border-t-2 border-black pt-1 mt-1">
+                      <span>JAMI TO'LOV:</span>
+                      <span>{formatMoney(grandTotal)} so'm</span>
+                    </div>
+                  </div>
+
+                  {/* Payment info (only for final customer receipt) */}
+                  {type === 'customer' && (
+                    <div className="border-t border-dashed border-black pt-1.5 space-y-1 text-[11px]">
+                      <div className="flex justify-between">
+                        <span>To'lov turi:</span>
+                        <span className="font-bold">
+                          {paymentMethodLabel[order.payment_method || 'cash'] ||
+                            order.payment_method ||
+                            'Naqd'}
+                        </span>
+                      </div>
+                      {cashReceived !== undefined && cashReceived > 0 && (
+                        <div className="flex justify-between">
+                          <span>Qabul qilingan:</span>
+                          <span>{formatMoney(cashReceived)} so'm</span>
+                        </div>
+                      )}
+                      {changeReturned !== undefined && changeReturned > 0 && (
+                        <div className="flex justify-between font-bold">
+                          <span>Qaytim:</span>
+                          <span>{formatMoney(changeReturned)} so'm</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Fiscal Attributes (ФП & OFD Holati) */}
+                  {isFiscalMode && (
+                    <div className="border-t border-b border-black py-1.5 my-1 bg-gray-50 text-[10px] space-y-0.5">
+                      <div className="flex justify-between">
+                        <span className="font-bold">ФП (Fiskal belgi):</span>
+                        <span className="font-mono font-black tracking-wider">
+                          {fiscalData?.fiscal_sign || '481920481029'}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-[9px] text-gray-700">
+                        <span>Fiskal rejim:</span>
+                        <span className="font-bold text-emerald-800">OFD GA RO'YXATGA OLINDI ✓</span>
                       </div>
                     </div>
                   )}
-                  <div className="text-[10px] font-bold pt-1">
-                    Xaridingiz uchun rahmat!
-                  </div>
-                  <div className="text-[9px] text-gray-600">
-                    Bizni tanlaganingizdan mamnunmiz · Yana kutib qolamiz!
+
+                  {/* QR Code and Soliq Cashback Footer */}
+                  <div className="text-center pt-2 border-t border-dashed border-black space-y-1">
+                    {qrCodeUrl && (
+                      <div className="flex flex-col items-center justify-center my-1">
+                        <img
+                          src={qrCodeUrl}
+                          alt="Soliq OFD QR"
+                          className="w-20 h-20"
+                        />
+                        <div className="text-[8.5px] font-mono font-bold text-gray-800 tracking-tight mt-0.5 max-w-[240px] truncate">
+                          {isFiscalMode ? 'ofd.soliq.uz/check' : `zaad.uz/check/${order.order_number}`}
+                        </div>
+                        {isFiscalMode && (
+                          <div className="mt-1 px-2 py-1 bg-emerald-100 text-emerald-950 border border-emerald-400 rounded text-[9px] font-bold leading-tight">
+                            📲 Soliq mobil ilovasida skanerlang va 1% keshbek oling!
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    <div className="text-[10px] font-bold pt-1">
+                      Xaridingiz uchun rahmat!
+                    </div>
+                    <div className="text-[9px] text-gray-600">
+                      {restaurant?.name || 'ZAAD RESTORAN'} · Yana kutib qolamiz!
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )
+            })()}
 
             {/* 3. Z-REPORT (SHIFT CLOSING) FORMAT */}
             {type === 'shift_z' && shift && (

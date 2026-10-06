@@ -79,6 +79,48 @@ export interface OrderItem {
   price: string
   qty: number
   note?: string | null
+  mxik_code?: string | null
+  package_code?: string | null
+  vat_percent?: number | string | null
+}
+
+export interface FiscalReceiptItem {
+  line_no: number
+  name: string
+  name_ru?: string
+  qty: number
+  price: number
+  total: number
+  mxik_code: string
+  package_code: string
+  vat_percent: number
+  vat_amount: number
+}
+
+export interface FiscalReceiptData {
+  is_fiscal: boolean
+  fiscal_id: string
+  fiscal_sign: string
+  terminal_id: string
+  receipt_seq: number
+  company_name: string
+  tin: string
+  company_address?: string
+  vat_percent: number
+  vat_amount: number
+  total_amount: number
+  discount_amount?: number
+  service_fee_amount?: number
+  service_fee_percent?: number
+  payment_method?: string
+  created_at: string
+  qr_url: string
+  cashier_name: string
+  provider: string
+  status: string
+  items?: FiscalReceiptItem[]
+  message?: string
+  soliq_cashback_note?: string
 }
 
 export interface Order {
@@ -112,6 +154,16 @@ export interface Order {
   cancelled_at: string | null
   created_at: string
   updated_at: string
+  payment_metadata?: {
+    cashier_id?: string
+    cashier_name?: string
+    cash_received?: string
+    change_returned?: string
+    split_details?: any
+    cashier_note?: string
+    fiscal_data?: FiscalReceiptData
+    [key: string]: any
+  } | null
 }
 
 export interface MenuCategory {
@@ -137,6 +189,9 @@ export interface MenuItem {
   prep_minutes: number | null
   rating_avg: string
   rating_count: number
+  mxik_code?: string | null
+  package_code?: string | null
+  vat_percent?: string | number | null
 }
 
 export interface Table {

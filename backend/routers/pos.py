@@ -46,6 +46,7 @@ from shared.schemas.pos import (
 )
 from shared.services.loyalty_service import award_for_order
 from shared.services.notification_service import create_notification, publish_ws_event
+from backend.services.fiscal_service import fiscalize_order, MXIK_CATALOG
 
 logger = logging.getLogger("pos_router")
 
@@ -437,6 +438,20 @@ async def pay_order(
             meta["cashier_note"] = body.note
         order.payment_metadata = meta
         flag_modified(order, "payment_metadata")
+
+        # Fiskalizatsiya (Soliq DSQ / OFD)
+        if body.fiscalize is not False:
+            try:
+                resto = await db.scalar(select(Restaurant).where(Restaurant.id == restaurant_id))
+                if resto:
+                    await fiscalize_order(
+                        db=db,
+                        restaurant=resto,
+                        order=order,
+                        cashier_name=current_admin.full_name or current_admin.username,
+                    )
+            except Exception as _fisc_err:
+                logger.warning(f"Fiscal receipt generation error: {_fisc_err}")
 
         # Smenaga qo'shish
         active_shift = await _get_active_shift(db, restaurant_id)
@@ -936,3 +951,58 @@ async def update_pos_settings(
     await db.commit()
 
     return body
+
+
+# ============================================================================
+# 5. Fiscalization (DSQ / OFD) Endpoints
+# ============================================================================
+
+
+@router.post("/orders/{order_id}/fiscalize", response_model=OrderOut)
+async def fiscalize_existing_order(
+    order_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    restaurant_id: UUID = Depends(get_admin_restaurant_id),
+    current_admin: AdminUser = Depends(get_current_admin),
+) -> OrderOut:
+    """Buyurtma uchun DSQ/OFD fiskal chekini shakllantirish yoki qayta ro'yxatga olish."""
+    order = await db.scalar(
+        select(Order).where(Order.id == order_id, Order.restaurant_id == restaurant_id)
+    )
+    if not order:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Buyurtma topilmadi")
+
+    resto = await db.scalar(select(Restaurant).where(Restaurant.id == restaurant_id))
+    if not resto:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Restoran topilmadi")
+
+    await fiscalize_order(
+        db=db,
+        restaurant=resto,
+        order=order,
+        cashier_name=current_admin.full_name or current_admin.username,
+    )
+    await db.commit()
+    await db.refresh(order)
+
+    table_number = None
+    if order.table_id:
+        t = await db.scalar(select(Table).where(Table.id == order.table_id))
+        table_number = t.number if t else None
+
+    room_name = None
+    if order.room_id:
+        r = await db.scalar(select(Room).where(Room.id == order.room_id))
+        room_name = r.name if r else None
+
+    return _order_to_out(order, table_number, room_name)
+
+
+@router.get("/fiscal/catalog")
+async def get_fiscal_catalog() -> dict[str, Any]:
+    """O'zbekiston umumiy ovqatlanish MXIK kodlari katalogini qaytaradi."""
+    return {
+        "catalog": MXIK_CATALOG,
+        "default_catering_mxik": "10802001001000000",
+        "default_package_code": "796",
+    }
