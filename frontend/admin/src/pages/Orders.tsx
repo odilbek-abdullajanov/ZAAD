@@ -31,6 +31,7 @@ import {
   Printer,
   Truck
 } from 'lucide-react'
+import { UzumTezkorLogo, YandexEatsLogo } from '@/components/BrandLogos'
 import { PosReceiptModal } from '@/components/PosReceipt'
 
 const STATUSES: OrderStatus[] = ['pending', 'confirmed', 'cooking', 'ready', 'completed', 'cancelled']
@@ -228,16 +229,19 @@ export function OrdersPage() {
                     {o.service_type === 'delivery' || o.delivery_metadata ? (
                       <span className="inline-flex items-center gap-1.5 font-bold">
                         {o.delivery_metadata?.provider === 'uzum_tezkor' ? (
-                          <span className="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300 font-bold text-[11px] border border-purple-200 dark:border-purple-800">
-                            🟣 Uzum Tezkor {o.delivery_metadata?.external_order_id ? `#${o.delivery_metadata.external_order_id}` : ''}
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300 font-bold text-[11px] border border-purple-200 dark:border-purple-800">
+                            <UzumTezkorLogo className="w-3.5 h-3.5 rounded-sm p-0.5" />
+                            <span>Uzum Tezkor {o.delivery_metadata?.external_order_id ? `#${o.delivery_metadata.external_order_id}` : ''}</span>
                           </span>
                         ) : o.delivery_metadata?.provider === 'yandex_eats' ? (
-                          <span className="px-2.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-950/70 dark:text-yellow-300 font-bold text-[11px] border border-yellow-200 dark:border-yellow-800">
-                            🟡 Yandex Eats {o.delivery_metadata?.external_order_id ? `#${o.delivery_metadata.external_order_id}` : ''}
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-950/70 dark:text-yellow-300 font-bold text-[11px] border border-yellow-200 dark:border-yellow-800">
+                            <YandexEatsLogo className="w-3.5 h-3.5 rounded-sm p-0.5" />
+                            <span>Yandex Eats {o.delivery_metadata?.external_order_id ? `#${o.delivery_metadata.external_order_id}` : ''}</span>
                           </span>
                         ) : (
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2] font-bold text-[11px] border border-[#FFB7B2]/40">
-                            🛵 Dostavka
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2] font-bold text-[11px] border border-[#FFB7B2]/40">
+                            <Truck className="w-3.5 h-3.5" />
+                            <span>Dostavka</span>
                           </span>
                         )}
                       </span>
@@ -377,12 +381,23 @@ export function OrdersPage() {
                         <Truck className="w-3.5 h-3.5" />
                         Yetkazib Berish Xizmati
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-stone-800 text-purple-700 dark:text-purple-300 shadow-soft-sm border border-purple-200 dark:border-purple-800">
-                        {selected.delivery_metadata?.provider === 'uzum_tezkor'
-                          ? '🟣 Uzum Tezkor'
-                          : selected.delivery_metadata?.provider === 'yandex_eats'
-                          ? '🟡 Yandex Eats'
-                          : '🛵 O\'z Kuryerimiz'}
+                      <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white dark:bg-stone-800 text-purple-700 dark:text-purple-300 shadow-soft-sm border border-purple-200 dark:border-purple-800 inline-flex items-center gap-1.5">
+                        {selected.delivery_metadata?.provider === 'uzum_tezkor' ? (
+                          <>
+                            <UzumTezkorLogo className="w-3.5 h-3.5 rounded-sm p-0.5" />
+                            <span>Uzum Tezkor</span>
+                          </>
+                        ) : selected.delivery_metadata?.provider === 'yandex_eats' ? (
+                          <>
+                            <YandexEatsLogo className="w-3.5 h-3.5 rounded-sm p-0.5" />
+                            <span>Yandex Eats</span>
+                          </>
+                        ) : (
+                          <>
+                            <Truck className="w-3.5 h-3.5" />
+                            <span>O'z Kuryerimiz</span>
+                          </>
+                        )}
                       </span>
                     </div>
 

@@ -12,8 +12,10 @@ import {
   Flame,
   Utensils,
   Sparkles,
-  RefreshCw
+  RefreshCw,
+  Truck,
 } from 'lucide-react'
+import { UzumTezkorLogo, YandexEatsLogo } from '@/components/BrandLogos'
 import { api } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -136,12 +138,27 @@ function OrderCard({
             </span>
             {isDelivery && (
               <span className={cn(
-                "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider",
+                "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1",
                 deliveryProvider === 'uzum_tezkor' && "bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300",
                 deliveryProvider === 'yandex_eats' && "bg-yellow-100 text-yellow-800 dark:bg-yellow-950/70 dark:text-yellow-300",
                 deliveryProvider === 'internal' && "bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2]"
               )}>
-                {deliveryProvider === 'uzum_tezkor' ? '🟣 Uzum' : deliveryProvider === 'yandex_eats' ? '🟡 Yandex' : '🛵 Dostavka'}
+                {deliveryProvider === 'uzum_tezkor' ? (
+                  <>
+                    <UzumTezkorLogo className="w-3 h-3 rounded-sm p-0.5" />
+                    <span>Uzum</span>
+                  </>
+                ) : deliveryProvider === 'yandex_eats' ? (
+                  <>
+                    <YandexEatsLogo className="w-3 h-3 rounded-sm p-0.5" />
+                    <span>Yandex</span>
+                  </>
+                ) : (
+                  <>
+                    <Truck className="w-3 h-3" />
+                    <span>Dostavka</span>
+                  </>
+                )}
               </span>
             )}
           </div>

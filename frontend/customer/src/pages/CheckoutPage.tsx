@@ -18,6 +18,13 @@ import { formatPrice, pickName, useLang } from '../lib/i18n'
 
 import { getTelegramUser, triggerHaptic } from '../lib/telegram'
 import type { PlaceContext } from '../lib/types'
+import {
+  PaymeLogo,
+  ClickLogo,
+  UzumBankLogo,
+  CashPaymentLogo,
+  CardTerminalLogo,
+} from '../components/BrandLogos'
 
 interface Props {
   placeType: 'table' | 'room' | 'general'
@@ -445,9 +452,7 @@ export default function CheckoutPage({ placeType }: Props) {
                     : 'border-slate-200 dark:border-white/10 opacity-70 hover:opacity-100'
                 }`}
               >
-                <span className="w-8 h-8 rounded-lg bg-[#00CCCC] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
-                  P
-                </span>
+                <PaymeLogo className="w-8 h-8 rounded-lg" />
                 <div className="min-w-0">
                   <div className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>Payme</div>
                   <div className="text-[10px] truncate" style={{ color: 'var(--text-secondary)' }}>Ilova / Karta</div>
@@ -463,9 +468,7 @@ export default function CheckoutPage({ placeType }: Props) {
                     : 'border-slate-200 dark:border-white/10 opacity-70 hover:opacity-100'
                 }`}
               >
-                <span className="w-8 h-8 rounded-lg bg-[#008AE6] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
-                  C
-                </span>
+                <ClickLogo className="w-8 h-8 rounded-lg" />
                 <div className="min-w-0">
                   <div className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>Click</div>
                   <div className="text-[10px] truncate" style={{ color: 'var(--text-secondary)' }}>Click UP</div>
@@ -481,9 +484,7 @@ export default function CheckoutPage({ placeType }: Props) {
                     : 'border-slate-200 dark:border-white/10 opacity-70 hover:opacity-100'
                 }`}
               >
-                <span className="w-8 h-8 rounded-lg bg-[#7000FF] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
-                  U
-                </span>
+                <UzumBankLogo className="w-8 h-8 rounded-lg" />
                 <div className="min-w-0">
                   <div className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>Uzum Pay</div>
                   <div className="text-[10px] truncate" style={{ color: 'var(--text-secondary)' }}>Uzum Bank</div>
@@ -499,9 +500,7 @@ export default function CheckoutPage({ placeType }: Props) {
                     : 'border-slate-200 dark:border-white/10 opacity-70 hover:opacity-100'
                 }`}
               >
-                <span className="w-8 h-8 rounded-lg bg-emerald-500 text-black flex items-center justify-center font-black text-sm shrink-0 shadow-sm">
-                  💵
-                </span>
+                <CashPaymentLogo className="w-8 h-8 rounded-lg" />
                 <div className="min-w-0">
                   <div className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>Naqd pul</div>
                   <div className="text-[10px] truncate" style={{ color: 'var(--text-secondary)' }}>Ofitsiantga</div>
@@ -517,9 +516,7 @@ export default function CheckoutPage({ placeType }: Props) {
                     : 'border-slate-200 dark:border-white/10 opacity-70 hover:opacity-100'
                 }`}
               >
-                <span className="w-8 h-8 rounded-lg bg-amber-500 text-black flex items-center justify-center font-black text-sm shrink-0 shadow-sm">
-                  💳
-                </span>
+                <CardTerminalLogo className="w-8 h-8 rounded-lg" />
                 <div className="min-w-0">
                   <div className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>Terminal</div>
                   <div className="text-[10px] truncate" style={{ color: 'var(--text-secondary)' }}>Karta orqali</div>

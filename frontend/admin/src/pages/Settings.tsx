@@ -33,7 +33,24 @@ import {
   Truck,
   Zap,
   Share2,
+  Layers,
+  Landmark,
+  Activity,
 } from 'lucide-react'
+
+import {
+  UzumTezkorLogo,
+  YandexEatsLogo,
+  PaymeLogo,
+  ClickLogo,
+  UzumBankLogo,
+  HumoLogo,
+  UzcardLogo,
+  CashPaymentLogo,
+  CardTerminalLogo,
+  IikoLogo,
+  RKeeperLogo,
+} from '@/components/BrandLogos'
 
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -1357,9 +1374,7 @@ export function SettingsPage() {
             <CardHeader className="bg-stone-50 dark:bg-stone-900/80 border-b border-stone-200/80 dark:border-stone-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#00CCCC] text-white flex items-center justify-center font-bold text-lg shadow-soft-sm">
-                    P
-                  </div>
+                  <PaymeLogo className="w-11 h-11" />
                   <div>
                     <CardTitle className="text-lg flex items-center gap-2 text-[#292524] dark:text-[#FDFCF8] font-bold">
                       Payme
@@ -1458,9 +1473,7 @@ export function SettingsPage() {
             <CardHeader className="bg-stone-50 dark:bg-stone-900/80 border-b border-stone-200/80 dark:border-stone-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#008AE6] text-white flex items-center justify-center font-bold text-lg shadow-soft-sm">
-                    C
-                  </div>
+                  <ClickLogo className="w-11 h-11" />
                   <div>
                     <CardTitle className="text-lg flex items-center gap-2 text-[#292524] dark:text-[#FDFCF8] font-bold">
                       Click
@@ -1583,9 +1596,7 @@ export function SettingsPage() {
             <CardHeader className="bg-stone-50 dark:bg-stone-900/80 border-b border-stone-200/80 dark:border-stone-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#7000FF] text-white flex items-center justify-center font-bold text-lg shadow-soft-sm">
-                    U
-                  </div>
+                  <UzumBankLogo className="w-11 h-11" />
                   <div>
                     <CardTitle className="text-lg flex items-center gap-2 text-[#292524] dark:text-[#FDFCF8] font-bold">
                       Uzum Pay
@@ -1688,7 +1699,7 @@ export function SettingsPage() {
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
                 <div className="flex items-center gap-3">
-                  <span className="text-xl">💵</span>
+                  <CashPaymentLogo className="w-11 h-11" />
                   <div>
                     <p className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Naqd pul orqali to'lov</p>
                     <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Ofitsiant buyurtmani qabul qilib naqd hisob-kitob qiladi</p>
@@ -1709,9 +1720,15 @@ export function SettingsPage() {
 
               <div className="flex items-center justify-between p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
                 <div className="flex items-center gap-3">
-                  <span className="text-xl">💳</span>
+                  <CardTerminalLogo className="w-11 h-11" />
                   <div>
-                    <p className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Karta / Terminal orqali to'lov</p>
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8]">Karta / Terminal orqali to'lov</p>
+                      <div className="flex items-center gap-1.5 ml-1">
+                        <HumoLogo className="w-5 h-5 rounded-md" />
+                        <UzcardLogo className="w-5 h-5 rounded-md" />
+                      </div>
+                    </div>
                     <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">Ofitsiant stolga terminal olib keladi (Humo / Uzcard)</p>
                   </div>
                 </div>
@@ -1735,8 +1752,8 @@ export function SettingsPage() {
             <CardHeader className="bg-stone-50 dark:bg-stone-900/80 border-b border-stone-200/80 dark:border-stone-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-soft-sm">
-                    🏛️
+                  <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-soft-sm shrink-0">
+                    <Landmark className="w-6 h-6" />
                   </div>
                   <div>
                     <CardTitle className="text-lg flex items-center gap-2 text-[#292524] dark:text-[#FDFCF8] font-bold">
@@ -1996,7 +2013,8 @@ export function SettingsPage() {
                 >
                   <div className="flex items-start justify-between mb-3">
                     <span className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8] flex items-center gap-2">
-                      <span>🏢 To'liq Ekotizim (Tavsiya etiladi)</span>
+                      <Layers className="w-4 h-4 text-[#FFB7B2]" />
+                      <span>To'liq Ekotizim (Tavsiya etiladi)</span>
                     </span>
                     <input
                       type="radio"
@@ -2022,7 +2040,8 @@ export function SettingsPage() {
                 >
                   <div className="flex items-start justify-between mb-3">
                     <span className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8] flex items-center gap-2">
-                      <span>⚡ Smart QR & Waiter Plagin (iiko / R-Keeper)</span>
+                      <Zap className="w-4 h-4 text-amber-500" />
+                      <span>Smart QR & Waiter Plagin (iiko / R-Keeper)</span>
                     </span>
                     <input
                       type="radio"
@@ -2045,9 +2064,7 @@ export function SettingsPage() {
             <CardHeader className="pb-4 border-b border-stone-100 dark:border-stone-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-100 text-purple-900 flex items-center justify-center shrink-0 font-bold text-lg">
-                    🟣
-                  </div>
+                  <UzumTezkorLogo className="w-11 h-11" />
                   <div>
                     <CardTitle className="text-lg font-bold text-[#292524] dark:text-[#FDFCF8] flex items-center gap-2">
                       <span>Uzum Tezkor Integratsiyasi</span>
@@ -2136,9 +2153,7 @@ export function SettingsPage() {
             <CardHeader className="pb-4 border-b border-stone-100 dark:border-stone-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-yellow-100 text-yellow-900 flex items-center justify-center shrink-0 font-bold text-lg">
-                    🟡
-                  </div>
+                  <YandexEatsLogo className="w-11 h-11" />
                   <div>
                     <CardTitle className="text-lg font-bold text-[#292524] dark:text-[#FDFCF8] flex items-center gap-2">
                       <span>Yandex Eats Integratsiyasi</span>
@@ -2208,8 +2223,9 @@ export function SettingsPage() {
             <CardHeader className="pb-4 border-b border-stone-100 dark:border-stone-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-stone-100 dark:bg-stone-800 text-[#292524] dark:text-[#FFB7B2] flex items-center justify-center shrink-0">
-                    <Zap className="w-5 h-5" />
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <IikoLogo className="w-10 h-10" />
+                    <RKeeperLogo className="w-10 h-10" />
                   </div>
                   <div>
                     <CardTitle className="text-lg font-bold text-[#292524] dark:text-[#FDFCF8] flex items-center gap-2">
@@ -2310,7 +2326,10 @@ export function SettingsPage() {
                     }}
                     className="rounded-2xl border-stone-200 dark:border-stone-700 text-xs font-bold h-11"
                   >
-                    {testPosLoading ? 'Ulanish tekshirilmoqda...' : '🔄 Test Signali Yuborish'}
+                    <span className="flex items-center justify-center gap-2">
+                      <Activity className={cn("w-4 h-4", testPosLoading && "animate-spin text-amber-500")} />
+                      {testPosLoading ? 'Ulanish tekshirilmoqda...' : 'Test Signali Yuborish'}
+                    </span>
                   </Button>
                 </div>
               </div>
