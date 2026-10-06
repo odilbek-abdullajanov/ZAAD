@@ -86,7 +86,7 @@ export default function FounderSpotlight() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#E8EFE8] text-stone-700 text-xs font-semibold">
                   <Zap className="w-3 h-3 text-emerald-600" />
-                  18 yosh
+                  Yaxlit Restoran Ekotizimi
                 </span>
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFE4E1] text-[#292524] text-xs font-semibold">
                   <Code2 className="w-3 h-3 text-[#FF857F]" />
@@ -104,7 +104,7 @@ export default function FounderSpotlight() {
               {/* Hand-drawn style note */}
               <div className="pt-1">
                 <p className="font-reenie text-2xl text-stone-800 -rotate-1 select-none">
-                  ~ AI bilan har qanday murakkab g‘oya bir zumda voqelikka aylanadi!
+                  ~ Restoraningiz xatosiz, osoyishta va 2 barobar tezroq ishlaydi!
                 </p>
               </div>
 

@@ -357,16 +357,16 @@ export const MESSAGES: Dict = {
   // CEO & Founder Spotlight
   nav_ceo: { uz: 'CEO / Asoschi', ru: 'CEO / Основатель', en: 'CEO / Founder' },
   founder_badge: { uz: 'Loyiha Asoschisi & Bosh Me’mor', ru: 'Основатель и Главный Архитектор', en: 'Founder & Chief Architect' },
-  founder_title_1: { uz: 'ZAAD — 18 yoshli muhandis va', ru: 'ZAAD — создан 18-летним инженером и', en: 'ZAAD — crafted by an 18-year-old engineer &' },
-  founder_title_2: { uz: 'Sun’iy Intellekt uyg‘unligi', ru: 'силой искусственного интеллекта', en: 'the power of Artificial Intelligence' },
+  founder_title_1: { uz: 'ZAAD — Zamonaviy restoran biznesi va', ru: 'ZAAD — Современный ресторанный бизнес и', en: 'ZAAD — Modern Restaurant Operations &' },
+  founder_title_2: { uz: 'Aqlli avtomatlashtirish uyg‘unligi', ru: 'сила умной автоматизации', en: 'Intelligent Automation Combined' },
   founder_desc: {
-    uz: 'Men Odiljon Abdullajonov — 18 yoshdaman. Zamonaviy AI va avtomatlashtirish yordamida har qanday murakkab biznes tizimlari, SaaS platformalari va ekotizimlarni noldan to‘liq ishga tushirishgacha yarata olaman. ZAAD — restoranlar jarayonlarini xotirjam va mukammal qilish uchun qad ko‘tardi.',
-    ru: 'Я Одилжон Абдуллажонов — мне 18 лет. С помощью современного искусственного интеллекта я создаю любые сложные бизнес-системы, SaaS-платформы и экосистемы с нуля. ZAAD создан для того, чтобы сделать ресторанный бизнес безупречным и спокойным.',
-    en: 'I am Odiljon Abdullajonov — 18 years old. Leveraging cutting-edge AI and modern engineering, I build complex business architectures, SaaS platforms, and intelligent digital ecosystems from scratch. ZAAD was crafted to make restaurant management seamless and calm.',
+    uz: 'Men Odiljon Abdullajonov — ZAAD platformasining asoschisiman. Ko‘plab restoranlarda buyurtmalarning kechikishi, ofitsiantlarning adashishi va qog‘oz cheklar chalkashligi sababli mehmonlar kutib qoladi. ZAAD — bu muammoni to‘liq hal qiladi: stoldan bir zumda QR buyurtma berish, oshxona sensor ekrani (KDS), tezkor POS kassa va ofitsiant Telegram boti orqali xizmat ko‘rsatishni 2 barobar tezlashtiradi va inson omilisiz xatosiz boshqaruvni ta’minlaydi.',
+    ru: 'Я Одилжон Абдуллажонов — основатель платформы ZAAD. В ресторанах медленный приём заказов, человеческие ошибки и путаница с чеками создают задержки и потерю прибыли. ZAAD решает эту проблему под ключ: единая система из умного QR-меню, кухонного экрана KDS, кассового POS и Telegram-бота ускоряет обслуживание в 2 раза и обеспечивает 100% точность работы.',
+    en: 'I am Odiljon Abdullajonov — founder of ZAAD. In busy restaurants, slow order taking, waiter confusion, and paper check chaos cause long wait times and lost revenue. ZAAD solves this completely: instant table QR ordering, kitchen display system (KDS), high-speed cloud POS, and waiter Telegram bot double service speed with zero mistakes.',
   },
   founder_cta: { uz: 'ZAAD haqida batafsil', ru: 'Подробнее о ZAAD', en: 'About ZAAD' },
   founder_role: { uz: 'Asoschi & CEO', ru: 'Основатель и CEO', en: 'Founder & CEO' },
-  founder_age_badge: { uz: '18 yoshli AI Builder', ru: '18-летний AI Builder', en: '18 y/o AI Builder' },
+  founder_age_badge: { uz: 'AI Architect & Builder', ru: 'AI Architect & Builder', en: 'AI Architect & Builder' },
 
   // Dedicated CEO Page (/ceo)
   ceo_page_title: { uz: 'Odiljon Abdullajonov — ZAAD Asoschisi & Bosh Me’mori', ru: 'Одилжон Абдуллажонов — Основатель и Главный Архитектор ZAAD', en: 'Odiljon Abdullajonov — Founder & Chief Architect of ZAAD' },
