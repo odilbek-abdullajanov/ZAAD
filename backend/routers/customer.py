@@ -620,8 +620,9 @@ async def create_order(
         f"#{table.number}" if table is not None else (room.name if room else "—")
     )
     is_table_order = table is not None or room is not None
-    notif_title = f"⚡ {place_label}-stoldan yangi buyurtma #{order.order_number}" if is_table_order else f"Yangi buyurtma #{order.order_number}"
-    notif_body = f"{place_label} · {body.customer_name} · {total:.0f} so'm · Tasdiqlash kutilmoqda" if is_table_order else f"{place_label} · {body.customer_name} · {total:.0f} so'm"
+    formatted_total = f"{int(total):,}".replace(",", " ")
+    notif_title = f"{place_label}-stoldan yangi buyurtma #{order.order_number}" if is_table_order else f"Yangi buyurtma #{order.order_number}"
+    notif_body = f"{place_label} · {body.customer_name} · {formatted_total} so'm · Tasdiqlash kutilmoqda" if is_table_order else f"{place_label} · {body.customer_name} · {formatted_total} so'm"
 
     await create_notification(
         db,

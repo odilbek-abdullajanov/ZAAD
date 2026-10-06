@@ -420,7 +420,7 @@ export default function MenuPage({ placeType }: Props) {
           onClick={() => setWaiterModalOpen(true)}
           className="fixed bottom-24 right-4 z-40 px-4 py-2.5 rounded-full bg-white/95 dark:bg-[#1E1B18]/95 border border-[#FFB7B2]/70 shadow-2xl text-[#292524] dark:text-[#FFB7B2] font-bold text-xs flex items-center gap-2 backdrop-blur-xl active:scale-95 transition-all hover:shadow-soft-lg animate-in fade-in"
         >
-          <Bell className="w-4 h-4 text-[#FF857F] animate-bounce" />
+          <Bell className="w-4 h-4 text-[#FF857F]" />
           <span>{lang === 'uz' ? 'Ofitsiant / Hisob' : 'Официант / Счет'}</span>
         </button>
       )}

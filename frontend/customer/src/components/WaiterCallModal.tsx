@@ -13,16 +13,16 @@ interface Props {
 }
 
 const WAITER_REASONS = [
-  { id: 'water', labelUz: '💧 Suv / Salfetka', labelRu: '💧 Вода / Салфетки', icon: Droplet },
-  { id: 'menu', labelUz: '📖 Yangi menyu', labelRu: '📖 Меню', icon: BookOpen },
-  { id: 'question', labelUz: '❓ Savol bor', labelRu: '❓ Вопрос официанту', icon: HelpCircle },
-  { id: 'clean', labelUz: '🧹 Tozalash / Yordam', labelRu: '🧹 Уборка стола', icon: Sparkles },
+  { id: 'water', labelUz: 'Suv / Salfetka', labelRu: 'Вода / Салфетки', icon: Droplet },
+  { id: 'menu', labelUz: 'Yangi menyu', labelRu: 'Меню', icon: BookOpen },
+  { id: 'question', labelUz: 'Savol bor', labelRu: 'Вопрос официанту', icon: HelpCircle },
+  { id: 'clean', labelUz: 'Stolni tozalash / Yordam', labelRu: 'Уборка стола', icon: Sparkles },
 ]
 
 const BILL_METHODS = [
-  { id: 'cash', labelUz: '💵 Naqd pul', labelRu: '💵 Наличные', icon: DollarSign },
-  { id: 'card', labelUz: '💳 Plastik karta (Terminal)', labelRu: '💳 Терминал / Карта', icon: CreditCard },
-  { id: 'online', labelUz: '📱 Click / Payme / Uzum', labelRu: '📱 Онлайн оплата', icon: Smartphone },
+  { id: 'cash', labelUz: 'Naqd pul', labelRu: 'Наличные', icon: DollarSign },
+  { id: 'card', labelUz: 'Plastik karta (Terminal)', labelRu: 'Терминал / Карта', icon: CreditCard },
+  { id: 'online', labelUz: 'Click / Payme / Uzum (Onlayn)', labelRu: 'Онлайн оплата (Click / Payme / Uzum)', icon: Smartphone },
 ]
 
 export default function WaiterCallModal({
@@ -35,8 +35,8 @@ export default function WaiterCallModal({
   lang,
 }: Props) {
   const [activeTab, setActiveTab] = useState<'call' | 'bill'>('call')
-  const [selectedReason, setSelectedReason] = useState<string>('💧 Suv / Salfetka')
-  const [selectedBillMethod, setSelectedBillMethod] = useState<string>('💳 Plastik karta (Terminal)')
+  const [selectedReason, setSelectedReason] = useState<string>('Suv / Salfetka')
+  const [selectedBillMethod, setSelectedBillMethod] = useState<string>('Plastik karta (Terminal)')
   const [customNote, setCustomNote] = useState<string>('')
   const [isLoading, setIsLoading] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
@@ -86,7 +86,7 @@ export default function WaiterCallModal({
         <div className="p-6 border-b border-stone-100 dark:border-stone-800/80 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-[#FFE4E1] dark:bg-[#FFB7B2]/20 flex items-center justify-center text-[#292524] dark:text-[#FFB7B2]">
-              <Bell className="w-5 h-5 animate-bounce" />
+              <Bell className="w-5 h-5" />
             </div>
             <div>
               <h3 className="font-bold text-lg text-stone-900 dark:text-stone-50 leading-tight">

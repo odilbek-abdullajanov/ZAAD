@@ -519,7 +519,7 @@ export function WaiterTerminal() {
             <button
               type="button"
               onClick={() => setActiveTab('calls')}
-              className="bg-rose-500 hover:bg-rose-600 text-white font-bold px-3.5 py-2 rounded-2xl shadow-soft flex items-center gap-2 animate-bounce text-xs transition"
+              className="bg-rose-500 hover:bg-rose-600 text-white font-bold px-3.5 py-2 rounded-2xl shadow-soft flex items-center gap-2 text-xs transition"
             >
               <Bell className="w-4 h-4" />
               <span>{activeCalls.length} ta chaqiruv!</span>
@@ -1248,7 +1248,7 @@ export function WaiterTerminal() {
         <div className="space-y-4">
           <div className="flex items-center justify-between p-4 rounded-2xl bg-white/95 dark:bg-[#24211E]/95 border border-stone-200 dark:border-stone-800">
             <div className="flex items-center gap-2">
-              <Bell className="w-5 h-5 text-rose-500 animate-bounce" />
+              <Bell className="w-5 h-5 text-rose-500" />
               <h2 className="text-sm font-bold text-stone-900 dark:text-stone-100 uppercase tracking-wider">
                 Mijoz Chaqiruvlari & Hisob So'rovlari
               </h2>
@@ -1285,7 +1285,7 @@ export function WaiterTerminal() {
                           'w-10 h-10 rounded-2xl flex items-center justify-center',
                           isBill ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
                         )}>
-                          {isBill ? <CreditCard className="w-5 h-5" /> : <Bell className="w-5 h-5 animate-pulse" />}
+                          {isBill ? <CreditCard className="w-5 h-5" /> : <Bell className="w-5 h-5" />}
                         </div>
                         <div>
                           <div className="font-bold text-base text-stone-900 dark:text-stone-50">

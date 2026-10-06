@@ -129,9 +129,10 @@ async def ingest_delivery_order(
         await create_notification(
             db=db,
             restaurant_id=restaurant_id,
-            notification_type=NotificationType.NEW_ORDER,
-            message=f"🛵 Yangi Yetkazib Berish ({provider_label}) #{order.order_number}: {delivery_address}",
-            table_id=None,
+            type_=NotificationType.NEW_ORDER,
+            title=f"Yangi Yetkazib Berish ({provider_label}) #{order.order_number}",
+            body=f"Manzil: {delivery_address}",
+            related_order_id=order.id,
         )
         await publish_ws_event(
             restaurant_id=restaurant_id,

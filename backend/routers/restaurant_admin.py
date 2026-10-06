@@ -359,7 +359,7 @@ async def update_order(
                             db,
                             restaurant_id=restaurant_id,
                             type_=NotificationType.CALL_WAITER,
-                            title=f"🧹 {place_label}-stoldagi mijoz ketdi. Stolni tozalashingiz mumkin!",
+                            title=f"{place_label}-stoldagi mijoz ketdi. Stolni tozalashingiz mumkin!",
                             body=f"{place_label}-stol yakunlandi. Iltimos, yangi mehmonlar uchun stolni tozalab tayyorlang.",
                             related_table_id=table.id,
                             waiter_id=table.waiter_id,
@@ -386,7 +386,7 @@ async def update_order(
                             db,
                             restaurant_id=restaurant_id,
                             type_=NotificationType.CALL_WAITER,
-                            title=f"🧹 {place_label} dagi mijoz ketdi. Xonani tozalashingiz mumkin!",
+                            title=f"{place_label} dagi mijoz ketdi. Xonani tozalashingiz mumkin!",
                             body=f"{place_label} yakunlandi. Iltimos, yangi mehmonlar uchun tozalab tayyorlang.",
                             waiter_id=room.waiter_id,
                         )
