@@ -167,6 +167,7 @@ export interface Restaurant {
   card_number?: string | null
   card_holder?: string | null
   payment_settings?: Record<string, any> | null
+  theme_json?: Record<string, any> | null
 }
 
 
@@ -381,6 +382,7 @@ export interface POSTableInfo {
   active_order_total: string
   active_order_items_count: number
   active_order_created_at?: string | null
+  active_order_status?: string | null
   waiter_name?: string | null
 }
 

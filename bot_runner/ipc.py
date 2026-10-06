@@ -252,6 +252,8 @@ async def _dispatch_waiter_notification(runner: MultiBotRunner, payload: dict) -
 
     reply_markup = None
     table_id_str = payload.get("related_table_id")
+    order_id_str = payload.get("related_order_id")
+
     if table_id_str and "tozalash" in title.lower():
         reply_markup = InlineKeyboardMarkup(
             inline_keyboard=[[
@@ -259,6 +261,19 @@ async def _dispatch_waiter_notification(runner: MultiBotRunner, payload: dict) -
                     text="✅ Stol tozalandi (Tayyor)",
                     callback_data=f"clean_table:{table_id_str}",
                 )
+            ]]
+        )
+    elif order_id_str and ("yangi buyurtma" in title.lower() or "tasdiqlash" in body.lower()):
+        reply_markup = InlineKeyboardMarkup(
+            inline_keyboard=[[
+                InlineKeyboardButton(
+                    text="✅ Qabul qilish (Oshxonaga)",
+                    callback_data=f"confirm_order:{order_id_str}",
+                ),
+                InlineKeyboardButton(
+                    text="❌ Bekor qilish",
+                    callback_data=f"cancel_order:{order_id_str}",
+                ),
             ]]
         )
 

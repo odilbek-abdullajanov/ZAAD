@@ -6,11 +6,12 @@ from aiogram.filters import Command, CommandStart
 from aiogram.types import CallbackQuery, Message, KeyboardButton, ReplyKeyboardMarkup, ReplyKeyboardRemove
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.fsm.context import FSMContext
-from sqlalchemy import select
+from datetime import datetime, timezone
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from shared.enums import Language, TableStatus
-from shared.models import Restaurant, Table, Waiter
+from shared.enums import Language, OrderStatus, TableStatus
+from shared.models import Order, Restaurant, Table, Waiter
 
 logger = logging.getLogger("bot_runner.waiter")
 
@@ -273,5 +274,106 @@ def build_router() -> Router:
                 )
         except Exception as e:
             logger.warning("Callback message edit xato: %s", e)
+
+    @router.callback_query(F.data.startswith("confirm_order:"))
+    async def cb_confirm_order(callback: CallbackQuery, db: AsyncSession) -> None:
+        order_id_str = callback.data.split(":", 1)[1]
+        try:
+            order_id = UUID(order_id_str)
+        except (ValueError, TypeError):
+            await callback.answer("Noto'g'ri buyurtma ID", show_alert=True)
+            return
+
+        order = await db.scalar(select(Order).where(Order.id == order_id))
+        if not order:
+            await callback.answer("Buyurtma topilmadi", show_alert=True)
+            return
+
+        if order.status != OrderStatus.PENDING:
+            await callback.answer(f"Buyurtma holati allaqachon: {order.status.value}", show_alert=True)
+            return
+
+        now = datetime.now(timezone.utc)
+        order.status = OrderStatus.CONFIRMED
+        order.confirmed_at = now
+        await db.commit()
+        await db.refresh(order)
+
+        from shared.services.notification_service import publish_ws_event
+        await publish_ws_event(
+            restaurant_id=order.restaurant_id,
+            event_type="order_status_changed",
+            payload={"order_id": str(order.id), "status": OrderStatus.CONFIRMED.value},
+        )
+
+        user_name = callback.from_user.full_name or "Ofitsiant"
+        await callback.answer("✅ Buyurtma qabul qilindi va oshxonaga jo'natildi!", show_alert=False)
+        try:
+            if callback.message:
+                await callback.message.edit_text(
+                    f"{callback.message.html_text}\n\n✅ <b>Buyurtma #{order.order_number} qabul qilindi va oshxonaga jo'natildi!</b>\n<i>(Tasdiqladi: {user_name})</i>",
+                    parse_mode="HTML",
+                    reply_markup=None,
+                )
+        except Exception as e:
+            logger.warning("Callback confirm edit error: %s", e)
+
+    @router.callback_query(F.data.startswith("cancel_order:"))
+    async def cb_cancel_order(callback: CallbackQuery, db: AsyncSession) -> None:
+        order_id_str = callback.data.split(":", 1)[1]
+        try:
+            order_id = UUID(order_id_str)
+        except (ValueError, TypeError):
+            await callback.answer("Noto'g'ri buyurtma ID", show_alert=True)
+            return
+
+        order = await db.scalar(select(Order).where(Order.id == order_id))
+        if not order:
+            await callback.answer("Buyurtma topilmadi", show_alert=True)
+            return
+
+        now = datetime.now(timezone.utc)
+        order.status = OrderStatus.CANCELLED
+        order.cancelled_at = now
+
+        # Stolda boshqa faol buyurtma bo'lmasa, stolni bo'shatamiz
+        from shared.services.notification_service import publish_ws_event
+        if order.table_id:
+            other_active = await db.scalar(
+                select(func.count(Order.id)).where(
+                    Order.table_id == order.table_id,
+                    Order.id != order.id,
+                    Order.status.in_([OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.COOKING, OrderStatus.READY]),
+                )
+            )
+            if not other_active:
+                table = await db.scalar(select(Table).where(Table.id == order.table_id))
+                if table and table.status == TableStatus.OCCUPIED:
+                    table.status = TableStatus.AVAILABLE
+                    await publish_ws_event(
+                        restaurant_id=order.restaurant_id,
+                        event_type="table_status_changed",
+                        payload={"table_id": str(table.id), "status": TableStatus.AVAILABLE.value},
+                    )
+
+        await db.commit()
+
+        await publish_ws_event(
+            restaurant_id=order.restaurant_id,
+            event_type="order_status_changed",
+            payload={"order_id": str(order.id), "status": OrderStatus.CANCELLED.value},
+        )
+
+        user_name = callback.from_user.full_name or "Ofitsiant"
+        await callback.answer("❌ Buyurtma bekor qilindi!", show_alert=False)
+        try:
+            if callback.message:
+                await callback.message.edit_text(
+                    f"{callback.message.html_text}\n\n❌ <b>Buyurtma #{order.order_number} bekor qilindi! (Mijoz yo'q / soxta)</b>\n<i>(Bekor qildi: {user_name})</i>",
+                    parse_mode="HTML",
+                    reply_markup=None,
+                )
+        except Exception as e:
+            logger.warning("Callback cancel edit error: %s", e)
 
     return router

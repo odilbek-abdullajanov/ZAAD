@@ -99,4 +99,5 @@ class POSTableInfo(BaseModel):
     active_order_total: Decimal = Decimal("0")
     active_order_items_count: int = 0
     active_order_created_at: datetime | None = None
+    active_order_status: str | None = None
     waiter_name: str | None = None

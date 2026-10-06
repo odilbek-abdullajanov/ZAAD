@@ -80,6 +80,10 @@ export interface RestaurantInfo {
   working_hours_open: string
   working_hours_close: string
   payment_settings?: Record<string, any> | null
+  latitude?: number | null
+  longitude?: number | null
+  geofence_radius_meters?: number | null
+  geo_restriction_enabled?: boolean
 }
 
 export interface GalleryImage {

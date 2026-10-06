@@ -25,6 +25,10 @@ class RestaurantPublicOut(BaseModel):
     working_hours_open: str
     working_hours_close: str
     payment_settings: dict | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    geofence_radius_meters: int | None = 300
+    geo_restriction_enabled: bool = False
 
 
 # ===== Menu =====
@@ -96,6 +100,8 @@ class OrderCreateCustomer(BaseModel):
     note: str | None = Field(None, max_length=500)
     promo_code: str | None = Field(None, max_length=40)
     redeem_points: int | None = Field(None, ge=1)
+    latitude: float | None = None
+    longitude: float | None = None
 
 
 class OrderPublicOut(BaseModel):

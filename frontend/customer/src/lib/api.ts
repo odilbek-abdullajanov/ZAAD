@@ -59,6 +59,8 @@ export interface CreateOrderBody {
   note?: string
   promo_code?: string
   redeem_points?: number
+  latitude?: number | null
+  longitude?: number | null
 }
 
 export async function createOrder(

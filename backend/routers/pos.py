@@ -667,6 +667,7 @@ async def list_pos_tables(
                 active_order_total=order.total_amount if order else Decimal("0"),
                 active_order_items_count=items_count,
                 active_order_created_at=order.created_at if order else None,
+                active_order_status=order.status.value if order else None,
                 waiter_name=None,
             )
         )

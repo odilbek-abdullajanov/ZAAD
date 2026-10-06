@@ -230,6 +230,11 @@ export function PosTerminal() {
     return list
   }, [posTables, selectedRoom, tableSearch])
 
+  // Pending QR orders awaiting cashier / waiter confirmation
+  const pendingOrders = useMemo(() => {
+    return activeOrders.filter((o) => o.status === 'pending')
+  }, [activeOrders])
+
   // Cart financial calculations
   const cartSubtotal = useMemo(() => {
     let sum = 0
@@ -580,6 +585,40 @@ export function PosTerminal() {
     },
   })
 
+  // 7. Confirm Pending QR Order Mutation
+  const confirmOrderMutation = useMutation({
+    mutationFn: async (orderId: string) => {
+      return (await api.patch(`/admin/orders/${orderId}`, { status: 'confirmed' })).data
+    },
+    onSuccess: (data: Order) => {
+      qc.invalidateQueries({ queryKey: ['pos-orders'] })
+      qc.invalidateQueries({ queryKey: ['pos-tables'] })
+      qc.invalidateQueries({ queryKey: ['tables'] })
+      qc.invalidateQueries({ queryKey: ['orders'] })
+      showToast(`Buyurtma #${data.order_number} tasdiqlandi va oshxonaga uzatildi!`, 'success')
+    },
+    onError: (err: any) => {
+      showToast(err?.response?.data?.detail || err.message, 'error')
+    },
+  })
+
+  // 8. Cancel Pending QR Order Mutation
+  const cancelOrderMutation = useMutation({
+    mutationFn: async (orderId: string) => {
+      return (await api.patch(`/admin/orders/${orderId}`, { status: 'cancelled' })).data
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['pos-orders'] })
+      qc.invalidateQueries({ queryKey: ['pos-tables'] })
+      qc.invalidateQueries({ queryKey: ['tables'] })
+      qc.invalidateQueries({ queryKey: ['orders'] })
+      showToast("Buyurtma bekor qilindi va stol bo'shatildi!", 'success')
+    },
+    onError: (err: any) => {
+      showToast(err?.response?.data?.detail || err.message, 'error')
+    },
+  })
+
   // Action: Print Pre-Cheque for Current Table
   const handlePrintPrecheck = () => {
     if (totalItemCount === 0) {
@@ -781,7 +820,7 @@ export function PosTerminal() {
                     type="button"
                     onClick={() => setPosMode('tables')}
                     className={cn(
-                      'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all',
+                      'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all relative',
                       posMode === 'tables' || cartPlace?.type === 'table'
                         ? 'bg-[#292524] text-white dark:bg-[#FFB7B2] dark:text-[#292524] shadow-sm'
                         : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200/60 border border-stone-200 dark:border-stone-700'
@@ -795,6 +834,11 @@ export function PosTerminal() {
                         ? `Tanlangan: Stol #${cartPlace.number}`
                         : 'Stol tanlash'}
                     </span>
+                    {pendingOrders.length > 0 && (
+                      <span className="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-black animate-pulse">
+                        {pendingOrders.length}
+                      </span>
+                    )}
                   </button>
                 </div>
 
@@ -805,6 +849,49 @@ export function PosTerminal() {
                   </span>
                 </div>
               </div>
+
+              {/* Alert banner for pending QR orders */}
+              {pendingOrders.length > 0 && (
+                <div className="p-3 sm:p-4 rounded-2xl bg-amber-500 text-white shadow-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 animate-in fade-in-up shrink-0">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                      <Clock className="w-4 h-4 animate-spin" />
+                    </div>
+                    <div>
+                      <div className="text-xs sm:text-sm font-black flex items-center gap-1.5">
+                        <span>⚡ {pendingOrders.length} ta yangi QR buyurtma tasdiqlash kutilmoqda!</span>
+                        <span className="font-normal opacity-90 text-[11px]">
+                          ({pendingOrders[0].table_number ? `Stol #${pendingOrders[0].table_number}` : 'Joy'} - #{pendingOrders[0].order_number})
+                        </span>
+                      </div>
+                      <p className="text-[11px] opacity-90">
+                        Mijoz stolida ekanligiga ishonch hosil qiling va qabul qiling. Oshxona faqat tasdiqdan so'ng tayyorlaydi.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+                    <Button
+                      size="sm"
+                      onClick={() => confirmOrderMutation.mutate(pendingOrders[0].id)}
+                      disabled={confirmOrderMutation.isPending}
+                      className="bg-white text-emerald-700 hover:bg-stone-100 font-bold text-xs rounded-xl shadow-soft h-8"
+                    >
+                      <Check className="w-3.5 h-3.5 mr-1 text-emerald-600" />
+                      Qabul qilish (#{pendingOrders[0].order_number})
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => cancelOrderMutation.mutate(pendingOrders[0].id)}
+                      disabled={cancelOrderMutation.isPending}
+                      className="bg-amber-600 border-white/40 text-white hover:bg-amber-700 font-bold text-xs rounded-xl h-8"
+                    >
+                      <X className="w-3.5 h-3.5 mr-1" />
+                      Bekor
+                    </Button>
+                  </div>
+                </div>
+              )}
 
               {/* ASOSIY QISM: STOLLAR RO'YXATI YOKI TAOMLAR MENYUSI */}
               {posMode === 'tables' ? (
@@ -874,7 +961,8 @@ export function PosTerminal() {
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
                         {filteredTables.map((t) => {
                           const isDirty = t.status === 'dirty'
-                          const isOccupied = t.status === 'occupied' || Boolean(t.active_order_id)
+                          const isPending = t.active_order_status === 'pending'
+                          const isOccupied = (t.status === 'occupied' || Boolean(t.active_order_id)) && !isPending
                           const isSelected = cartPlace?.type === 'table' && cartPlace.id === t.table_id
 
                           return (
@@ -885,6 +973,8 @@ export function PosTerminal() {
                                 'p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[110px] relative overflow-hidden',
                                 isSelected
                                   ? 'ring-2 ring-[#FF857F] bg-[#FFE4E1]/30 dark:bg-stone-800'
+                                  : isPending
+                                  ? 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-400 dark:border-amber-700 ring-2 ring-amber-400 hover:shadow-soft-md'
                                   : isDirty
                                   ? 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-300 dark:border-amber-800/60 hover:shadow-soft-md'
                                   : isOccupied
@@ -910,18 +1000,52 @@ export function PosTerminal() {
                                 <span
                                   className={cn(
                                     'text-[9px] uppercase font-extrabold px-2 py-0.5 rounded-full',
-                                    isDirty
+                                    isPending
+                                      ? 'bg-amber-500 text-white animate-pulse'
+                                      : isDirty
                                       ? 'bg-amber-500 text-white'
                                       : isOccupied
                                       ? 'bg-rose-500 text-white'
                                       : 'bg-emerald-500 text-white'
                                   )}
                                 >
-                                  {isDirty ? 'Tozalanmoqda' : isOccupied ? 'Band' : "Bo'sh"}
+                                  {isPending ? 'Kutilmoqda' : isDirty ? 'Tozalanmoqda' : isOccupied ? 'Band' : "Bo'sh"}
                                 </span>
                               </div>
 
-                              {t.active_order_id ? (
+                              {isPending ? (
+                                <div
+                                  className="mt-2 pt-2 border-t border-amber-300 dark:border-amber-800 space-y-1.5"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <div className="flex justify-between items-baseline text-[10px]">
+                                    <span className="text-amber-800 dark:text-amber-300 font-bold">
+                                      ⚡ #{t.active_order_number} ({t.active_order_items_count} taom)
+                                    </span>
+                                    <span className="font-black text-stone-900 dark:text-stone-100 font-mono">
+                                      {formatMoney(t.active_order_total)}
+                                    </span>
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => t.active_order_id && confirmOrderMutation.mutate(t.active_order_id)}
+                                      disabled={confirmOrderMutation.isPending}
+                                      className="py-1 px-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[10px] font-bold rounded-lg flex items-center justify-center gap-1 shadow-sm transition"
+                                    >
+                                      <Check className="w-3 h-3" /> Qabul
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => t.active_order_id && cancelOrderMutation.mutate(t.active_order_id)}
+                                      disabled={cancelOrderMutation.isPending}
+                                      className="py-1 px-1.5 border border-rose-300 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-[10px] font-bold rounded-lg flex items-center justify-center gap-1 transition"
+                                    >
+                                      <X className="w-3 h-3" /> Bekor
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : t.active_order_id ? (
                                 <div className="mt-2 pt-2 border-t border-rose-200/80 dark:border-rose-900/40">
                                   <div className="flex justify-between items-baseline">
                                     <span className="text-[10px] text-stone-500 font-semibold">

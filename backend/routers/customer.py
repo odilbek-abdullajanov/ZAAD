@@ -237,6 +237,12 @@ async def restaurant_info(
     db: AsyncSession = Depends(get_db),
 ) -> RestaurantPublicOut:
     resto = await _get_active_restaurant(db, restaurant_id)
+    tj = resto.theme_json or {}
+    geo_enabled = bool(tj.get("geo_restriction_enabled", False))
+    geo_lat = tj.get("geo_latitude")
+    geo_lng = tj.get("geo_longitude")
+    geo_radius = tj.get("geo_radius_meters", 300)
+
     return RestaurantPublicOut(
         id=resto.id,
         name=resto.name,
@@ -248,6 +254,10 @@ async def restaurant_info(
         working_hours_open=resto.working_hours_open,
         working_hours_close=resto.working_hours_close,
         payment_settings=sanitize_public_payment_settings(resto.payment_settings),
+        latitude=float(geo_lat) if geo_lat is not None else None,
+        longitude=float(geo_lng) if geo_lng is not None else None,
+        geofence_radius_meters=int(geo_radius) if geo_radius else 300,
+        geo_restriction_enabled=geo_enabled and geo_lat is not None and geo_lng is not None,
     )
 
 
@@ -454,6 +464,35 @@ async def create_order(
                 "Xona hozirda tozalanmoqda. Iltimos, ofitsiant xonani tayyorlagach buyurtma bering.",
             )
 
+    # Geolocation tekshiruvi: Agar geofence yoqilgan bo'lsa va bu stol/xona buyurtmasi bo'lsa
+    tj = resto.theme_json or {}
+    geo_enabled = bool(tj.get("geo_restriction_enabled", False))
+    resto_lat = tj.get("geo_latitude")
+    resto_lng = tj.get("geo_longitude")
+    geo_radius = float(tj.get("geo_radius_meters", 300))
+
+    if geo_enabled and resto_lat is not None and resto_lng is not None and (table is not None or room is not None):
+        if body.latitude is None or body.longitude is None:
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                "Restorandagi stoldan buyurtma berish uchun joylashuv (GPS) ma'lumoti talab qilinadi. Iltimos, brauzeringizda geolokatsiyaga ruxsat bering.",
+            )
+        import math
+        def haversine(lon1, lat1, lon2, lat2):
+            lon1, lat1, lon2, lat2 = map(math.radians, [lon1, lat1, lon2, lat2])
+            dlon = lon2 - lon1
+            dlat = lat2 - lat1
+            a = math.sin(dlat / 2)**2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2)**2
+            c = 2 * math.asin(math.sqrt(a))
+            return c * 6371000  # masofa metrda
+
+        dist = haversine(body.longitude, body.latitude, float(resto_lng), float(resto_lat))
+        if dist > geo_radius:
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                f"Siz restorandan juda uzoqdasiz (~{int(dist)} metr). Stoldan buyurtma berish faqat restoran hududida (maksimal {int(geo_radius)} metr) mumkin.",
+            )
+
     # Menyu itemlarni DB'dan olib narxni ishonchli aniqlaymiz (mijoz client side narx yubormaydi)
     item_ids = [it.menu_item_id for it in body.items]
     db_items = list(
@@ -580,14 +619,19 @@ async def create_order(
     place_label = (
         f"#{table.number}" if table is not None else (room.name if room else "—")
     )
+    is_table_order = table is not None or room is not None
+    notif_title = f"⚡ {place_label}-stoldan yangi buyurtma #{order.order_number}" if is_table_order else f"Yangi buyurtma #{order.order_number}"
+    notif_body = f"{place_label} · {body.customer_name} · {total:.0f} so'm · Tasdiqlash kutilmoqda" if is_table_order else f"{place_label} · {body.customer_name} · {total:.0f} so'm"
+
     await create_notification(
         db,
         restaurant_id=resto.id,
         type_=NotificationType.NEW_ORDER,
-        title=f"Yangi buyurtma #{order.order_number}",
-        body=f"{place_label} · {body.customer_name} · {total:.0f} so'm",
+        title=notif_title,
+        body=notif_body,
         related_table_id=order.table_id,
         related_order_id=order.id,
+        waiter_id=table.waiter_id if table else (room.waiter_id if room else None),
     )
     await publish_ws_event(
         restaurant_id=resto.id,

@@ -23,6 +23,7 @@ import {
   CreditCard,
   Droplet,
   HelpCircle,
+  X,
 } from 'lucide-react'
 import { api, type Table, type Room, type Order, type MenuItem, type MenuCategory, type Restaurant } from '@/lib/api'
 import { Button } from '@/components/ui/button'
@@ -69,7 +70,7 @@ function playWaiterCallChime() {
 
 export function WaiterTerminal() {
   const qc = useQueryClient()
-  const [activeTab, setActiveTab] = useState<'tables' | 'ready' | 'calls'>('tables')
+  const [activeTab, setActiveTab] = useState<'tables' | 'pending' | 'ready' | 'calls'>('tables')
   const [selectedPlace, setSelectedPlace] = useState<{ type: 'table' | 'room'; id: string; name: string } | null>(null)
   const [orderModalOpen, setOrderModalOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -170,10 +171,62 @@ export function WaiterTerminal() {
     },
   })
 
+  // Pending orders awaiting waiter confirmation
+  const pendingOrders = useMemo(() => {
+    return orders.filter((o) => o.status === 'pending')
+  }, [orders])
+
   // Ready orders ready to be served by waiter
   const readyOrders = useMemo(() => {
     return orders.filter((o) => o.status === 'ready')
   }, [orders])
+
+  // Play audio chime when new pending QR orders arrive
+  const prevPendingCountRef = useRef(pendingOrders.length)
+  useEffect(() => {
+    if (pendingOrders.length > prevPendingCountRef.current && !isMuted) {
+      playWaiterCallChime()
+    }
+    prevPendingCountRef.current = pendingOrders.length
+  }, [pendingOrders.length, isMuted])
+
+  // Mutation to confirm pending order
+  const confirmOrderMutation = useMutation({
+    mutationFn: async (orderId: string) => {
+      return (await api.patch(`/admin/orders/${orderId}`, { status: 'confirmed' })).data
+    },
+    onSuccess: (data: Order) => {
+      qc.invalidateQueries({ queryKey: ['orders-waiter'] })
+      qc.invalidateQueries({ queryKey: ['orders'] })
+      qc.invalidateQueries({ queryKey: ['tables'] })
+      qc.invalidateQueries({ queryKey: ['rooms'] })
+      setToastMessage(`✅ #${data?.order_number || ''} buyurtma tasdiqlandi va oshxonaga jo'natildi!`)
+      setTimeout(() => setToastMessage(null), 3000)
+    },
+    onError: (err: any) => {
+      setToastMessage(`❌ Xatolik yuz berdi: ${err?.response?.data?.detail || err.message}`)
+      setTimeout(() => setToastMessage(null), 3000)
+    },
+  })
+
+  // Mutation to cancel order
+  const cancelOrderMutation = useMutation({
+    mutationFn: async (orderId: string) => {
+      return (await api.patch(`/admin/orders/${orderId}`, { status: 'cancelled' })).data
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['orders-waiter'] })
+      qc.invalidateQueries({ queryKey: ['orders'] })
+      qc.invalidateQueries({ queryKey: ['tables'] })
+      qc.invalidateQueries({ queryKey: ['rooms'] })
+      setToastMessage(`❌ Buyurtma bekor qilindi va stol bo'shatildi!`)
+      setTimeout(() => setToastMessage(null), 3000)
+    },
+    onError: (err: any) => {
+      setToastMessage(`❌ Xatolik yuz berdi: ${err?.response?.data?.detail || err.message}`)
+      setTimeout(() => setToastMessage(null), 3000)
+    },
+  })
 
   // Mutation to advance order to completed / delivered
   const completeOrder = useMutation({
@@ -333,6 +386,18 @@ export function WaiterTerminal() {
             <span>{isMuted ? 'Ovozsiz' : 'Ovozli'}</span>
           </button>
 
+          {/* Pending Orders Indicator */}
+          {pendingOrders.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('pending')}
+              className="bg-amber-500 hover:bg-amber-600 text-white font-bold px-3.5 py-2 rounded-2xl shadow-soft flex items-center gap-2 animate-pulse text-xs transition"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>{pendingOrders.length} ta tasdiqlash!</span>
+            </button>
+          )}
+
           {/* Active Calls Indicator */}
           {activeCalls.length > 0 && (
             <button
@@ -357,6 +422,57 @@ export function WaiterTerminal() {
           )}
         </div>
       </div>
+
+      {/* Top Urgent Alert Banner if there are pending QR orders */}
+      {pendingOrders.length > 0 && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-amber-500 text-white shadow-soft-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in-up">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+              <Sparkles className="w-6 h-6 animate-pulse" />
+            </div>
+            <div>
+              <div className="font-extrabold text-sm sm:text-base flex items-center gap-2">
+                <span>⚡ DIQQAT: {pendingOrders.length} ta yangi QR buyurtma kutilmoqda!</span>
+                <span className="text-xs font-normal opacity-90">
+                  ({pendingOrders[0].table_number ? `Stol #${pendingOrders[0].table_number}` : pendingOrders[0].room_name || 'VIP'} - #{pendingOrders[0].order_number})
+                </span>
+              </div>
+              <p className="text-xs opacity-90 mt-0.5">
+                Mijoz stolida ekanligiga ishonch hosil qiling va qabul qiling. Oshxona faqat tasdiqdan so'ng tayyorlaydi.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-end sm:self-center">
+            <Button
+              size="sm"
+              onClick={() => confirmOrderMutation.mutate(pendingOrders[0].id)}
+              disabled={confirmOrderMutation.isPending}
+              className="bg-white text-emerald-700 hover:bg-stone-100 font-bold text-xs rounded-xl shadow-soft"
+            >
+              <Check className="w-3.5 h-3.5 mr-1 text-emerald-600" />
+              Qabul qilish (Oshxonaga)
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => cancelOrderMutation.mutate(pendingOrders[0].id)}
+              disabled={cancelOrderMutation.isPending}
+              className="bg-amber-600 border-white/40 text-white hover:bg-amber-700 font-bold text-xs rounded-xl"
+            >
+              Bekor qilish
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setActiveTab('pending')}
+              className="bg-amber-700 border-white/40 text-white hover:bg-amber-800 font-bold text-xs rounded-xl"
+            >
+              Barchasi ({pendingOrders.length})
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Top Urgent Alert Banner if there are active calls */}
       {activeCalls.length > 0 && (
@@ -416,7 +532,7 @@ export function WaiterTerminal() {
       )}
 
       {/* Segmented Control Tabs */}
-      <div className="grid grid-cols-3 gap-2 bg-stone-100 dark:bg-stone-900 p-1.5 rounded-2xl border border-stone-200/80 dark:border-stone-800">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-stone-100 dark:bg-stone-900 p-1.5 rounded-2xl border border-stone-200/80 dark:border-stone-800">
         <button
           type="button"
           onClick={() => setActiveTab('tables')}
@@ -429,6 +545,23 @@ export function WaiterTerminal() {
         >
           <Utensils className="w-4 h-4" />
           <span>Stollar & Xonalar ({tables.length + rooms.length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('pending')}
+          className={cn(
+            'py-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 relative font-outfit',
+            activeTab === 'pending'
+              ? 'bg-amber-100 text-amber-900 border border-amber-300 shadow-soft-sm font-bold dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-700'
+              : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white'
+          )}
+        >
+          <Sparkles className="w-4 h-4" />
+          <span>Tasdiqlash ({pendingOrders.length})</span>
+          {pendingOrders.length > 0 && (
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping absolute top-2.5 right-4" />
+          )}
         </button>
 
         <button
@@ -488,15 +621,15 @@ export function WaiterTerminal() {
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
               {tables.map((t) => {
                 const isDirty = t.status === 'dirty'
-                const isOccupied = t.status === 'occupied'
-                const isReserved = t.status === 'reserved'
-
                 // Find active call for this table
                 const tableCall = activeCalls.find((c) => c.related_table_id === t.id)
                 // Find active order for this table
                 const tableOrder = orders.find(
                   (o) => o.table_id === t.id && o.status !== 'completed' && o.status !== 'cancelled'
                 )
+                const isPendingOrder = tableOrder?.status === 'pending'
+                const isOccupied = (t.status === 'occupied' || Boolean(tableOrder)) && !isPendingOrder
+                const isReserved = t.status === 'reserved'
 
                 return (
                   <div
@@ -505,6 +638,8 @@ export function WaiterTerminal() {
                       'p-4 rounded-[1.75rem] border transition-all flex flex-col justify-between space-y-3 shadow-soft-sm hover:shadow-soft-md relative',
                       tableCall
                         ? 'bg-rose-50 border-rose-400 dark:bg-rose-950/40 dark:border-rose-600 ring-2 ring-rose-400 animate-pulse'
+                        : isPendingOrder
+                        ? 'bg-amber-50/80 border-amber-400 dark:bg-amber-950/30 dark:border-amber-700 ring-2 ring-amber-400'
                         : isDirty
                         ? 'bg-amber-50/70 border-amber-300 dark:bg-amber-950/25 dark:border-amber-800 ring-1 ring-amber-400/40'
                         : isOccupied
@@ -529,7 +664,9 @@ export function WaiterTerminal() {
                       <span
                         className={cn(
                           'px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border',
-                          isDirty
+                          isPendingOrder
+                            ? 'bg-amber-100 text-amber-900 border-amber-400 dark:bg-amber-900/50 dark:text-amber-200 font-bold animate-pulse'
+                            : isDirty
                             ? 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/40 dark:text-amber-300'
                             : isOccupied
                             ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/40 dark:text-rose-300'
@@ -538,7 +675,7 @@ export function WaiterTerminal() {
                             : 'bg-[#E8EFE8] text-[#292524] border-stone-200 dark:bg-stone-800 dark:text-[#FDFCF8]'
                         )}
                       >
-                        {isDirty ? 'Tozalanmoqda' : isOccupied ? 'Band' : isReserved ? 'Bron' : 'Bo\'sh'}
+                        {isPendingOrder ? 'Kutilmoqda' : isDirty ? 'Tozalanmoqda' : isOccupied ? 'Band' : isReserved ? 'Bron' : 'Bo\'sh'}
                       </span>
                     </div>
 
@@ -567,7 +704,35 @@ export function WaiterTerminal() {
                         </Button>
                       )}
 
-                      {isDirty ? (
+                      {isPendingOrder && tableOrder ? (
+                        <div className="space-y-1.5">
+                          <div className="text-[10px] font-bold text-amber-800 dark:text-amber-300 flex items-center justify-between">
+                            <span>⚡ QR #{tableOrder.order_number}</span>
+                            <span>{tableOrder.items.length} taom</span>
+                          </div>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <Button
+                              size="sm"
+                              onClick={() => confirmOrderMutation.mutate(tableOrder.id)}
+                              disabled={confirmOrderMutation.isPending}
+                              className="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[11px] font-bold rounded-xl shadow-soft py-1.5 h-auto"
+                            >
+                              <Check className="w-3 h-3 mr-0.5" />
+                              Qabul
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => cancelOrderMutation.mutate(tableOrder.id)}
+                              disabled={cancelOrderMutation.isPending}
+                              className="w-full border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[11px] font-bold rounded-xl py-1.5 h-auto"
+                            >
+                              <X className="w-3 h-3 mr-0.5" />
+                              Bekor
+                            </Button>
+                          </div>
+                        </div>
+                      ) : isDirty ? (
                         <Button
                           size="sm"
                           onClick={() => markTableCleanMutation.mutate(t.id)}
@@ -637,6 +802,8 @@ export function WaiterTerminal() {
                     (o) => o.room_id === r.id && o.status !== 'completed' && o.status !== 'cancelled'
                   )
 
+                  const isPendingRoomOrder = roomOrder?.status === 'pending'
+
                   return (
                     <div
                       key={r.id}
@@ -644,6 +811,8 @@ export function WaiterTerminal() {
                         'p-4 rounded-[1.75rem] border flex items-center justify-between shadow-soft-sm transition-all',
                         roomCall
                           ? 'bg-rose-50 border-rose-400 dark:bg-rose-950/40 dark:border-rose-600 ring-2 ring-rose-400'
+                          : isPendingRoomOrder
+                          ? 'bg-amber-50/80 border-amber-400 dark:bg-amber-950/30 dark:border-amber-700 ring-2 ring-amber-400'
                           : isDirty
                           ? 'bg-amber-50/70 border-amber-300 dark:bg-amber-950/25 dark:border-amber-800 ring-1 ring-amber-400/40'
                           : 'bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-800'
@@ -657,14 +826,19 @@ export function WaiterTerminal() {
                               Chaqiruv!
                             </span>
                           )}
-                          {isDirty && (
+                          {isPendingRoomOrder && (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold animate-pulse">
+                              ⚡ Kutilmoqda
+                            </span>
+                          )}
+                          {isDirty && !isPendingRoomOrder && (
                             <span className="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">
                               Tozalanmoqda
                             </span>
                           )}
                         </div>
                         <div className="text-xs text-[#78716C] dark:text-[#A8A29E] font-medium mt-0.5">
-                          {r.capacity} kishilik • {isDirty ? 'Tozalanmoqda' : r.status === 'available' ? 'Bo\'sh' : 'Band'}
+                          {r.capacity} kishilik • {isPendingRoomOrder ? 'Yangi buyurtma tasdiqlashda' : isDirty ? 'Tozalanmoqda' : r.status === 'available' ? 'Bo\'sh' : 'Band'}
                         </div>
                       </div>
 
@@ -678,7 +852,27 @@ export function WaiterTerminal() {
                             Bordim
                           </Button>
                         )}
-                        {isDirty ? (
+                        {isPendingRoomOrder && roomOrder ? (
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              size="sm"
+                              onClick={() => confirmOrderMutation.mutate(roomOrder.id)}
+                              disabled={confirmOrderMutation.isPending}
+                              className="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-soft"
+                            >
+                              <Check className="w-3.5 h-3.5 mr-1" /> Qabul
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => cancelOrderMutation.mutate(roomOrder.id)}
+                              disabled={cancelOrderMutation.isPending}
+                              className="border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 font-bold text-xs rounded-xl"
+                            >
+                              <X className="w-3.5 h-3.5 mr-1" /> Bekor
+                            </Button>
+                          </div>
+                        ) : isDirty ? (
                           <Button
                             size="sm"
                             onClick={() => markRoomCleanMutation.mutate(r.id)}
@@ -712,6 +906,121 @@ export function WaiterTerminal() {
                   )
                 })}
               </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ========================================================
+          TAB 2: TASDIQLASH KUTILAYOTGAN QR BUYURTMALAR
+          ======================================================== */}
+      {activeTab === 'pending' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between p-4 rounded-2xl bg-white/95 dark:bg-[#24211E]/95 border border-stone-200 dark:border-stone-800">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-amber-500 animate-spin" />
+              <h2 className="text-sm font-bold text-stone-900 dark:text-stone-100 uppercase tracking-wider">
+                Tasdiqlash Kutilayotgan QR Buyurtmalar
+              </h2>
+            </div>
+            <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+              {pendingOrders.length} ta yangi buyurtma
+            </span>
+          </div>
+
+          {pendingOrders.length === 0 ? (
+            <div className="text-center py-20 bg-white/95 dark:bg-[#24211E]/95 rounded-[2rem] border border-stone-200/90 dark:border-stone-800 shadow-soft-sm space-y-3">
+              <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-bold">
+                ✓
+              </div>
+              <h3 className="font-bold text-base text-[#292524] dark:text-[#FDFCF8]">
+                Barcha buyurtmalar tasdiqlangan
+              </h3>
+              <p className="text-[#78716C] dark:text-[#A8A29E] text-xs">
+                Mijozlar stoldan yangi buyurtma berganda bu yerda darhol ko'rinadi va tasdiqlaganingizdan so'ng oshxona KDS ga uzatiladi.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {pendingOrders.map((o) => (
+                <div
+                  key={o.id}
+                  className="p-6 rounded-[2rem] bg-white dark:bg-[#24211E] border-2 border-amber-300 dark:border-amber-800 shadow-soft-md space-y-4 animate-in fade-in-up"
+                >
+                  <div className="flex items-center justify-between pb-3 border-b border-stone-100 dark:border-stone-800">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg font-black text-[#292524] dark:text-[#FDFCF8]">
+                        {o.table_number ? `Stol #${o.table_number}` : o.room_name ? o.room_name : 'Buyurtma'}
+                      </span>
+                      <span className="text-xs font-bold text-stone-500">
+                        #{o.order_number}
+                      </span>
+                    </div>
+                    <Badge className="bg-amber-100 text-amber-800 border-amber-300 font-semibold text-xs px-3 py-1 rounded-full animate-pulse">
+                      Tasdiqlash kutilmoqda
+                    </Badge>
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs text-stone-600 dark:text-stone-400">
+                    <span>Mijoz: <b className="text-stone-900 dark:text-stone-100">{o.customer_name || 'Noma`lum'}</b></span>
+                    <span>{formatDateTime(o.created_at)}</span>
+                  </div>
+
+                  {o.note && (
+                    <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 text-xs text-amber-800 dark:text-amber-300">
+                      Izoh: {o.note}
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5 text-xs max-h-48 overflow-y-auto">
+                    {o.items.map((it, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center justify-between py-1.5 px-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-100 dark:border-stone-800"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="w-6 h-6 rounded-lg bg-amber-100 dark:bg-stone-800 text-amber-800 dark:text-amber-300 font-bold flex items-center justify-center text-xs">
+                            {it.qty}x
+                          </span>
+                          <span className="font-semibold text-stone-900 dark:text-stone-100">
+                            {it.name_uz}
+                          </span>
+                        </div>
+                        <span className="font-bold text-stone-700 dark:text-stone-300">
+                          {formatMoney(Number(it.price) * it.qty)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-stone-100 dark:border-stone-800 text-xs">
+                    <span className="text-[#78716C] dark:text-[#A8A29E]">Jami summa:</span>
+                    <span className="text-base font-extrabold text-[#292524] dark:text-[#FDFCF8]">
+                      {formatMoney(Number(o.total_amount))} so'm
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <Button
+                      onClick={() => confirmOrderMutation.mutate(o.id)}
+                      disabled={confirmOrderMutation.isPending}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3.5 rounded-2xl shadow-soft transition-all flex items-center justify-center gap-1.5"
+                    >
+                      <Check className="w-4 h-4 stroke-[2.5]" />
+                      Qabul qilish (Oshxonaga)
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => cancelOrderMutation.mutate(o.id)}
+                      disabled={cancelOrderMutation.isPending}
+                      className="border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold text-xs py-3.5 rounded-2xl"
+                    >
+                      <X className="w-4 h-4" />
+                      Bekor qilish (Mijoz yo'q)
+                    </Button>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>

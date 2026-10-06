@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Sparkles, Ticket, Check, X } from 'lucide-react'
+import { Sparkles, Ticket, Check, X, MapPin } from 'lucide-react'
 
 import Header from '../components/Header'
 import Spinner from '../components/Spinner'
 import {
   createOrder,
   fetchLoyaltyBalance,
+  fetchRestaurantInfo,
   fetchRoomContext,
   fetchTableContext,
   validatePromo,
@@ -122,10 +123,18 @@ export default function CheckoutPage({ placeType }: Props) {
     cart.total - (promoApplied?.discount ?? 0) - loyaltyDiscount
   )
 
+  const restoInfoQuery = useQuery({
+    queryKey: ['restaurant-info', rid],
+    queryFn: () => fetchRestaurantInfo(rid),
+    enabled: !!rid,
+    staleTime: 60_000,
+  })
+
+  const [isLocating, setIsLocating] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState<'payme' | 'click' | 'uzum' | 'cash' | 'card'>('payme')
 
   const mutation = useMutation({
-    mutationFn: () => {
+    mutationFn: (coords?: { lat?: number; lon?: number }) => {
       const body = {
         items: cart.items.map((l) => ({
           menu_item_id: l.menu_item_id,
@@ -137,6 +146,8 @@ export default function CheckoutPage({ placeType }: Props) {
         note: note.trim() || undefined,
         promo_code: promoApplied?.code,
         redeem_points: effectiveRedeem > 0 ? effectiveRedeem : undefined,
+        latitude: coords?.lat,
+        longitude: coords?.lon,
         ...(placeType === 'table' ? { table_id: placeId } : placeType === 'room' ? { room_id: placeId } : {}),
       }
       return createOrder(rid, body)
@@ -188,7 +199,65 @@ export default function CheckoutPage({ placeType }: Props) {
       setError(t('checkout_phone_required'))
       return
     }
-    mutation.mutate()
+
+    const resto = restoInfoQuery.data
+    // Check GPS geofence if enabled for table or room orders
+    if (
+      (placeType === 'table' || placeType === 'room') &&
+      resto?.geo_restriction_enabled &&
+      resto.latitude &&
+      resto.longitude
+    ) {
+      if (!navigator.geolocation) {
+        setError("Restoranning xavfsizlik talabiga ko'ra buyurtma berish faqat restoran hududida ruxsat etilgan, biroq qurilmangizda geolokatsiya qo'llab-quvvatlanmaydi.")
+        return
+      }
+
+      setIsLocating(true)
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setIsLocating(false)
+          const lat = pos.coords.latitude
+          const lon = pos.coords.longitude
+
+          // Haversine formula
+          const R = 6371000 // Earth radius in meters
+          const phi1 = (resto.latitude! * Math.PI) / 180
+          const phi2 = (lat * Math.PI) / 180
+          const deltaPhi = ((lat - resto.latitude!) * Math.PI) / 180
+          const deltaLambda = ((lon - resto.longitude!) * Math.PI) / 180
+
+          const a =
+            Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +
+            Math.cos(phi1) * Math.cos(phi2) * Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2)
+          const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+          const distMeters = Math.round(R * c)
+          const maxAllowed = resto.geofence_radius_meters || 300
+
+          if (distMeters > maxAllowed) {
+            triggerHaptic('warning')
+            setError(
+              `Siz restorandan juda uzoqdasiz (~${distMeters} metr). Stolga QR orqali buyurtma berish faqat restoran hududida (maksimal ${maxAllowed} metr) amalga oshiriladi.`
+            )
+            return
+          }
+
+          mutation.mutate({ lat, lon })
+        },
+        (err) => {
+          setIsLocating(false)
+          console.warn('Geolocation error:', err)
+          triggerHaptic('warning')
+          setError(
+            "Stolga uzoqdan soxta buyurtma tushishini oldini olish uchun joylashuvingizga (GPS) ruxsat bering. Brauzerda joylashuvni yoqing va qayta urinib ko'ring."
+          )
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      )
+      return
+    }
+
+    mutation.mutate({})
   }
 
   const inputStyle: React.CSSProperties = {
@@ -500,6 +569,22 @@ export default function CheckoutPage({ placeType }: Props) {
             </div>
           </div>
 
+          {restoInfoQuery.data?.geo_restriction_enabled && (placeType === 'table' || placeType === 'room') && (
+            <div
+              className="flex items-center gap-2.5 p-3 rounded-xl text-xs font-medium"
+              style={{
+                background: 'rgba(16, 185, 129, 0.08)',
+                border: '1px solid rgba(16, 185, 129, 0.25)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <MapPin className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span>
+                Restoran xavfsizligi: Buyurtma qabul qilinishi uchun restoran hududida (GPS) ekanligingiz tekshiriladi.
+              </span>
+            </div>
+          )}
+
           {error && (
             <div className="text-red-500 text-sm rounded-xl px-4 py-3" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)' }}>
               {error}
@@ -508,11 +593,20 @@ export default function CheckoutPage({ placeType }: Props) {
 
           <button
             type="submit"
-            disabled={mutation.isPending}
-            className="w-full py-4 rounded-2xl disabled:opacity-40 font-bold text-base transition-all shadow-lg active:scale-98"
+            disabled={mutation.isPending || isLocating}
+            className="w-full py-4 rounded-2xl disabled:opacity-40 font-bold text-base transition-all shadow-lg active:scale-98 flex items-center justify-center gap-2"
             style={{ background: 'var(--brand-color, #0ea5e9)', color: 'var(--brand-contrast-text, #ffffff)' }}
           >
-            {mutation.isPending ? t('checkout_submitting') : t('checkout_submit')}
+            {isLocating ? (
+              <>
+                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <span>Joylashuv tekshirilmoqda...</span>
+              </>
+            ) : mutation.isPending ? (
+              t('checkout_submitting')
+            ) : (
+              t('checkout_submit')
+            )}
           </button>
         </form>
       </main>

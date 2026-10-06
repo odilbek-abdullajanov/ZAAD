@@ -357,7 +357,7 @@ async def update_order(
                         place_label = f"#{table.number}"
                         await create_notification(
                             db,
-                            restaurant_id=resto.id,
+                            restaurant_id=restaurant_id,
                             type_=NotificationType.CALL_WAITER,
                             title=f"🧹 {place_label}-stoldagi mijoz ketdi. Stolni tozalashingiz mumkin!",
                             body=f"{place_label}-stol yakunlandi. Iltimos, yangi mehmonlar uchun stolni tozalab tayyorlang.",
@@ -365,7 +365,7 @@ async def update_order(
                             waiter_id=table.waiter_id,
                         )
                         await publish_ws_event(
-                            restaurant_id=resto.id,
+                            restaurant_id=restaurant_id,
                             event_type="table_status_changed",
                             payload={"table_id": str(table.id), "status": TableStatus.DIRTY.value},
                         )
@@ -384,16 +384,53 @@ async def update_order(
                         place_label = room.name
                         await create_notification(
                             db,
-                            restaurant_id=resto.id,
+                            restaurant_id=restaurant_id,
                             type_=NotificationType.CALL_WAITER,
                             title=f"🧹 {place_label} dagi mijoz ketdi. Xonani tozalashingiz mumkin!",
                             body=f"{place_label} yakunlandi. Iltimos, yangi mehmonlar uchun tozalab tayyorlang.",
                             waiter_id=room.waiter_id,
                         )
                         await publish_ws_event(
-                            restaurant_id=resto.id,
+                            restaurant_id=restaurant_id,
                             event_type="room_status_changed",
                             payload={"room_id": str(room.id), "status": TableStatus.DIRTY.value},
+                        )
+        elif new_status == OrderStatus.CANCELLED and order.cancelled_at is None:
+            order.cancelled_at = now
+            # Agar soxta yoki bekor qilingan buyurtma bo'lsa, stolni qayta bo'shatamiz
+            if order.table_id is not None:
+                other_active = await db.scalar(
+                    select(func.count(Order.id)).where(
+                        Order.table_id == order.table_id,
+                        Order.id != order.id,
+                        Order.status.in_([OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.COOKING, OrderStatus.READY]),
+                    )
+                )
+                if not other_active:
+                    table = await db.scalar(select(Table).where(Table.id == order.table_id))
+                    if table is not None and table.status == TableStatus.OCCUPIED:
+                        table.status = TableStatus.AVAILABLE
+                        await publish_ws_event(
+                            restaurant_id=restaurant_id,
+                            event_type="table_status_changed",
+                            payload={"table_id": str(table.id), "status": TableStatus.AVAILABLE.value},
+                        )
+            if order.room_id is not None:
+                other_active_room = await db.scalar(
+                    select(func.count(Order.id)).where(
+                        Order.room_id == order.room_id,
+                        Order.id != order.id,
+                        Order.status.in_([OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.COOKING, OrderStatus.READY]),
+                    )
+                )
+                if not other_active_room:
+                    room = await db.scalar(select(Room).where(Room.id == order.room_id))
+                    if room is not None and room.status == TableStatus.OCCUPIED:
+                        room.status = TableStatus.AVAILABLE
+                        await publish_ws_event(
+                            restaurant_id=restaurant_id,
+                            event_type="room_status_changed",
+                            payload={"room_id": str(room.id), "status": TableStatus.AVAILABLE.value},
                         )
             try:
                 async with db.begin_nested():

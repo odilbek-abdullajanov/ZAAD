@@ -235,6 +235,7 @@ class RestaurantSelfUpdate(BaseModel):
     card_holder: str | None = None
     waiter_bot_token: str | None = None
     payment_settings: dict | None = None
+    theme_json: dict | None = None
 
 
 

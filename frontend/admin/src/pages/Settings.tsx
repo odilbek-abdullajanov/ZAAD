@@ -88,6 +88,13 @@ export function SettingsPage() {
     card_terminal: { is_active: true },
   })
 
+  // Geolocation & Security State
+  const [geoEnabled, setGeoEnabled] = useState(false)
+  const [geoLat, setGeoLat] = useState('')
+  const [geoLng, setGeoLng] = useState('')
+  const [geoRadius, setGeoRadius] = useState('300')
+  const [gettingLocation, setGettingLocation] = useState(false)
+
   // Portals nav toggles state
   const [showPosNav, setShowPosNav] = useState(() => localStorage.getItem('zaad_show_pos_in_nav') !== 'false')
   const [showKdsNav, setShowKdsNav] = useState(() => localStorage.getItem('zaad_show_kds_in_nav') !== 'false')
@@ -195,7 +202,34 @@ export function SettingsPage() {
         },
       })
     }
+    if (r?.theme_json) {
+      setGeoEnabled(!!r.theme_json.geo_restriction_enabled)
+      setGeoLat(r.theme_json.geo_latitude !== undefined && r.theme_json.geo_latitude !== null ? String(r.theme_json.geo_latitude) : '')
+      setGeoLng(r.theme_json.geo_longitude !== undefined && r.theme_json.geo_longitude !== null ? String(r.theme_json.geo_longitude) : '')
+      setGeoRadius(r.theme_json.geo_radius_meters ? String(r.theme_json.geo_radius_meters) : '300')
+    }
   }, [r])
+
+  const detectCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Brauzeringiz geolokatsiyani qo'llab-quvvatlamaydi")
+      return
+    }
+    setGettingLocation(true)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setGeoLat(pos.coords.latitude.toFixed(6))
+        setGeoLng(pos.coords.longitude.toFixed(6))
+        setGeoEnabled(true)
+        setGettingLocation(false)
+      },
+      (err) => {
+        setGettingLocation(false)
+        alert(`Joylashuvni aniqlab bo'lmadi: ${err.message}`)
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    )
+  }
 
   // ================= General Settings Query/Mutations =================
   async function saveGeneralSettings(e: FormEvent) {
@@ -204,6 +238,14 @@ export function SettingsPage() {
     setSaving(true)
     setErrorMsg(null)
     try {
+      const updatedTheme = {
+        ...(r.theme_json || {}),
+        geo_restriction_enabled: geoEnabled,
+        geo_latitude: geoLat ? parseFloat(geoLat) : null,
+        geo_longitude: geoLng ? parseFloat(geoLng) : null,
+        geo_radius_meters: parseInt(geoRadius, 10) || 300,
+      }
+
       await api.patch('/admin/restaurant', {
         name: r.name,
         description: r.description,
@@ -219,6 +261,7 @@ export function SettingsPage() {
         card_number: r.card_number || null,
         card_holder: r.card_holder || null,
         waiter_bot_token: r.waiter_bot_token || '',
+        theme_json: updatedTheme,
       })
       setSaved(true)
       setTimeout(() => setSaved(false), 2000)
@@ -538,6 +581,89 @@ export function SettingsPage() {
                       </div>
 
                     </div>
+                  </div>
+
+                  {/* Geolocation & QR Order Security Configurations */}
+                  <div className="border-t border-stone-100 dark:border-stone-800 pt-4 mt-4 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="font-bold text-sm text-[#292524] dark:text-[#FDFCF8] flex items-center gap-1.5">
+                          <span>📍 Geolocation & QR Xavfsizlik</span>
+                        </h3>
+                        <p className="text-xs text-[#78716C] dark:text-[#A8A29E]">
+                          Mijozlar uyidan turib stolga soxta buyurtma berishining oldini olish
+                        </p>
+                      </div>
+                      <label className="relative inline-flex items-center cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={geoEnabled}
+                          onChange={(e) => setGeoEnabled(e.target.checked)}
+                          className="sr-only peer"
+                        />
+                        <div className="w-11 h-6 bg-stone-200 peer-focus:outline-none rounded-full peer dark:bg-stone-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                      </label>
+                    </div>
+
+                    {geoEnabled && (
+                      <div className="p-4 rounded-2xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/40 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-amber-900 dark:text-amber-200">
+                            Restoran Geopozitsiyasi (Kenglik / Uzunlik)
+                          </span>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={detectCurrentLocation}
+                            disabled={gettingLocation}
+                            className="h-7 text-xs rounded-xl bg-white dark:bg-stone-800 font-bold gap-1 shadow-xs border-amber-300"
+                          >
+                            <span>📍</span>
+                            <span>{gettingLocation ? 'Aniqlanmoqda...' : 'Hozirgi joyimni olish'}</span>
+                          </Button>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1">
+                            <Label className="text-[11px] font-semibold text-stone-600 dark:text-stone-300">Latitude (Kenglik)</Label>
+                            <Input
+                              value={geoLat}
+                              onChange={(e) => setGeoLat(e.target.value)}
+                              placeholder="41.311081"
+                              className="h-8 text-xs font-mono rounded-xl bg-white dark:bg-stone-800"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-[11px] font-semibold text-stone-600 dark:text-stone-300">Longitude (Uzunlik)</Label>
+                            <Input
+                              value={geoLng}
+                              onChange={(e) => setGeoLng(e.target.value)}
+                              placeholder="69.240562"
+                              className="h-8 text-xs font-mono rounded-xl bg-white dark:bg-stone-800"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-1">
+                          <Label className="text-[11px] font-semibold text-stone-600 dark:text-stone-300">Ruxsat etilgan qamrov masofasi (Radius)</Label>
+                          <Select value={geoRadius} onValueChange={setGeoRadius}>
+                            <SelectTrigger className="h-8 text-xs rounded-xl bg-white dark:bg-stone-800">
+                              <SelectValue placeholder="Radiusni tanlang" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="100">100 metr (Kichik restoran/bino ichida)</SelectItem>
+                              <SelectItem value="200">200 metr (Standart zal + yozgi ayvon)</SelectItem>
+                              <SelectItem value="300">300 metr (Katta bino va avtoturargoh)</SelectItem>
+                              <SelectItem value="500">500 metr (Katta majmua/bog')</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <p className="text-[10px] text-stone-500">
+                            Mijoz ushbu radiusdan tashqarida (masalan, uyida) bo'lsa, stolga buyurtma bera olmaydi.
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-3 pt-4 border-t border-stone-100 dark:border-stone-800">
