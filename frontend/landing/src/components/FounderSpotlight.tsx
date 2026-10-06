@@ -120,14 +120,14 @@ export default function FounderSpotlight() {
 
                 <div className="flex items-center justify-center gap-2.5">
                   <a
-                    href="https://t.me/adil_uz"
+                    href="https://t.me/adil_ksa"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-stone-50 hover:bg-white border border-stone-200 text-xs font-semibold text-[#292524] hover:text-[#292524] hover:border-[#FFB7B2] transition-all shadow-soft-sm hover:shadow-soft"
-                    title="Telegram @adil_uz"
+                    title="Telegram @adil_ksa"
                   >
                     <Send className="w-3.5 h-3.5 text-[#292524]" />
-                    <span>@adil_uz</span>
+                    <span>@adil_ksa</span>
                   </a>
 
                   <a

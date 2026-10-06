@@ -81,13 +81,13 @@ export default function Footer({ onOpenRegister }: Props) {
               </li>
               <li>
                 <a
-                  href="https://t.me/adil_uz"
+                  href="https://t.me/adil_ksa"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-[#292524] transition-colors flex items-center gap-1"
                 >
                   <Send className="w-3 h-3 text-[#FFB7B2]" />
-                  <span>Telegram: @adil_uz</span>
+                  <span>Telegram: @adil_ksa</span>
                 </a>
               </li>
             </ul>
@@ -108,13 +108,13 @@ export default function Footer({ onOpenRegister }: Props) {
 
           <div className="flex items-center gap-6">
             <a
-              href="https://t.me/adil_uz"
+              href="https://t.me/adil_ksa"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-[#292524] transition-colors flex items-center gap-1.5"
             >
               <Send className="w-3.5 h-3.5 text-[#FF857F]" />
-              <span>Telegram: @adil_uz</span>
+              <span>Telegram: @adil_ksa</span>
             </a>
             <a
               href="https://instagram.com/7odilxan"
