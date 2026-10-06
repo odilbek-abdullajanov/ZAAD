@@ -29,6 +29,18 @@ class ServiceType(str, enum.Enum):
     WAITER = "waiter"
     SELF_PICKUP = "self_pickup"
     RESERVATION = "reservation"
+    DELIVERY = "delivery"
+
+
+class OperatingMode(str, enum.Enum):
+    FULL_ECOSYSTEM = "full_ecosystem"  # POS, KDS, Stollar, QR menyu va Waiter Bot
+    STANDALONE_QR = "standalone_qr"    # iiko / R-Keeper plagin rejimi (faqat Smart QR va Telegram Bot)
+
+
+class DeliveryProvider(str, enum.Enum):
+    INTERNAL = "internal"        # Restoranning o'z kuryeri
+    UZUM_TEZKOR = "uzum_tezkor"  # Uzum Tezkor agregatori
+    YANDEX_EATS = "yandex_eats"  # Yandex Eats agregatori
 
 
 class AdminRole(str, enum.Enum):

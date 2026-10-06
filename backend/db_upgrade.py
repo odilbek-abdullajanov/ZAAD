@@ -125,6 +125,13 @@ async def auto_upgrade_db_schema() -> None:
         "ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS package_code VARCHAR(30) DEFAULT '796';",
         "ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS vat_percent NUMERIC(5, 2) DEFAULT 0;",
 
+        # 10b. Delivery & External POS Integrations (Step 4)
+        "ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS operating_mode VARCHAR(50) DEFAULT 'full_ecosystem';",
+        "ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS delivery_settings JSONB DEFAULT '{}'::jsonb;",
+        "ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_metadata JSONB DEFAULT '{}'::jsonb;",
+        "ALTER TYPE service_type_enum ADD VALUE IF NOT EXISTS 'delivery';",
+        "ALTER TYPE service_type_enum ADD VALUE IF NOT EXISTS 'DELIVERY';",
+
         # 10b. Enum values sync (safe against uppercase/lowercase discrepancies)
         "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'CASH';",
         "ALTER TYPE payment_method_enum ADD VALUE IF NOT EXISTS 'CARD';",

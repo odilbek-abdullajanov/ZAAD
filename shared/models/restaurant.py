@@ -54,7 +54,9 @@ class Restaurant(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     # Bosqich F — restoran o'z customer sahifasini sozlay oladi
     theme_json: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     tariff: Mapped[str] = mapped_column(String(50), default="starter", nullable=False)
+    operating_mode: Mapped[str] = mapped_column(String(50), default="full_ecosystem", nullable=False)
     payment_settings: Mapped[dict | None] = mapped_column(JSONB, nullable=True, default=dict)
+    delivery_settings: Mapped[dict | None] = mapped_column(JSONB, nullable=True, default=dict)
     
     # Telegram Bot & Owner Reporting
     owner_telegram_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)

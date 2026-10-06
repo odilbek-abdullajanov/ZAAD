@@ -26,9 +26,10 @@ import {
   X, 
   ChefHat, 
   CheckCircle2, 
-  ListOrdered,
-  AlertCircle,
-  Printer
+  ListOrdered, 
+  AlertCircle, 
+  Printer,
+  Truck
 } from 'lucide-react'
 import { PosReceiptModal } from '@/components/PosReceipt'
 
@@ -223,11 +224,30 @@ export function OrdersPage() {
                   </div>
 
                   {/* Order Meta info */}
-                  <div className="flex items-center gap-4 text-xs text-[#78716C] dark:text-[#A8A29E] font-medium">
-                    <span className="inline-flex items-center gap-1.5 font-bold text-[#292524] dark:text-[#FFB7B2]">
-                      <MapPin className="h-3.5 w-3.5" />
-                      {o.table_number ? `${t('orders.table')} #${o.table_number}` : t(`orders.service_${o.service_type}`)}
-                    </span>
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#78716C] dark:text-[#A8A29E] font-medium">
+                    {o.service_type === 'delivery' || o.delivery_metadata ? (
+                      <span className="inline-flex items-center gap-1.5 font-bold">
+                        {o.delivery_metadata?.provider === 'uzum_tezkor' ? (
+                          <span className="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300 font-bold text-[11px] border border-purple-200 dark:border-purple-800">
+                            🟣 Uzum Tezkor {o.delivery_metadata?.external_order_id ? `#${o.delivery_metadata.external_order_id}` : ''}
+                          </span>
+                        ) : o.delivery_metadata?.provider === 'yandex_eats' ? (
+                          <span className="px-2.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-950/70 dark:text-yellow-300 font-bold text-[11px] border border-yellow-200 dark:border-yellow-800">
+                            🟡 Yandex Eats {o.delivery_metadata?.external_order_id ? `#${o.delivery_metadata.external_order_id}` : ''}
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2] font-bold text-[11px] border border-[#FFB7B2]/40">
+                            🛵 Dostavka
+                          </span>
+                        )}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 font-bold text-[#292524] dark:text-[#FFB7B2]">
+                        <MapPin className="h-3.5 w-3.5" />
+                        {o.table_number ? `${t('orders.table')} #${o.table_number}` : t(`orders.service_${o.service_type}`)}
+                      </span>
+                    )}
+
                     {o.prep_minutes && (
                       <span className="inline-flex items-center gap-1.5">
                         <Clock className="h-3.5 w-3.5 text-amber-500" />
@@ -235,6 +255,14 @@ export function OrdersPage() {
                       </span>
                     )}
                   </div>
+
+                  {/* Delivery Address if present */}
+                  {o.delivery_metadata?.delivery_address && (
+                    <div className="text-xs px-3 py-2 rounded-xl bg-purple-50/40 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/30 text-[#292524] dark:text-stone-300">
+                      <span className="font-bold text-[#292524] dark:text-[#FFB7B2]">📍 Manzil: </span>
+                      <span>{o.delivery_metadata.delivery_address}</span>
+                    </div>
+                  )}
 
                   {/* Order Items */}
                   <div className="text-sm border-t border-stone-100 dark:border-stone-800 pt-3 space-y-1.5 bg-stone-50/50 dark:bg-stone-900/50 p-3 rounded-2xl">
@@ -341,6 +369,47 @@ export function OrdersPage() {
                   <MapPin className="h-4 w-4 text-[#292524] dark:text-[#FFB7B2]" />
                   {selected.table_number ? `${t('orders.table')} #${selected.table_number}` : t(`orders.service_${selected.service_type}`)}
                 </div>
+
+                {(selected.service_type === 'delivery' || selected.delivery_metadata) && (
+                  <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-900/40 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-purple-900 dark:text-purple-200 flex items-center gap-1.5">
+                        <Truck className="w-3.5 h-3.5" />
+                        Yetkazib Berish Xizmati
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-stone-800 text-purple-700 dark:text-purple-300 shadow-soft-sm border border-purple-200 dark:border-purple-800">
+                        {selected.delivery_metadata?.provider === 'uzum_tezkor'
+                          ? '🟣 Uzum Tezkor'
+                          : selected.delivery_metadata?.provider === 'yandex_eats'
+                          ? '🟡 Yandex Eats'
+                          : '🛵 O\'z Kuryerimiz'}
+                      </span>
+                    </div>
+
+                    {selected.delivery_metadata?.external_order_id && (
+                      <div className="text-xs text-stone-600 dark:text-stone-300">
+                        <span className="font-semibold">Tashqi Buyurtma ID:</span> #{selected.delivery_metadata.external_order_id}
+                      </div>
+                    )}
+
+                    {selected.delivery_metadata?.delivery_address && (
+                      <div className="text-xs text-stone-600 dark:text-stone-300">
+                        <span className="font-semibold">Manzil:</span> {selected.delivery_metadata.delivery_address}
+                      </div>
+                    )}
+
+                    {(selected.delivery_metadata?.courier_name || selected.delivery_metadata?.courier_phone) && (
+                      <div className="text-xs text-stone-600 dark:text-stone-300 pt-1 border-t border-purple-100 dark:border-purple-900/30 flex items-center justify-between">
+                        <span><span className="font-semibold">Kuryer:</span> {selected.delivery_metadata.courier_name || 'Noma\'lum'}</span>
+                        {selected.delivery_metadata?.courier_phone && (
+                          <a href={`tel:${selected.delivery_metadata.courier_phone}`} className="text-purple-700 dark:text-purple-300 font-bold hover:underline">
+                            {selected.delivery_metadata.courier_phone}
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
                 {selected.note && (
                   <div className="bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-3.5 rounded-2xl">
                     <div className="text-xs text-[#78716C] dark:text-[#A8A29E] font-bold mb-1">MIJOZ IZOHI:</div>

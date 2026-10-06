@@ -73,6 +73,7 @@ class OrderOut(BaseModel):
     service_fee_amount: Decimal = Decimal("0")
     service_fee_percent: Decimal = Decimal("0")
     payment_metadata: dict[str, Any] | None = None
+    delivery_metadata: dict[str, Any] | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -244,6 +245,8 @@ class RestaurantSelfUpdate(BaseModel):
     card_holder: str | None = None
     waiter_bot_token: str | None = None
     payment_settings: dict | None = None
+    delivery_settings: dict | None = None
+    operating_mode: str | None = None
     theme_json: dict | None = None
 
 

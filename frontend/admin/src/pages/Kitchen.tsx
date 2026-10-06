@@ -29,6 +29,14 @@ export interface KdsOrder {
   order_number: number
   table_number?: number | null
   room_name?: string | null
+  service_type?: 'dine_in' | 'takeaway' | 'delivery'
+  delivery_metadata?: {
+    provider?: string
+    external_order_id?: string
+    courier_name?: string
+    courier_phone?: string
+    delivery_address?: string
+  } | null
   status: 'confirmed' | 'cooking' | 'ready'
   prep_minutes?: number | null
   note?: string | null
@@ -83,12 +91,27 @@ function OrderCard({
   loading: boolean
 }) {
   const elapsed = useElapsed(order.created_at)
-  const place =
+  
+  const isDelivery = order.service_type === 'delivery' || !!order.delivery_metadata
+  const deliveryProvider = order.delivery_metadata?.provider || (isDelivery ? 'internal' : null)
+  const externalId = order.delivery_metadata?.external_order_id
+
+  let place =
     order.table_number != null
       ? `Stol #${order.table_number}`
       : order.room_name
       ? `VIP: ${order.room_name}`
       : 'Online Buyurtma'
+
+  if (isDelivery) {
+    if (deliveryProvider === 'uzum_tezkor') {
+      place = `Uzum Tezkor ${externalId ? `#${externalId}` : ''}`
+    } else if (deliveryProvider === 'yandex_eats') {
+      place = `Yandex Eats ${externalId ? `#${externalId}` : ''}`
+    } else {
+      place = `Yetkazib Berish ${externalId ? `#${externalId}` : ''}`
+    }
+  }
 
   const overdue =
     order.prep_minutes != null && elapsed > order.prep_minutes && order.status !== 'ready'
@@ -98,16 +121,29 @@ function OrderCard({
     <div
       className={cn(
         'p-5 rounded-[2rem] bg-white/95 dark:bg-[#24211E]/95 border transition-all duration-300 space-y-4 shadow-soft-sm hover:shadow-soft-md',
-        overdue || isUrgent
-          ? 'border-rose-300 dark:border-rose-700/60 bg-rose-50/30 dark:bg-rose-950/20'
-          : 'border-stone-200/90 dark:border-stone-800'
+        isDelivery && deliveryProvider === 'uzum_tezkor' && 'border-purple-200/80 dark:border-purple-900/50',
+        isDelivery && deliveryProvider === 'yandex_eats' && 'border-yellow-200/80 dark:border-yellow-900/50',
+        (overdue || isUrgent) &&
+          'border-rose-300 dark:border-rose-700/60 bg-rose-50/30 dark:bg-rose-950/20'
       )}
     >
-      {/* Card Header: Order # + Table + Timer */}
+      {/* Card Header: Order # + Table/Delivery + Timer */}
       <div className="flex items-start justify-between gap-3 pb-3 border-b border-stone-100 dark:border-stone-800">
         <div>
-          <div className="text-2xl font-bold text-[#292524] dark:text-[#FDFCF8] leading-tight">
-            #{order.order_number}
+          <div className="flex items-center gap-2">
+            <span className="text-2xl font-bold text-[#292524] dark:text-[#FDFCF8] leading-tight">
+              #{order.order_number}
+            </span>
+            {isDelivery && (
+              <span className={cn(
+                "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider",
+                deliveryProvider === 'uzum_tezkor' && "bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300",
+                deliveryProvider === 'yandex_eats' && "bg-yellow-100 text-yellow-800 dark:bg-yellow-950/70 dark:text-yellow-300",
+                deliveryProvider === 'internal' && "bg-[#FFE4E1] text-[#292524] dark:bg-stone-800 dark:text-[#FFB7B2]"
+              )}>
+                {deliveryProvider === 'uzum_tezkor' ? '🟣 Uzum' : deliveryProvider === 'yandex_eats' ? '🟡 Yandex' : '🛵 Dostavka'}
+              </span>
+            )}
           </div>
           <div className="text-xs font-bold text-[#292524] dark:text-[#FFB7B2] uppercase tracking-wide mt-0.5">
             {place}
@@ -129,6 +165,14 @@ function OrderCard({
           {order.prep_minutes ? <span className="opacity-60">/ {order.prep_minutes}m</span> : null}
         </div>
       </div>
+
+      {/* Delivery Destination info if present */}
+      {isDelivery && order.delivery_metadata?.delivery_address && (
+        <div className="text-xs px-3 py-2 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/30 text-purple-900 dark:text-purple-200 font-medium">
+          <span className="font-bold">📍 Manzil: </span>
+          <span className="truncate">{order.delivery_metadata.delivery_address}</span>
+        </div>
+      )}
 
       {/* Items List */}
       <ul className="text-xs space-y-2 font-medium">

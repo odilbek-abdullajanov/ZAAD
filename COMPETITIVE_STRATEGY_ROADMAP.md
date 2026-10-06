@@ -83,9 +83,22 @@ graph TD
 
 ---
 
-### 4-BOSQICH: Yetkazib berish (Delivery) va Yirik Kassalar Bilan Bog'lanish
-* Uzum Tezkor / Yandex Eats webhook integratsiyasi.
-* iiko/R-Keeper ishlatuvchi restoranlar uchun "Faqat Smart QR & Telegram Bot" plagin rejimi (SmartMenu nishasini tortib olish).
+### 4-BOSQICH: Yetkazib berish (Delivery) va Yirik Kassalar Bilan Bog'lanish (TUGALLANDI ✓)
+1. **Uzum Tezkor & Yandex Eats Webhook Integratsiyasi:**
+   - Universal qabul qilish marshruti: `POST /api/integrations/delivery/webhook/{restaurant_id}/{provider}` (`backend/routers/integrations.py`).
+   - Avtomatik agregator buyurtmalarini qabul qilish (`backend/services/delivery_service.py`): tashqi taom nomlari va narxlarini avtomatik qatorlarga aylantirish, MXIK catering kodlarini biriktirish.
+   - Oshxona KDS va Kassir POS-iga real-vaqtda bildirishnoma va tovushli qo'ng'iroq yuborish.
+2. **KDS va Buyurtmalar Panelida Vizual Ajratish:**
+   - Oshxona ekranida (`Kitchen.tsx`): `🟣 Uzum Tezkor #ID`, `🟡 Yandex Eats #ID` va `🛵 Dostavka` rangli yorliqlari hamda mijoz yetkazish manzili to'g'ridan-to'g'ri oshpazga ko'rinadi.
+   - Buyurtmalar panelida (`Orders.tsx`): Yetkazib berish xizmati turi, mijoz manzili, kuryer ismi va telefon raqami ko'rsatiladi.
+3. **iiko / R-Keeper / 1C "Smart QR & Telegram Bot" Plagin Rejimi (SmartMenu Nishasi):**
+   - Restoranning ishlash rejimi tanlovi (`operating_mode`):
+     - `To'liq Ekotizim` (ZAAD POS + KDS + QR + Ofitsiant).
+     - `Smart QR & Waiter Plagin` (Faqat stol QR menyu va ofitsiant chaqiruv).
+   - Stoldan berilgan buyurtmalarni restoranning mavjud tashqi kassa serveriga avtomatik webhook orqali uzatish (`notify_external_pos_webhook`).
+   - Admin Sozlamalari panelida ("Yetkazib Berish & iiko") ulanishni tekshirish uchun "Ulanishni Sinash (Test Ping)" tugmasi.
+4. **O'z Kuryerini Biriktirish va Boshqarish:**
+   - `POST /api/integrations/admin/orders/{order_id}/courier` orqali kuryer ismi, telefon raqami va taxminiy daqiqalarni biriktirish.
 
 ---
 

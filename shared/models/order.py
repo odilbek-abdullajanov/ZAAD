@@ -63,7 +63,8 @@ class Order(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     is_paid: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     payment_transaction_id: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
-    payment_metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    payment_metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True, default=dict)
+    delivery_metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True, default=dict)
 
     items: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
     total_amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)

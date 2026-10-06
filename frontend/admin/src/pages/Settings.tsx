@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { api, type Restaurant } from '@/lib/api'
+import { api, integrationsApi, type Restaurant, type DeliverySettings } from '@/lib/api'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input, Label, Textarea } from '@/components/ui/input'
@@ -30,6 +30,9 @@ import {
   Sparkles,
   CreditCard,
   Store,
+  Truck,
+  Zap,
+  Share2,
 } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
@@ -77,7 +80,7 @@ export function SettingsPage() {
   const qc = useQueryClient()
   
   // Tab state
-  const [activeTab, setActiveTab] = useState<'general' | 'portals' | 'gallery' | 'payments'>('general')
+  const [activeTab, setActiveTab] = useState<'general' | 'portals' | 'gallery' | 'payments' | 'integrations'>('general')
 
   // Payments State
   const [payments, setPayments] = useState({
@@ -108,6 +111,33 @@ export function SettingsPage() {
   // Portals nav toggles state
   const [showPosNav, setShowPosNav] = useState(() => localStorage.getItem('zaad_show_pos_in_nav') !== 'false')
   const [showKdsNav, setShowKdsNav] = useState(() => localStorage.getItem('zaad_show_kds_in_nav') !== 'false')
+
+  // Integrations & Delivery State
+  const [operatingMode, setOperatingMode] = useState<'full_ecosystem' | 'standalone_qr'>('full_ecosystem')
+  const [deliverySettings, setDeliverySettings] = useState<DeliverySettings>({
+    uzum_tezkor: { enabled: false, store_id: '', webhook_secret: '' },
+    yandex_eats: { enabled: false, client_id: '' },
+    own_delivery: { enabled: true, min_order_amount: 50000, delivery_fee: 15000 },
+    external_pos: { enabled: false, type: 'iiko' as 'iiko' | 'rkeeper' | 'other', webhook_url: '', api_key: '' },
+  })
+  const [testPosResult, setTestPosResult] = useState<string | null>(null)
+  const [testPosLoading, setTestPosLoading] = useState(false)
+  const [copiedWebhook, setCopiedWebhook] = useState<string | null>(null)
+
+  useEffect(() => {
+    integrationsApi.getSettings().then((data) => {
+      if (data.operating_mode) setOperatingMode(data.operating_mode as any)
+      if (data.delivery_settings) {
+        setDeliverySettings((prev: DeliverySettings) => ({
+          ...prev,
+          uzum_tezkor: { ...prev.uzum_tezkor, ...data.delivery_settings?.uzum_tezkor },
+          yandex_eats: { ...prev.yandex_eats, ...data.delivery_settings?.yandex_eats },
+          own_delivery: { ...prev.own_delivery, ...data.delivery_settings?.own_delivery },
+          external_pos: { ...prev.external_pos, ...data.delivery_settings?.external_pos },
+        }))
+      }
+    }).catch((err) => console.warn('Failed to load integrations settings:', err))
+  }, [])
   const [showWaiterNav, setShowWaiterNav] = useState(() => localStorage.getItem('zaad_show_waiter_in_nav') !== 'false')
   const [copiedPos, setCopiedPos] = useState(false)
   const [copiedKds, setCopiedKds] = useState(false)
@@ -456,6 +486,20 @@ export function SettingsPage() {
         >
           <CreditCard className="h-4 w-4" />
           <span>To'lovlar</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('integrations')}
+          className={cn(
+            'inline-flex items-center gap-2 py-2 px-4 text-xs sm:text-sm rounded-xl transition-all font-outfit shrink-0',
+            activeTab === 'integrations'
+              ? 'bg-[#FFE4E1] text-[#292524] border border-[#FFB7B2]/40 shadow-soft-sm font-bold dark:bg-[#292524] dark:text-[#FFB7B2] dark:border-[#FFB7B2]/30'
+              : 'text-[#78716C] dark:text-[#A8A29E] hover:text-[#292524] dark:hover:text-white font-medium'
+          )}
+        >
+          <Truck className="h-4 w-4" />
+          <span>Yetkazib Berish & iiko</span>
         </button>
       </div>
 
@@ -1895,6 +1939,404 @@ export function SettingsPage() {
               {saving ? 'Saqlanmoqda...' : saved ? 'Saqlandi! ✓' : 'To\'lov Sozlamalarini Saqlash'}
             </Button>
             {saved && <span className="text-sm text-stone-700 dark:text-stone-300 font-semibold animate-fade-in">✓ Muvaffaqiyatli saqlandi!</span>}
+          </div>
+        </form>
+      )}
+
+      {/* ========================================================
+          TAB 5: INTEGRATIONS & DELIVERY (Operating Mode, Uzum Tezkor, iiko)
+          ======================================================== */}
+      {activeTab === 'integrations' && (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault()
+            setSaving(true)
+            try {
+              await integrationsApi.updateSettings({
+                operating_mode: operatingMode,
+                delivery_settings: deliverySettings,
+              })
+              setSaved(true)
+              setTimeout(() => setSaved(false), 3000)
+            } catch (err: any) {
+              alert(`Xatolik: ${err?.response?.data?.detail || err.message}`)
+            } finally {
+              setSaving(false)
+            }
+          }}
+          className="space-y-6"
+        >
+          {/* Card 1: Operating Mode */}
+          <Card className="rounded-[2.5rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
+            <CardHeader className="pb-4 border-b border-stone-100 dark:border-stone-800">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-[#FFE4E1] dark:bg-[#FFB7B2]/20 flex items-center justify-center shrink-0">
+                  <Store className="w-5 h-5 text-[#292524] dark:text-[#FFB7B2]" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg font-bold text-[#292524] dark:text-[#FDFCF8]">
+                    Tizimning Ishlash Rejimi (Operating Mode)
+                  </CardTitle>
+                  <p className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5">
+                    Restoraningiz to'liq ZAAD ekotizimida ishlaydimi yoki iiko/R-Keeper uchun plagin sifatida foydalanasizmi?
+                  </p>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div
+                  onClick={() => setOperatingMode('full_ecosystem')}
+                  className={cn(
+                    'p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between',
+                    operatingMode === 'full_ecosystem'
+                      ? 'border-[#FFB7B2] bg-[#FFE4E1]/20 dark:bg-[#FFB7B2]/10 shadow-soft-sm'
+                      : 'border-stone-200 dark:border-stone-800 bg-stone-50/50 hover:border-stone-300'
+                  )}
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <span className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8] flex items-center gap-2">
+                      <span>🏢 To'liq Ekotizim (Tavsiya etiladi)</span>
+                    </span>
+                    <input
+                      type="radio"
+                      name="op_mode"
+                      checked={operatingMode === 'full_ecosystem'}
+                      onChange={() => setOperatingMode('full_ecosystem')}
+                      className="accent-[#292524]"
+                    />
+                  </div>
+                  <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                    Kassa (POS), Oshxona (KDS), Zaldagi stollar, QR-menyu va Ofitsiant Telegram Boti barchasi yaxlit ZAAD bazasida ishlaydi.
+                  </p>
+                </div>
+
+                <div
+                  onClick={() => setOperatingMode('standalone_qr')}
+                  className={cn(
+                    'p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between',
+                    operatingMode === 'standalone_qr'
+                      ? 'border-[#FFB7B2] bg-[#FFE4E1]/20 dark:bg-[#FFB7B2]/10 shadow-soft-sm'
+                      : 'border-stone-200 dark:border-stone-800 bg-stone-50/50 hover:border-stone-300'
+                  )}
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <span className="text-sm font-bold text-[#292524] dark:text-[#FDFCF8] flex items-center gap-2">
+                      <span>⚡ Smart QR & Waiter Plagin (iiko / R-Keeper)</span>
+                    </span>
+                    <input
+                      type="radio"
+                      name="op_mode"
+                      checked={operatingMode === 'standalone_qr'}
+                      onChange={() => setOperatingMode('standalone_qr')}
+                      className="accent-[#292524]"
+                    />
+                  </div>
+                  <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                    Sizning amaldagi kassa tizimingiz o'zgarishsiz qoladi. ZAAD faqat stoldagi Smart QR menyu va ofitsiant chaqiruv Telegram botini ta'minlaydi (SmartMenu nishasi).
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Card 2: Uzum Tezkor */}
+          <Card className="rounded-[2.5rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
+            <CardHeader className="pb-4 border-b border-stone-100 dark:border-stone-800">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-purple-100 text-purple-900 flex items-center justify-center shrink-0 font-bold text-lg">
+                    🟣
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg font-bold text-[#292524] dark:text-[#FDFCF8] flex items-center gap-2">
+                      <span>Uzum Tezkor Integratsiyasi</span>
+                      {deliverySettings.uzum_tezkor?.enabled ? (
+                        <Badge className="bg-purple-100 text-purple-900 border-purple-300 text-[10px] font-bold">
+                          FAOL ✓
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-[10px] text-stone-500">
+                          O'CHIRILGAN
+                        </Badge>
+                      )}
+                    </CardTitle>
+                    <p className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5">
+                      Uzum Tezkor ilovasidan tushgan yetkazib berish buyurtmalarini avtomatik umumiy KDS oshxona ekraniga tushirish
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] cursor-pointer">
+                    {deliverySettings.uzum_tezkor?.enabled ? 'Yoqilgan' : "O'chirilgan"}
+                  </label>
+                  <input
+                    type="checkbox"
+                    checked={deliverySettings.uzum_tezkor?.enabled || false}
+                    onChange={(e) =>
+                      setDeliverySettings((prev: DeliverySettings) => ({
+                        ...prev,
+                        uzum_tezkor: { ...prev.uzum_tezkor, enabled: e.target.checked },
+                      }))
+                    }
+                    className="w-5 h-5 rounded-lg accent-purple-600 cursor-pointer"
+                  />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    Uzum Tezkor Webhook URL (Uzum hamkor kabinetiga kiriting)
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      readOnly
+                      value={`https://api.zaad.uz/api/integrations/delivery/webhook/${r?.id || ''}/uzum_tezkor`}
+                      className="rounded-2xl border-stone-200 dark:border-stone-800 font-mono text-xs bg-stone-50 dark:bg-stone-900"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        navigator.clipboard.writeText(`https://api.zaad.uz/api/integrations/delivery/webhook/${r?.id || ''}/uzum_tezkor`)
+                        setCopiedWebhook('uzum')
+                        setTimeout(() => setCopiedWebhook(null), 2000)
+                      }}
+                      className="rounded-2xl shrink-0 text-xs font-bold"
+                    >
+                      {copiedWebhook === 'uzum' ? 'Nusxalandi! ✓' : 'Nusxa olish'}
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    Do'kon / Restoran ID (Uzum Store ID)
+                  </Label>
+                  <Input
+                    placeholder="Masalan: uzum_store_9841"
+                    value={deliverySettings.uzum_tezkor?.store_id || ''}
+                    onChange={(e) =>
+                      setDeliverySettings((prev: DeliverySettings) => ({
+                        ...prev,
+                        uzum_tezkor: { ...prev.uzum_tezkor, store_id: e.target.value },
+                      }))
+                    }
+                    className="rounded-2xl border-stone-200 dark:border-stone-800 font-mono"
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Card 3: Yandex Eats */}
+          <Card className="rounded-[2.5rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
+            <CardHeader className="pb-4 border-b border-stone-100 dark:border-stone-800">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-yellow-100 text-yellow-900 flex items-center justify-center shrink-0 font-bold text-lg">
+                    🟡
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg font-bold text-[#292524] dark:text-[#FDFCF8] flex items-center gap-2">
+                      <span>Yandex Eats Integratsiyasi</span>
+                      {deliverySettings.yandex_eats?.enabled ? (
+                        <Badge className="bg-yellow-100 text-yellow-900 border-yellow-300 text-[10px] font-bold">
+                          FAOL ✓
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-[10px] text-stone-500">
+                          O'CHIRILGAN
+                        </Badge>
+                      )}
+                    </CardTitle>
+                    <p className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5">
+                      Yandex Eats kuryerlik buyurtmalarini to'g'ridan-to'g'ri umumiy oshxona KDS ekraniga uzatish
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] cursor-pointer">
+                    {deliverySettings.yandex_eats?.enabled ? 'Yoqilgan' : "O'chirilgan"}
+                  </label>
+                  <input
+                    type="checkbox"
+                    checked={deliverySettings.yandex_eats?.enabled || false}
+                    onChange={(e) =>
+                      setDeliverySettings((prev: DeliverySettings) => ({
+                        ...prev,
+                        yandex_eats: { ...prev.yandex_eats, enabled: e.target.checked },
+                      }))
+                    }
+                    className="w-5 h-5 rounded-lg accent-yellow-500 cursor-pointer"
+                  />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6 space-y-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                  Yandex Eats Webhook URL
+                </Label>
+                <div className="flex gap-2">
+                  <Input
+                    readOnly
+                    value={`https://api.zaad.uz/api/integrations/delivery/webhook/${r?.id || ''}/yandex_eats`}
+                    className="rounded-2xl border-stone-200 dark:border-stone-800 font-mono text-xs bg-stone-50 dark:bg-stone-900"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      navigator.clipboard.writeText(`https://api.zaad.uz/api/integrations/delivery/webhook/${r?.id || ''}/yandex_eats`)
+                      setCopiedWebhook('yandex')
+                      setTimeout(() => setCopiedWebhook(null), 2000)
+                    }}
+                    className="rounded-2xl shrink-0 text-xs font-bold"
+                  >
+                    {copiedWebhook === 'yandex' ? 'Nusxalandi! ✓' : 'Nusxa olish'}
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Card 4: External POS Webhook (iiko / R-Keeper / 1C) */}
+          <Card className="rounded-[2.5rem] bg-white/95 dark:bg-[#24211E]/95 border-stone-200/90 dark:border-stone-800 shadow-soft-sm">
+            <CardHeader className="pb-4 border-b border-stone-100 dark:border-stone-800">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-stone-100 dark:bg-stone-800 text-[#292524] dark:text-[#FFB7B2] flex items-center justify-center shrink-0">
+                    <Zap className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg font-bold text-[#292524] dark:text-[#FDFCF8] flex items-center gap-2">
+                      <span>Tashqi Kassa Webhooki (iiko / R-Keeper / 1C Bridge)</span>
+                      {deliverySettings.external_pos?.enabled ? (
+                        <Badge className="bg-emerald-100 text-emerald-900 border-emerald-300 text-[10px] font-bold">
+                          FAOL ✓
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-[10px] text-stone-500">
+                          O'CHIRILGAN
+                        </Badge>
+                      )}
+                    </CardTitle>
+                    <p className="text-xs text-[#78716C] dark:text-[#A8A29E] mt-0.5">
+                      Stoldan QR orqali olingan buyurtmalarni amaldagi iiko yoki R-Keeper serveringizga to'g'ridan-to'g'ri push qilish
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E] cursor-pointer">
+                    {deliverySettings.external_pos?.enabled ? 'Yoqilgan' : "O'chirilgan"}
+                  </label>
+                  <input
+                    type="checkbox"
+                    checked={deliverySettings.external_pos?.enabled || false}
+                    onChange={(e) =>
+                      setDeliverySettings((prev: DeliverySettings) => ({
+                        ...prev,
+                        external_pos: { ...prev.external_pos, enabled: e.target.checked },
+                      }))
+                    }
+                    className="w-5 h-5 rounded-lg accent-emerald-600 cursor-pointer"
+                  />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    Tashqi Kassa Webhook URL (Qabul qiluvchi server)
+                  </Label>
+                  <Input
+                    placeholder="https://pos-bridge.restoran.uz/api/zaad-webhook"
+                    value={deliverySettings.external_pos?.webhook_url || ''}
+                    onChange={(e) =>
+                      setDeliverySettings((prev: DeliverySettings) => ({
+                        ...prev,
+                        external_pos: { ...prev.external_pos, webhook_url: e.target.value },
+                      }))
+                    }
+                    className="rounded-2xl border-stone-200 dark:border-stone-800 font-mono text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                    API Kaliti (X-ZAAD-POS-Key)
+                  </Label>
+                  <Input
+                    type="password"
+                    placeholder="Maxfiy token..."
+                    value={deliverySettings.external_pos?.api_key || ''}
+                    onChange={(e) =>
+                      setDeliverySettings((prev: DeliverySettings) => ({
+                        ...prev,
+                        external_pos: { ...prev.external_pos, api_key: e.target.value },
+                      }))
+                    }
+                    className="rounded-2xl border-stone-200 dark:border-stone-800 font-mono text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1.5 flex flex-col justify-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={testPosLoading}
+                    onClick={async () => {
+                      if (!deliverySettings.external_pos?.webhook_url) {
+                        alert("Iltimos, avval webhook URL manzilini kiriting")
+                        return
+                      }
+                      setTestPosLoading(true)
+                      setTestPosResult(null)
+                      try {
+                        const res = await integrationsApi.testExternalPos({
+                          webhook_url: deliverySettings.external_pos.webhook_url,
+                          api_key: deliverySettings.external_pos.api_key,
+                        })
+                        setTestPosResult(res.message)
+                      } catch (err: any) {
+                        setTestPosResult(`Xatolik: ${err?.message}`)
+                      } finally {
+                        setTestPosLoading(false)
+                      }
+                    }}
+                    className="rounded-2xl border-stone-200 dark:border-stone-700 text-xs font-bold h-11"
+                  >
+                    {testPosLoading ? 'Ulanish tekshirilmoqda...' : '🔄 Test Signali Yuborish'}
+                  </Button>
+                </div>
+              </div>
+
+              {testPosResult && (
+                <div className="p-3.5 rounded-2xl bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-xs text-stone-700 dark:text-stone-300 font-medium">
+                  {testPosResult}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Submit Button */}
+          <div className="flex items-center gap-3">
+            <Button
+              type="submit"
+              disabled={saving}
+              className="bg-[#292524] hover:bg-[#3d3835] text-white dark:bg-[#FFB7B2] dark:hover:bg-[#ffa9a3] dark:text-[#292524] font-bold px-8 py-3 rounded-2xl shadow-soft cursor-pointer"
+            >
+              {saving ? 'Saqlanmoqda...' : saved ? 'Saqlandi! ✓' : 'Integratsiya Sozlamalarini Saqlash'}
+            </Button>
+            {saved && (
+              <span className="text-sm text-stone-700 dark:text-stone-300 font-semibold animate-fade-in">
+                ✓ Muvaffaqiyatli saqlandi!
+              </span>
+            )}
           </div>
         </form>
       )}

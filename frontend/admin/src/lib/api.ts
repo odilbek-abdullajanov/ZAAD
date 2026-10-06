@@ -70,7 +70,7 @@ export type OrderStatus =
   | 'cancelled'
   | 'scheduled'
 
-export type ServiceType = 'waiter' | 'self_pickup' | 'reservation'
+export type ServiceType = 'waiter' | 'self_pickup' | 'reservation' | 'delivery'
 
 export interface OrderItem {
   menu_item_id: string
@@ -162,6 +162,17 @@ export interface Order {
     split_details?: any
     cashier_note?: string
     fiscal_data?: FiscalReceiptData
+    [key: string]: any
+  } | null
+  delivery_metadata?: {
+    provider?: string
+    external_id?: string
+    delivery_address?: string
+    courier_name?: string
+    courier_phone?: string
+    comment?: string
+    delivery_status?: string
+    estimated_minutes?: number
     [key: string]: any
   } | null
 }
@@ -600,6 +611,50 @@ export const onboardingApi = {
   seedTemplate: (data: SeedTemplateRequest) =>
     api.post<{ status: string; message: string }>('/admin/onboarding/seed-template', data).then((r) => r.data),
   getQRSheets: () => api.get<QRSheetItem[]>('/admin/onboarding/qr-sheets').then((r) => r.data),
+}
+
+// ===== Delivery & Integrations (Step 4) =====
+
+export type DeliverySettings = {
+  uzum_tezkor?: {
+    enabled?: boolean
+    store_id?: string
+    webhook_secret?: string
+  }
+  yandex_eats?: {
+    enabled?: boolean
+    client_id?: string
+  }
+  own_delivery?: {
+    enabled?: boolean
+    min_order_amount?: number
+    delivery_fee?: number
+  }
+  external_pos?: {
+    enabled?: boolean
+    type?: 'iiko' | 'rkeeper' | 'other'
+    webhook_url?: string
+    api_key?: string
+  }
+  [key: string]: any
+}
+
+export interface IntegrationsSettings {
+  operating_mode: 'full_ecosystem' | 'standalone_qr'
+  delivery_settings: DeliverySettings
+  webhook_base_url: string
+}
+
+export const integrationsApi = {
+  getSettings: () => api.get<IntegrationsSettings>('/integrations/admin/settings').then((r) => r.data),
+  updateSettings: (data: Partial<IntegrationsSettings>) =>
+    api.put<IntegrationsSettings>('/integrations/admin/settings', data).then((r) => r.data),
+  assignCourier: (
+    orderId: string,
+    data: { courier_name: string; courier_phone: string; estimated_minutes?: number; delivery_status?: string }
+  ) => api.post(`/integrations/admin/orders/${orderId}/courier`, data).then((r) => r.data),
+  testExternalPos: (data: { webhook_url: string; api_key?: string }) =>
+    api.post<{ success: boolean; status_code: number; message: string }>('/integrations/admin/test-external-pos', data).then((r) => r.data),
 }
 
 

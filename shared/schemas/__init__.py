@@ -78,6 +78,8 @@ class RestaurantOut(BaseModel):
     owner_telegram_id: int | None = None
     card_number: str | None = None
     card_holder: str | None = None
+    operating_mode: str = "full_ecosystem"
+    delivery_settings: dict | None = None
 
 
 from shared.schemas.inventory import (
