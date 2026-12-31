@@ -1,5 +1,7 @@
 # 🍽️ ZAAD (Online Dasturxon) — Multi-Tenant Restoran Boshqaruv & Smart QR Platformasi
 
+[English guide](README.en.md) | [Contributing](CONTRIBUTING.md)
+
 <div align="center">
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.111.0-009688.svg?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
